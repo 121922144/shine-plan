@@ -17,7 +17,7 @@ const SettingsPage = lazy(() => loadDeferredViews().then((module) => ({ default:
 const ImportSheet = lazy(() => import('./features/ImportSheet').then((module) => ({ default: module.ImportSheet })))
 
 type Tab = 'home' | 'schedule' | 'settings'
-type CloudState = { hasState: boolean; slots: Slot[]; notes: DateNote[]; reminder: ReminderSettings }
+type CloudState = { hasState: boolean; slots: Slot[]; notes: DateNote[]; reminder: ReminderSettings; timezone: string; updatedAt: number }
 
 const STORAGE = { slots: 'bag-plan.slots', notes: 'bag-plan.notes', reminder: 'bag-plan.reminder', pendingImport: 'bag-plan.pending-import' }
 const DEVICE_TOKEN_KEY = 'bag-plan.device-token'
@@ -180,6 +180,8 @@ export default function HomeApp() {
   const [cloudReady, setCloudReady] = useState(false)
   const [cloudStatus, setCloudStatus] = useState('正在连接云端…')
   const [pushStatus, setPushStatus] = useState('尚未开启')
+  const [testSending, setTestSending] = useState(false)
+  const testSendingRef = useRef(false)
   const [isIos, setIsIos] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
 
@@ -314,6 +316,42 @@ export default function HomeApp() {
     } catch { showToast('提醒已关闭，云端状态稍后同步') }
   }
 
+  const sendTestReminder = async () => {
+    if (testSendingRef.current) return
+    if (isIos && !isStandalone) return showToast('请先添加到主屏幕，再从桌面打开测试')
+    if (!reminder.enabled) return showToast('请先开启每日提醒')
+    if (!cloudReady) return showToast('云端尚未连接，请联网后重试')
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) {
+      return showToast('请先允许系统通知并开启每日提醒')
+    }
+    testSendingRef.current = true
+    setTestSending(true)
+    try {
+      const registration = await navigator.serviceWorker.getRegistration()
+      const subscription = await registration?.pushManager.getSubscription()
+      if (!subscription) throw new Error('未找到推送订阅，请关闭并重新开启每日提醒')
+      const token = await ensureDeviceToken()
+      // Verify the server snapshot rather than sending a stale timetable
+      // or silently rewriting reminder settings just to run a test.
+      const saved = await apiRequest<CloudState>('/api/state', token)
+      const noteKey = (items: DateNote[]) => JSON.stringify(items.map(({ id, date, text }) => [id, date, text]).sort((a, b) => a[0].localeCompare(b[0])))
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai'
+      if (!matchesSavedClassTimes(slots, saved.slots) || noteKey(notes) !== noteKey(saved.notes ?? []) || saved.timezone !== timezone) {
+        throw new Error('课程或备注尚未同步到云端，请确认同步成功后重试')
+      }
+      const result = await apiRequest<{ accepted: boolean }>('/api/reminders/test', token, {
+        method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint, updatedAt: saved.updatedAt }),
+      })
+      if (!result.accepted) throw new Error('测试通知未被推送服务接受')
+      showToast('推送服务已接受测试通知，请查看手机系统通知')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : '测试通知发送失败')
+    } finally {
+      testSendingRef.current = false
+      setTestSending(false)
+    }
+  }
+
   const installApp = async () => {
     if (installPrompt) { await installPrompt.prompt(); setInstallPrompt(null); return }
     showToast('请在浏览器菜单中选择“添加到主屏幕”')
@@ -335,7 +373,7 @@ export default function HomeApp() {
           {!booted ? <HomeSkeleton /> : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <PanelSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onCalendar={downloadCalendar} onInstall={installApp} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空课程和日期提醒吗？此操作无法撤销。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空课程和日期提醒吗？此操作无法撤销。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>

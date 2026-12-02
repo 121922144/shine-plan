@@ -7,7 +7,7 @@ const source = readFileSync(new URL('../lib/reminder-message.ts', import.meta.ur
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText
-const { dismissalForDay, notificationBody, nextLocalDay } =
+const { dismissalForDay, notificationBody, nextLocalDay, tomorrowReminder } =
   await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
 
 const lesson = (period, name, startTime, endTime) => ({ day: 5, period, name, startTime, endTime })
@@ -56,4 +56,18 @@ test('long course lists cannot truncate dismissal information', () => {
 
 test('tomorrow handles month rollover and selects correct weekday', () => {
   assert.deepEqual(nextLocalDay(2026, 12, 31), { date: '2027-01-01', weekday: 5 })
+})
+
+
+test('shared preview and scheduled message use the saved timezone and tomorrow only', () => {
+  const now = new Date('2026-12-03T16:30:00Z') // Friday 00:30 in Shanghai; Thursday in UTC
+  const slots = [{ ...regular, day: 5 }, { ...care, day: 6 }]
+  const notes = [{ date: '2026-12-05', text: '带水杯' }, { date: '2026-12-04', text: '不要混入' }]
+  const result = tomorrowReminder(now, 'Asia/Shanghai', slots, notes)
+  assert.equal(result.date, '2026-12-05')
+  assert.equal(result.title, '明天的课程提醒')
+  assert.match(result.body, /基础托管课/)
+  assert.match(result.body, /明日放学时间：17:30/)
+  assert.match(result.body, /带水杯/)
+  assert.doesNotMatch(result.body, /数学|不要混入/)
 })

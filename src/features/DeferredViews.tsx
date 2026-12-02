@@ -291,6 +291,8 @@ export function SettingsPage({
   onReminderChange,
   onEnable,
   onDisable,
+  onTestReminder,
+  testSending,
   onCalendar,
   onInstall,
   onReset,
@@ -303,6 +305,8 @@ export function SettingsPage({
   onReminderChange: (value: ReminderSettings) => void;
   onEnable: () => void;
   onDisable: () => void;
+  onTestReminder: () => void;
+  testSending: boolean;
   onCalendar: () => void;
   onInstall: () => void;
   onReset: () => void;
@@ -353,7 +357,7 @@ export function SettingsPage({
                 </span>
                 <div>
                   <h3>提醒时间</h3>
-                  <p>按设定时间提醒明天课程</p>
+                  <p>按设定时间提醒明天课程与放学时间</p>
                 </div>
                 <input
                   className="time-input"
@@ -364,6 +368,22 @@ export function SettingsPage({
                   }
                 />
               </label>
+              <div className="setting-row">
+                <span className="setting-icon blue"><BellRing /></span>
+                <div>
+                  <h3>测试通知</h3>
+                  <p>立即推送明天的课程与放学时间</p>
+                </div>
+                <button
+                  type="button"
+                  className="reminder-test-button"
+                  disabled={testSending}
+                  aria-busy={testSending}
+                  onClick={onTestReminder}
+                >
+                  {testSending ? '发送中…' : '发送测试通知'}
+                </button>
+              </div>
             </div>
           </article>
         </div>

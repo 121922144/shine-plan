@@ -54,3 +54,25 @@ export function notificationBody(weekday: number, slots: ReminderSlot[], notes: 
   const remaining = 240 - main.length
   return main + (remaining > 1 ? truncate(note, remaining) : '')
 }
+
+export function localClock(date: Date, timezone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(date)
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value || ''
+  return {
+    year: Number(value('year')),
+    month: Number(value('month')),
+    day: Number(value('day')),
+    date: `${value('year')}-${value('month')}-${value('day')}`,
+    time: `${value('hour')}:${value('minute')}`,
+  }
+}
+
+export function tomorrowReminder(now: Date, timezone: string, slots: ReminderSlot[], notes: ReminderNote[]) {
+  const clock = localClock(now, timezone)
+  const tomorrow = nextLocalDay(clock.year, clock.month, clock.day)
+  return { date: tomorrow.date, title: '明天的课程提醒', body: notificationBody(tomorrow.weekday, slots.filter((slot) => slot.day === tomorrow.weekday), notes, tomorrow.date) }
+}

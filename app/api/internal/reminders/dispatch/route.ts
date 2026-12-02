@@ -1,7 +1,7 @@
 import { dbQuery, getRuntimeEnv } from '@/db'
 import { json } from '@/lib/server/device'
 import { sendWebPush } from '@/lib/server/push'
-import { nextLocalDay, notificationBody, type ReminderNote, type ReminderSlot } from '@/lib/reminder-message'
+import { localClock, tomorrowReminder, type ReminderNote, type ReminderSlot } from '@/lib/reminder-message'
 
 type ReminderRow = {
   device_id: string
@@ -12,21 +12,6 @@ type ReminderRow = {
 }
 type SubscriptionRow = { endpoint: string; p256dh: string; auth: string }
 
-function localClock(date: Date, timezone: string) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone,
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(date)
-  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value || ''
-  return {
-    year: Number(value('year')),
-    month: Number(value('month')),
-    day: Number(value('day')),
-    date: `${value('year')}-${value('month')}-${value('day')}`,
-    time: `${value('hour')}:${value('minute')}`,
-  }
-}
 
 async function dispatchReminders(request: Request) {
   const env = getRuntimeEnv()
@@ -62,16 +47,14 @@ async function dispatchReminders(request: Request) {
         'SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE device_id = $1',
         [row.device_id],
       )
-      const tomorrow = nextLocalDay(clock.year, clock.month, clock.day)
-      const slots = (JSON.parse(row.slots_json) as ReminderSlot[]).filter((slot) => slot.day === tomorrow.weekday)
-      const body = notificationBody(tomorrow.weekday, slots, JSON.parse(row.notes_json) as ReminderNote[], tomorrow.date)
+      const { title, body } = tomorrowReminder(now, row.timezone, JSON.parse(row.slots_json) as ReminderSlot[], JSON.parse(row.notes_json) as ReminderNote[])
       let delivered = false
 
       for (const subscription of subscriptions) {
         try {
           const response = await sendWebPush(
             { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-            { title: '明天的课程提醒', body, url: '/', tag: `bag-plan-${clock.date}` },
+            { title, body, url: '/', tag: `bag-plan-${clock.date}` },
           )
           if (response.ok) {
             delivered = true
