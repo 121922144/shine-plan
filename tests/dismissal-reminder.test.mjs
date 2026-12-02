@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import ts from 'typescript'
+
+const source = readFileSync(new URL('../lib/reminder-message.ts', import.meta.url), 'utf8')
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText
+const { dismissalForDay, notificationBody, nextLocalDay } =
+  await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
+
+const lesson = (period, name, startTime, endTime) => ({ day: 5, period, name, startTime, endTime })
+const friday = '2026-12-04'
+const regular = lesson(7, '数学', '15:40', '16:20')
+const care = lesson(8, '基础托管课', '16:30', '17:30')
+
+test('uses the last actual lesson, including care, in period order', () => {
+  const slots = [care, regular]
+  assert.deepEqual(dismissalForDay(slots), { status: 'set', time: '17:30' })
+  assert.match(notificationBody(5, slots, [], friday), /明日放学时间：17:30/)
+  assert.equal(slots[0], care)
+})
+
+test('does not fall back to an earlier lesson when the last lesson has no time', () => {
+  const slots = [regular, lesson(8, '基础托管课')]
+  assert.deepEqual(dismissalForDay(slots), { status: 'unset' })
+  const body = notificationBody(5, slots, [], friday)
+  assert.match(body, /明日放学时间：未设置/)
+  assert.doesNotMatch(body, /16:20/)
+})
+
+test('invalid or reversed hours are not treated as dismissal', () => {
+  assert.equal(dismissalForDay([lesson(8, '托管课', '17:00', '25:00')]).status, 'unset')
+  assert.equal(dismissalForDay([lesson(8, '托管课', '17:00', '16:30')]).status, 'unset')
+})
+
+test('ignores empty or rest slots and keeps real lessons', () => {
+  assert.deepEqual(dismissalForDay([regular, lesson(8, '休息')]), { status: 'set', time: '16:20' })
+  assert.deepEqual(dismissalForDay([lesson(8, '午休'), lesson(7, '')]), { status: 'no-course' })
+})
+
+test('no-course reminders omit dismissal, and existing notes remain', () => {
+  const body = notificationBody(6, [], [{ date: '2026-12-05', text: '带水杯' }], '2026-12-05')
+  assert.match(body, /没有课程/)
+  assert.match(body, /带水杯/)
+  assert.doesNotMatch(body, /放学时间/)
+})
+
+test('long course lists cannot truncate dismissal information', () => {
+  const slots = Array.from({ length: 8 }, (_, i) => lesson(i + 1, '课程'.repeat(15), '16:30', '17:30'))
+  const body = notificationBody(5, slots, [{ date: friday, text: '提醒'.repeat(40) }], friday)
+  assert.ok(body.length <= 240)
+  assert.match(body, /明日放学时间：17:30/)
+})
+
+test('tomorrow handles month rollover and selects correct weekday', () => {
+  assert.deepEqual(nextLocalDay(2026, 12, 31), { date: '2027-01-01', weekday: 5 })
+})
