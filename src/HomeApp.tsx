@@ -1,6 +1,6 @@
 'use client'
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Camera, Check, Home, Settings, Sparkles } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { DailyGoalsCard } from './components/home/DailyGoalsCard'
@@ -9,6 +9,7 @@ import { resolveCourseIcon } from './features/home/courseIconMap'
 import { StarRewardBanner } from './components/home/StarRewardBanner'
 import { courseStatusAt } from './coursePresentation'
 import { useCourseClock } from './useCourseClock'
+import type { BackupInfo, BackupResult, RestoreResult } from './features/ScheduleBackupCard'
 import { defaultHomeDay, homeTarget, type DateNote, type HomeDay, type ReminderSettings, type Slot } from './domain'
 
 const loadDeferredViews = () => import('./features/DeferredViews')
@@ -21,6 +22,7 @@ type CloudState = { hasState: boolean; slots: Slot[]; notes: DateNote[]; reminde
 
 const STORAGE = { slots: 'bag-plan.slots', notes: 'bag-plan.notes', reminder: 'bag-plan.reminder', pendingImport: 'bag-plan.pending-import' }
 const DEVICE_TOKEN_KEY = 'bag-plan.device-token'
+const BACKUP_CODE_KEY = 'bag-plan.backup-code'
 const DEFAULT_REMINDER: ReminderSettings = { enabled: false, time: '20:00', lastSent: '' }
 // Vercel hosts the API in this same deployment; never forward to the old Sites backend.
 const API_BASE_URL = import.meta.env.MODE === 'vercel'
@@ -72,6 +74,14 @@ async function apiRequest<T>(path: string, token = '', init: RequestInit = {}): 
   }
   if (!isJson) throw new Error('云端接口未正确连接，返回的不是接口数据')
   return data
+}
+
+// Preserve write order across auto-sync, import and recovery, even if an earlier request is slow.
+let stateWriteQueue: Promise<unknown> = Promise.resolve()
+function saveCloudState(token: string, body: string) {
+  const write = stateWriteQueue.then(() => apiRequest('/api/state', token, { method: 'PUT', body }))
+  stateWriteQueue = write.catch(() => undefined)
+  return write
 }
 
 function matchesSavedClassTimes(expected: Slot[], received: Slot[]) {
@@ -228,11 +238,11 @@ export default function HomeApp() {
         const pendingRaw = localStorage.getItem(STORAGE.pendingImport)
         const pendingSlots = pendingRaw ? readStored<Slot[] | null>(STORAGE.pendingImport, null) : null
         if (pendingSlots && Array.isArray(pendingSlots)) {
-          await apiRequest('/api/state', token, { method: 'PUT', body: JSON.stringify({
+          await saveCloudState(token, JSON.stringify({
             slots: pendingSlots, notes: localNotes,
             reminder: { enabled: localReminder.enabled, time: localReminder.time },
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai',
-          }) })
+          }))
           if (localStorage.getItem(STORAGE.pendingImport) === pendingRaw) {
             localStorage.removeItem(STORAGE.pendingImport)
           }
@@ -243,7 +253,7 @@ export default function HomeApp() {
         } else if (state.hasState) {
           setSlots(state.slots); setNotes(state.notes ?? []); setReminder(state.reminder)
         } else {
-          await apiRequest('/api/state', token, { method: 'PUT', body: JSON.stringify({ slots: localSlots, notes: localNotes, reminder: localReminder, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' }) })
+          await saveCloudState(token, JSON.stringify({ slots: localSlots, notes: localNotes, reminder: localReminder, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' }))
         }
         setCloudReady(true); setCloudStatus('已同步到云端'); setPushStatus(state.reminder.enabled ? '通知订阅已开启，定时发送待配置' : '尚未开启')
       } catch { if (!cancelled) setCloudStatus('当前离线，数据已保存在手机') }
@@ -266,7 +276,7 @@ export default function HomeApp() {
       if (!token) return
       setCloudStatus('正在同步…')
       try {
-        await apiRequest('/api/state', token, { method: 'PUT', body: JSON.stringify({ slots, notes, reminder: { enabled: reminder.enabled, time: reminder.time }, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' }) })
+        await saveCloudState(token, JSON.stringify({ slots, notes, reminder: { enabled: reminder.enabled, time: reminder.time }, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' }))
         // Only acknowledge the import pending flag for the exact timetable
         // that the API just accepted. A newer edit must remain pending.
         const pendingRaw = localStorage.getItem(STORAGE.pendingImport)
@@ -352,6 +362,40 @@ export default function HomeApp() {
     }
   }
 
+  const getBackupInfo = useCallback(async () => {
+    const token = await ensureDeviceToken()
+    const { backup } = await apiRequest<{ backup: BackupInfo | null }>('/api/schedule-backup', token)
+    const cached = readStored<BackupResult | null>(BACKUP_CODE_KEY, null)
+    // The database keeps only a hash. Display the local code only if it still
+    // matches this device's actual cloud snapshot.
+    return backup && cached?.backedUpAt === backup.backedUpAt && cached.courseCount === backup.courseCount
+      ? { ...backup, code: cached.code } : backup
+  }, [])
+  const createBackup = async () => {
+    const token = await ensureDeviceToken()
+    const backup = await apiRequest<BackupResult>('/api/schedule-backup', token, { method: 'POST', body: JSON.stringify({ slots }) })
+    try { localStorage.setItem(BACKUP_CODE_KEY, JSON.stringify(backup)) } catch { /* User can still copy the returned code. */ }
+    return backup
+  }
+  const readBackup = async (code: string) => {
+    const token = await ensureDeviceToken()
+    return apiRequest<RestoreResult>('/api/schedule-backup/restore', token, { method: 'POST', body: JSON.stringify({ code }) })
+  }
+  const restoreBackup = (nextSlots: Slot[]) => {
+    const serialized = JSON.stringify(nextSlots)
+    try {
+      localStorage.setItem(STORAGE.slots, serialized)
+      localStorage.setItem(STORAGE.pendingImport, serialized)
+    } catch { /* Still restore React state when storage is restricted. */ }
+    setSlots(nextSlots)
+    setCloudStatus('正在同步恢复后的课表…')
+  }
+  const removeBackup = async () => {
+    const token = await ensureDeviceToken()
+    await apiRequest('/api/schedule-backup', token, { method: 'DELETE' })
+    try { localStorage.removeItem(BACKUP_CODE_KEY) } catch { /* Cloud deletion has already succeeded. */ }
+  }
+
   const installApp = async () => {
     if (installPrompt) { await installPrompt.prompt(); setInstallPrompt(null); return }
     showToast('请在浏览器菜单中选择“添加到主屏幕”')
@@ -373,7 +417,7 @@ export default function HomeApp() {
           {!booted ? <HomeSkeleton /> : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <PanelSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空课程和日期提醒吗？此操作无法撤销。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} backupActions={{ ready: cloudReady, courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>
@@ -396,11 +440,11 @@ export default function HomeApp() {
           setCloudStatus('正在同步课程时间…')
           try {
             const token = await ensureDeviceToken()
-            await apiRequest('/api/state', token, { method: 'PUT', body: JSON.stringify({
+            await saveCloudState(token, JSON.stringify({
               slots: savedSlots, notes,
               reminder: { enabled: reminder.enabled, time: reminder.time },
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai',
-            }) })
+            }))
             const verified = await apiRequest<CloudState>('/api/state', token)
             if (!matchesSavedClassTimes(savedSlots, verified.slots)) {
               throw new Error('云端读取的课程时间与刚才保存的不一致')

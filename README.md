@@ -50,3 +50,11 @@ Vercel 使用独立的 Nitro 构建路径；不会改变本地开发或现有 Si
 | Vercel Production | Preview 验证通过后再把相同的 Neon 集成接入 Production，合并开发分支后部署。 |
 
 `DATABASE_URL` 是私密的服务器端数据库连接串，只能作为 Vercel 环境变量由后端读取，绝不能放在任何 `VITE_` 变量中。预览与生产可以使用 Neon 分支隔离数据；切换 Production 之前，请先确认数据迁移需求。Web Push 仍需单独配置 VAPID 密钥和派发调度，数据库连通并不意味着每日提醒已经可以按时发送。
+
+### 固定测试环境（课表及提醒功能）
+
+后续测试改动统一提交到 `feat/dismissal-reminders` 分支，使用 Vercel 自动更新的分支域名：
+
+https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app
+
+不要使用每次构建新生成的 Deployment URL，也不要删除、重建此 Git/Neon Preview 分支。固定测试环境对应 Neon `preview/feat/dismissal-reminders`，与 Production 的数据库隔离。已有 Neon 测试库执行 `scripts/neon-schedule-backups.sql` 增量迁移；新库执行完整 `scripts/neon-schema.sql`。备份只包含课程字段，每设备一份手动快照；重新备份会替换旧快照及恢复码。恢复码须私下保存，不跨不同 Neon 数据库使用。

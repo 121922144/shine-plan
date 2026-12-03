@@ -17,6 +17,7 @@ import {
 import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
 import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt, courseTimeLabel } from "../coursePresentation";
+import { ScheduleBackupCard, type BackupActions } from "./ScheduleBackupCard";
 import { useCourseClock } from "../useCourseClock";
 import type { ReminderSettings, Slot } from "../domain";
 
@@ -296,6 +297,7 @@ export function SettingsPage({
   onCalendar,
   onInstall,
   onReset,
+  backupActions,
   cloudStatus,
   pushStatus,
   isIos,
@@ -310,6 +312,7 @@ export function SettingsPage({
   onCalendar: () => void;
   onInstall: () => void;
   onReset: () => void;
+  backupActions: BackupActions;
   cloudStatus: string;
   pushStatus: string;
   isIos: boolean;
@@ -441,6 +444,7 @@ export function SettingsPage({
             />
             <ChevronRight aria-hidden="true" />
           </div>
+          <ScheduleBackupCard actions={backupActions} />
         </div>
 
         <button className="danger-action" onClick={onReset}>

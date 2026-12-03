@@ -45,8 +45,17 @@ CREATE TABLE IF NOT EXISTS reminder_deliveries (
   UNIQUE(device_id, local_date)
 );
 
+-- A manual snapshot is independent of the active timetable and reminder data.
+-- Store only the SHA-256 hash of the private recovery code.
+CREATE TABLE IF NOT EXISTS schedule_backups (
+  device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL UNIQUE,
+  slots_json TEXT NOT NULL,
+  backed_up_at BIGINT NOT NULL
+);
+
 -- Verify after execution:
 SELECT table_name FROM information_schema.tables
 WHERE table_schema = 'public'
-  AND table_name IN ('devices', 'device_states', 'push_subscriptions', 'reminder_deliveries')
+  AND table_name IN ('devices', 'device_states', 'push_subscriptions', 'reminder_deliveries', 'schedule_backups')
 ORDER BY table_name;

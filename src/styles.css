@@ -4629,3 +4629,18 @@ input:focus-visible {
   font-size: 12px;
   line-height: 1.55;
 }
+
+/* Manual timetable snapshots use the existing settings card visual language. */
+.schedule-backup-card .setting-row { border-radius: inherit; }
+.schedule-backup-details { display: grid; gap: 12px; padding: 0 16px 16px; }
+.schedule-backup-details p { margin: 0; color: #8192ab; font-size: 12px; line-height: 1.55; }
+.backup-code-box, .backup-restore-form { display: grid; gap: 7px; min-width: 0; }
+.backup-code-box { background: #edf8ff; padding: 12px; border-radius: 14px; }
+.backup-code-box label, .backup-restore-form label { color: #0b326c; font-size: 13px; font-weight: 700; }
+.backup-input-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.backup-input-row input { flex: 1; width: 0; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid #dfebf3; border-radius: 10px; background: white; color: #0b326c; font: inherit; font-size: 14px; }
+.backup-input-row input:focus-visible { outline: 2px solid #329dec; outline-offset: 1px; }
+.backup-input-row .reminder-test-button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
+.backup-delete-button { justify-self: start; border: 0; background: transparent; color: #c05463; font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
+.schedule-backup-details .backup-message { color: #237dbc; }
+.schedule-backup-details .backup-message.error { color: #c05463; }
