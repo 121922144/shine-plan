@@ -35,22 +35,25 @@ function truncate(value: string, limit: number) {
   return value.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/, '') + '…'
 }
 
+export function notificationTitle(weekday: number, slots: ReminderSlot[]) {
+  const courses = orderedCourses(slots)
+  const dismissal = dismissalForDay(courses)
+  if (dismissal.status === 'no-course') {
+    return weekday === 0 || weekday === 6 ? '明天没有课程，安心休息吧' : '明天暂无课程安排'
+  }
+  return `明天共${courses.length}节课•${dismissal.status === 'set' ? dismissal.time + '放学' : '放学时间未设置'}`
+}
+
 export function notificationBody(weekday: number, slots: ReminderSlot[], notes: ReminderNote[], targetDate: string) {
   const orderedSlots = orderedCourses(slots)
   const dayNotes = notes.filter((note) => note.date === targetDate && note.text.trim()).map((note) => note.text.trim())
   const courseText = orderedSlots.length
-    ? `明天${WEEKDAYS[weekday]}有 ${orderedSlots.length} 节课：${orderedSlots.map((slot) => slot.name).join('、')}。`
+    ? `${orderedSlots.map((slot) => slot.name).join('、')}。`
     : `明天${WEEKDAYS[weekday]}没有课程。`
   const dismissal = dismissalForDay(orderedSlots)
-  const dismissalText = dismissal.status === 'set'
-    ? `\n明日放学时间：${dismissal.time}`
-    : dismissal.status === 'unset'
-      ? '\n明日放学时间：未设置，请前往课表页完善下课时间。'
-      : ''
-  const noteText = dayNotes.length ? `另外记得：${dayNotes.join('、')}。` : ''
-  // Reserve space for dismissal even if many long course names fill the notification.
-  const main = truncate(courseText, 240 - dismissalText.length) + dismissalText
-  const note = noteText && dismissalText ? '\n' + noteText : noteText
+  const hint = dismissal.status === 'unset' ? '\n请前往课表页完善下课时间。' : ''
+  const main = truncate(courseText, 240 - hint.length) + hint
+  const note = dayNotes.length ? `\n另外记得：${dayNotes.join('、')}。` : ''
   const remaining = 240 - main.length
   return main + (remaining > 1 ? truncate(note, remaining) : '')
 }
@@ -74,5 +77,6 @@ export function localClock(date: Date, timezone: string) {
 export function tomorrowReminder(now: Date, timezone: string, slots: ReminderSlot[], notes: ReminderNote[]) {
   const clock = localClock(now, timezone)
   const tomorrow = nextLocalDay(clock.year, clock.month, clock.day)
-  return { date: tomorrow.date, title: '明天的课程提醒', body: notificationBody(tomorrow.weekday, slots.filter((slot) => slot.day === tomorrow.weekday), notes, tomorrow.date) }
+  const daySlots = slots.filter((slot) => slot.day === tomorrow.weekday)
+  return { date: tomorrow.date, title: notificationTitle(tomorrow.weekday, daySlots), body: notificationBody(tomorrow.weekday, daySlots, notes, tomorrow.date) }
 }
