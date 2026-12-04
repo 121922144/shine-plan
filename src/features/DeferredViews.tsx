@@ -297,6 +297,8 @@ export function SettingsPage({
   onInstall,
   onReset,
   backupActions,
+  accountCard,
+  accountScope,
   cloudStatus,
   pushStatus,
   isIos,
@@ -312,6 +314,8 @@ export function SettingsPage({
   onInstall: () => void;
   onReset: () => void;
   backupActions: BackupActions;
+  accountCard: React.ReactNode;
+  accountScope: string;
   cloudStatus: string;
   pushStatus: string;
   isIos: boolean;
@@ -334,6 +338,7 @@ export function SettingsPage({
           </div>
         </section>
 
+        {accountCard}
         <div className="settings-actions">
           <h2 className="settings-group-title">提醒设置</h2>
           <article className="settings-card reminder-card">
@@ -431,7 +436,7 @@ export function SettingsPage({
               <Cloud />
             </span>
             <div>
-              <h3>{cloudOnline ? "匿名云端保存" : "本机保存"}</h3>
+              <h3>{accountScope !== "anonymous" ? "账号云端保存" : cloudOnline ? "匿名云端保存" : "本机保存"}</h3>
               <p>{cloudStatus}</p>
             </div>
             <span
@@ -442,7 +447,7 @@ export function SettingsPage({
             />
             <ChevronRight aria-hidden="true" />
           </div>
-          <ScheduleBackupCard actions={backupActions} />
+          <ScheduleBackupCard key={accountScope} actions={backupActions} scope={accountScope === 'anonymous' ? 'device' : 'account'} />
         </div>
 
         <button className="danger-action" onClick={onReset}>
@@ -450,7 +455,9 @@ export function SettingsPage({
           清空课程与日期提醒
         </button>
         <p className="local-note">
-          {cloudOnline
+          {accountScope !== "anonymous"
+            ? "课程表图片不会上传；登录后课表通过账号同步，日期提醒及推送设置仍按设备保存。"
+            : cloudOnline
             ? "课程表图片不会上传；只有确认后的课程和日期提醒会匿名保存。"
             : "课程表图片不会上传；课程与提醒时间暂保存在本机，清理浏览器数据可能会丢失。"} 
         </p>

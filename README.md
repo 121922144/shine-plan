@@ -58,3 +58,9 @@ Vercel 使用独立的 Nitro 构建路径；不会改变本地开发或现有 Si
 https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app
 
 不要使用每次构建新生成的 Deployment URL，也不要删除、重建此 Git/Neon Preview 分支。固定测试环境对应 Neon `preview/feat/dismissal-reminders`，与 Production 的数据库隔离。已有 Neon 测试库执行 `scripts/neon-schedule-backups.sql` 增量迁移；新库执行完整 `scripts/neon-schema.sql`。备份只包含课程字段，每设备一份手动快照；更新备份仅替换课表，恢复码保持不变。旧库升级恢复码功能前执行 `scripts/neon-recovery-code.sql`（只新增加密字段，不修改旧备份）。恢复码由设备凭证派生的密钥加密保存，仅原设备联网后可查看；旧版有效本机恢复码自动加密保存，丢失旧码时需用户明确确认重置。换设备或清除设备凭证前请复制保存恢复码，不跨不同 Neon 数据库使用。
+
+### 可选邮箱验证码登录
+
+使用分支独立的 Managed Neon Auth；试用共享邮件服务，正式上线前配置独立 SMTP 和正式域名。设置以下仅服务器可读的环境变量：`SHINE_NEON_AUTH_URL`、`SHINE_AUTH_COOKIE_SECRET`（至少 32 字符随机值）、`SHINE_ACCOUNT_BACKUP_SECRET`（独立且持久的随机值，不能随意轮换）。已有库部署前执行 `scripts/neon-account-schedules.sql` 和恢复码迁移。不要把测试 Auth URL 或密钥用于生产。
+
+匿名模式保持不变。首次登录有本机课程时需要用户明确选择绑定；已有不同课表时展示冲突选择，账号修改通过版本号拒绝过期的写入。账号课表与设备数据分开，登录设备刷新/重新聚焦及周期性读取更新；设备提醒订阅与时间仍独立，已绑定设备使用账号课表生成每日推送。退出登录解除提醒绑定，并经确认保留本机课表。账号备份独立于历史匿名备份，同一账号的恢复码保持稳定，原匿名备份不自动迁移或删除。

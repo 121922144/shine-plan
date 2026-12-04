@@ -29,6 +29,7 @@ export function SettingsSkeleton() {
           <div className="schedule-banner-copy"><h1>我的设置</h1></div>
         </section>
 
+        <article className="settings-card"><SettingSkeletonRow control="test" /></article>
         <div className="settings-actions">
           <h2 className="settings-group-title">提醒设置</h2>
           <article className="settings-card reminder-card">

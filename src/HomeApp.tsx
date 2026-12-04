@@ -4,6 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Camera, Check, Home, Settings, Sparkles } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
+import { AccountCard } from './components/settings/AccountCard'
+import { useAccountSchedule } from './features/accountSync'
 import { DailyGoalsCard } from './components/home/DailyGoalsCard'
 import { HomeCourseCard } from './components/home/HomeCourseCard'
 import { resolveCourseIcon } from './features/home/courseIconMap'
@@ -195,6 +197,9 @@ export default function HomeApp() {
   const testSendingRef = useRef(false)
   const [isIos, setIsIos] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
+  const account = useAccountSchedule({ cloudReady, slots, setSlots, deviceToken: ensureDeviceToken })
+  const accountId = account.user?.id || ''
+  const backupPath = accountId ? '/api/account/backup' : '/api/schedule-backup'
 
   useEffect(() => {
     const localSlots = readStored<Slot[]>(STORAGE.slots, [])
@@ -293,6 +298,11 @@ export default function HomeApp() {
     return () => window.clearTimeout(timer)
   }, [toast])
 
+  useEffect(() => {
+    if (accountId && account.status === 'conflict' && tab !== 'settings')
+      setToast('账号课表存在冲突，请前往设置确认')
+  }, [accountId, account.status, tab])
+
   const showToast = (message: string) => setToast(message)
   const selectTab = (nextTab: Tab) => {
     setTab(nextTab)
@@ -365,24 +375,24 @@ export default function HomeApp() {
 
   const getBackupInfo = useCallback(async () => {
     const token = await ensureDeviceToken()
-    const { backup } = await apiRequest<{ backup: (BackupInfo & { code?: string }) | null }>('/api/schedule-backup', token)
+    const { backup } = await apiRequest<{ backup: (BackupInfo & { code?: string }) | null }>(backupPath, token)
     const cached = readStored<BackupResult | null>(BACKUP_CODE_KEY, null)
     // Upgrade the old local-only code only if it still matches this snapshot.
-    if (backup && !backup.code && cached?.backedUpAt === backup.backedUpAt && cached.courseCount === backup.courseCount && cached.code) {
-      const result = await apiRequest<{ backup: BackupInfo & { code?: string } }>('/api/schedule-backup', token, {
+    if (!accountId && backup && !backup.code && cached?.backedUpAt === backup.backedUpAt && cached.courseCount === backup.courseCount && cached.code) {
+      const result = await apiRequest<{ backup: BackupInfo & { code?: string } }>(backupPath, token, {
         method: 'PATCH', body: JSON.stringify({ code: cached.code }),
       })
       return result.backup
     }
     return backup
-  }, [])
+  }, [backupPath, accountId])
   const createBackup = async () => {
     const token = await ensureDeviceToken()
-    return apiRequest<BackupResult>('/api/schedule-backup', token, { method: 'POST', body: JSON.stringify({ slots }) })
+    return apiRequest<BackupResult>(backupPath, token, { method: 'POST', body: JSON.stringify({ slots }) })
   }
   const repairBackupCode = async (code?: string) => {
     const token = await ensureDeviceToken()
-    const { backup } = await apiRequest<{ backup: BackupInfo & { code?: string } }>('/api/schedule-backup', token, {
+    const { backup } = await apiRequest<{ backup: BackupInfo & { code?: string } }>(backupPath, token, {
       method: 'PATCH', body: JSON.stringify(code ? { code } : { regenerate: true }),
     })
     if (!backup.code) throw new Error('恢复码与当前备份不匹配，请检查后重试')
@@ -403,8 +413,8 @@ export default function HomeApp() {
   }
   const removeBackup = async () => {
     const token = await ensureDeviceToken()
-    await apiRequest('/api/schedule-backup', token, { method: 'DELETE' })
-    try { localStorage.removeItem(BACKUP_CODE_KEY) } catch { /* Cloud deletion has already succeeded. */ }
+    await apiRequest(backupPath, token, { method: 'DELETE' })
+    if (!accountId) { try { localStorage.removeItem(BACKUP_CODE_KEY) } catch { /* Cloud deletion has already succeeded. */ } }
   }
 
   const installApp = async () => {
@@ -428,7 +438,7 @@ export default function HomeApp() {
           {!booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} backupActions={{ ready: cloudReady, courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>
@@ -456,6 +466,7 @@ export default function HomeApp() {
               reminder: { enabled: reminder.enabled, time: reminder.time },
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai',
             }))
+            await account.saveNow(savedSlots)
             const verified = await apiRequest<CloudState>('/api/state', token)
             if (!matchesSavedClassTimes(savedSlots, verified.slots)) {
               throw new Error('云端读取的课程时间与刚才保存的不一致')

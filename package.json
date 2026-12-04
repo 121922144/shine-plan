@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^2.0.0",
+    "@neon/auth": "^0.8.2",
     "@openai/sites-vite-plugin": "^0.2.0",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "1.39.0",
