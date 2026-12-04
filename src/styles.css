@@ -4644,3 +4644,78 @@ input:focus-visible {
 .backup-delete-button { justify-self: start; border: 0; background: transparent; color: #c05463; font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
 .schedule-backup-details .backup-message { color: #237dbc; }
 .schedule-backup-details .backup-message.error { color: #c05463; }
+
+/* Settings loading uses the finished page's banner, cards, row heights and spacing. */
+.settings-skeleton-fill {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #eaf2f7 25%, #fafdff 42%, #eaf2f7 60%);
+  background-size: 300% 100%;
+  animation: skeleton-shift 1.4s ease-in-out infinite;
+}
+
+.settings-skeleton .settings-skeleton-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background-image: linear-gradient(100deg, #e4f3fc 25%, #f4fbff 42%, #e4f3fc 60%);
+}
+
+.settings-skeleton .settings-skeleton-icon.yellow {
+  background-image: linear-gradient(100deg, #fff3dc 25%, #fffaf0 42%, #fff3dc 60%);
+}
+
+.settings-skeleton-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.settings-skeleton-title {
+  width: min(92px, 84%);
+  height: 16px;
+}
+
+.settings-skeleton-subtitle {
+  width: min(156px, 100%);
+  height: 11px;
+}
+
+.settings-skeleton-control {
+  border-radius: var(--app-control-radius);
+  flex: 0 0 auto;
+}
+
+.settings-skeleton-control-toggle { width: 48px; height: 29px; }
+.settings-skeleton-control-time { width: 92px; height: 32px; }
+.settings-skeleton-control-test { width: 94px; height: 36px; }
+.settings-skeleton-control-backup { width: 74px; height: 36px; }
+.settings-skeleton-control-link,
+.settings-skeleton-control-sync { width: 12px; height: 16px; border-radius: 5px; }
+
+.settings-skeleton .settings-skeleton-action,
+.settings-skeleton .settings-skeleton-danger {
+  cursor: default;
+  pointer-events: none;
+}
+
+.settings-skeleton .settings-push-status .settings-skeleton-copy { flex: 1; }
+.settings-skeleton-status-icon { width: 20px; height: 20px; border-radius: 7px; flex: 0 0 auto; }
+.settings-skeleton-status-line { width: 100%; height: 10px; }
+.settings-skeleton-status-line.short { width: 62%; }
+.settings-skeleton .settings-push-status .settings-skeleton-fill {
+  background-image: linear-gradient(100deg, #d4eaf8 25%, #eef9ff 42%, #d4eaf8 60%);
+}
+.settings-skeleton-backup-label { width: 80px; height: 13px; }
+.settings-skeleton-restore-input { flex: 1; min-width: 0; height: 38px; border-radius: 10px; }
+.settings-skeleton-danger-line {
+  width: 144px;
+  height: 14px;
+  background-image: linear-gradient(100deg, #f8dfe4 25%, #fff5f7 42%, #f8dfe4 60%);
+}
+.settings-skeleton-note { margin: 10px 30px 0; justify-items: center; }
+
+@media (max-width: 380px) {
+  .settings-skeleton-control-time { width: 76px; }
+  .settings-skeleton-control-test { width: 84px; }
+}
