@@ -57,4 +57,4 @@ Vercel 使用独立的 Nitro 构建路径；不会改变本地开发或现有 Si
 
 https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app
 
-不要使用每次构建新生成的 Deployment URL，也不要删除、重建此 Git/Neon Preview 分支。固定测试环境对应 Neon `preview/feat/dismissal-reminders`，与 Production 的数据库隔离。已有 Neon 测试库执行 `scripts/neon-schedule-backups.sql` 增量迁移；新库执行完整 `scripts/neon-schema.sql`。备份只包含课程字段，每设备一份手动快照；重新备份会替换旧快照及恢复码。恢复码须私下保存，不跨不同 Neon 数据库使用。
+不要使用每次构建新生成的 Deployment URL，也不要删除、重建此 Git/Neon Preview 分支。固定测试环境对应 Neon `preview/feat/dismissal-reminders`，与 Production 的数据库隔离。已有 Neon 测试库执行 `scripts/neon-schedule-backups.sql` 增量迁移；新库执行完整 `scripts/neon-schema.sql`。备份只包含课程字段，每设备一份手动快照；更新备份仅替换课表，恢复码保持不变。旧库升级恢复码功能前执行 `scripts/neon-recovery-code.sql`（只新增加密字段，不修改旧备份）。恢复码由设备凭证派生的密钥加密保存，仅原设备联网后可查看；旧版有效本机恢复码自动加密保存，丢失旧码时需用户明确确认重置。换设备或清除设备凭证前请复制保存恢复码，不跨不同 Neon 数据库使用。

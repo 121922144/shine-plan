@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Cloud, Copy } from 'lucide-react'
+import { Cloud, Copy, Eye, EyeOff } from 'lucide-react'
 import type { Slot } from '../domain'
 
 export type BackupInfo = { backedUpAt: number; courseCount: number }
@@ -12,6 +12,7 @@ export type BackupActions = {
   courseCount: number
   getInfo: () => Promise<(BackupInfo & { code?: string }) | null>
   create: () => Promise<BackupResult>
+  repairCode: (code?: string) => Promise<BackupResult>
   read: (code: string) => Promise<RestoreResult>
   apply: (slots: Slot[]) => void
   remove: () => Promise<void>
@@ -24,6 +25,8 @@ export function ScheduleBackupCard({ actions }: { actions: BackupActions }) {
   const [loaded, setLoaded] = useState(false)
   const [checking, setChecking] = useState(true)
   const [code, setCode] = useState('')
+  const [showCode, setShowCode] = useState(false)
+  const [legacyCode, setLegacyCode] = useState('')
   const [restoreCode, setRestoreCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -58,10 +61,16 @@ export function ScheduleBackupCard({ actions }: { actions: BackupActions }) {
   }
 
   const create = () => perform(async () => {
-    if ((!loaded || info) && !window.confirm('创建新备份会替换本设备之前的备份，旧恢复码将失效。确定继续吗？')) return
+    if (info && !window.confirm('更新备份将用当前课表替换之前的备份，恢复码保持不变。确定继续吗？')) return
     const result = await actions.create()
     setInfo(result); setLoaded(true); setCode(result.code)
-    setMessage('备份成功，请复制并妥善保存恢复码。')
+    setMessage(info ? '备份已更新，恢复码保持不变。' : '备份成功，恢复码可在此随时查看和复制。')
+  })
+  const repair = (oldCode?: string) => perform(async () => {
+    if (!oldCode && !window.confirm('旧恢复码无法找回。重新生成将使旧码失效，但不会改变备份中的课程。确定继续吗？')) return
+    const result = await actions.repairCode(oldCode)
+    setInfo(result); setCode(result.code); setLegacyCode(''); setShowCode(false)
+    setMessage(oldCode ? '已保存原有恢复码。' : '已生成新的恢复码，原备份课表不变。')
   })
   const restore = () => perform(async () => {
     const result = await actions.read(restoreCode.trim())
@@ -73,25 +82,39 @@ export function ScheduleBackupCard({ actions }: { actions: BackupActions }) {
   const remove = () => perform(async () => {
     if (!window.confirm('确定删除本设备的云端备份？旧恢复码将失效，当前课表不受影响。')) return
     await actions.remove()
-    setInfo(null); setLoaded(true); setCode(''); setMessage('备份已删除。')
+    setInfo(null); setLoaded(true); setCode(''); setShowCode(false); setLegacyCode(''); setMessage('备份已删除。')
   })
   const copy = async () => {
     try { await navigator.clipboard.writeText(code); setError(false); setMessage('恢复码已复制。') }
-    catch { codeRef.current?.focus(); codeRef.current?.select(); setMessage('请长按或手动复制已选中的恢复码。') }
+    catch { setShowCode(true); requestAnimationFrame(() => { codeRef.current?.focus(); codeRef.current?.select() }); setMessage('请长按或手动复制已选中的恢复码。') }
   }
 
   return <article className="settings-card schedule-backup-card">
     <div className="setting-row">
       <span className="setting-icon blue"><Cloud /></span>
       <div><h3>课表备份与恢复</h3><p>{!actions.ready ? '联网同步后可使用' : info ? `最近备份：${formatDate(info.backedUpAt)} · ${info.courseCount} 节` : loaded ? '还没有备份' : checking ? '正在读取备份状态…' : '未能读取备份状态'}</p></div>
-      <button type="button" className="reminder-test-button" disabled={!actions.ready || !actions.courseCount || busy || checking} onClick={create}>{busy ? '处理中…' : '备份课表'}</button>
+      <button type="button" className="reminder-test-button" disabled={!actions.ready || !actions.courseCount || busy || checking || !loaded || Boolean(info && !code)} onClick={create}>{busy ? '处理中…' : info ? '更新备份' : '备份课表'}</button>
     </div>
     <div className="schedule-backup-details">
-      <p>保存课程名称、星期、节次及上下课时间。重新备份会替换旧备份，清空当前课表不会删除备份。</p>
+      <p>保存课程名称、星期、节次及上下课时间。更新备份不会更换恢复码，清空当前课表不会删除备份。</p>
+      {loaded && !info && <p className="backup-code-hint">首次备份后将生成专属恢复码。{!actions.courseCount && ' 请先导入课表。'}</p>}
       {code && <div className="backup-code-box">
-        <label htmlFor="schedule-recovery-code">恢复码</label>
-        <div className="backup-input-row"><input id="schedule-recovery-code" ref={codeRef} value={code} readOnly onFocus={(event) => event.target.select()} /><button type="button" className="reminder-test-button" onClick={copy}><Copy size={13} /> 复制</button></div>
-        <p>请复制并保存到安全的地方，不要分享给他人。清除浏览器数据也会清除本机恢复码。</p>
+        <label htmlFor="schedule-recovery-code">我的恢复码</label>
+        <div className="backup-input-row backup-code-row">
+          <input id="schedule-recovery-code" ref={codeRef} type={showCode ? 'text' : 'password'} value={code} readOnly autoComplete="off" onFocus={(event) => { if (showCode) event.target.select() }} />
+          <button type="button" className="reminder-test-button backup-code-toggle" onClick={() => setShowCode(value => !value)} aria-label={showCode ? '隐藏恢复码' : '查看恢复码'} aria-pressed={showCode}>{showCode ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+          <button type="button" className="reminder-test-button" onClick={copy}><Copy size={13} /> 复制</button>
+        </div>
+        <p>恢复码已加密保存，当前设备联网后可随时查看。换设备或清除浏览器数据前请先复制保存，不要分享给他人。</p>
+      </div>}
+      {info && !code && <div className="backup-code-box">
+        <label htmlFor="legacy-recovery-code">我的恢复码</label>
+        <p>旧版只保存了恢复码的校验值。如果还保留原码，可粘贴保存；否则可重新生成，备份的课程不会改变。</p>
+        <div className="backup-input-row">
+          <input id="legacy-recovery-code" value={legacyCode} onChange={event => setLegacyCode(event.target.value)} placeholder="粘贴旧恢复码" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={80} disabled={!actions.ready || busy} />
+          <button type="button" className="reminder-test-button" disabled={!actions.ready || busy || !legacyCode.trim()} onClick={() => repair(legacyCode.trim())}>保存旧码</button>
+        </div>
+        <button type="button" className="reminder-test-button backup-regenerate-button" disabled={!actions.ready || busy} onClick={() => repair()}>重新生成恢复码</button>
       </div>}
       <form className="backup-restore-form" onSubmit={(event) => { event.preventDefault(); void restore() }}>
         <label htmlFor="schedule-restore-code">从备份恢复</label>

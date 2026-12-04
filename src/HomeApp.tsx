@@ -365,18 +365,28 @@ export default function HomeApp() {
 
   const getBackupInfo = useCallback(async () => {
     const token = await ensureDeviceToken()
-    const { backup } = await apiRequest<{ backup: BackupInfo | null }>('/api/schedule-backup', token)
+    const { backup } = await apiRequest<{ backup: (BackupInfo & { code?: string }) | null }>('/api/schedule-backup', token)
     const cached = readStored<BackupResult | null>(BACKUP_CODE_KEY, null)
-    // The database keeps only a hash. Display the local code only if it still
-    // matches this device's actual cloud snapshot.
-    return backup && cached?.backedUpAt === backup.backedUpAt && cached.courseCount === backup.courseCount
-      ? { ...backup, code: cached.code } : backup
+    // Upgrade the old local-only code only if it still matches this snapshot.
+    if (backup && !backup.code && cached?.backedUpAt === backup.backedUpAt && cached.courseCount === backup.courseCount && cached.code) {
+      const result = await apiRequest<{ backup: BackupInfo & { code?: string } }>('/api/schedule-backup', token, {
+        method: 'PATCH', body: JSON.stringify({ code: cached.code }),
+      })
+      return result.backup
+    }
+    return backup
   }, [])
   const createBackup = async () => {
     const token = await ensureDeviceToken()
-    const backup = await apiRequest<BackupResult>('/api/schedule-backup', token, { method: 'POST', body: JSON.stringify({ slots }) })
-    try { localStorage.setItem(BACKUP_CODE_KEY, JSON.stringify(backup)) } catch { /* User can still copy the returned code. */ }
-    return backup
+    return apiRequest<BackupResult>('/api/schedule-backup', token, { method: 'POST', body: JSON.stringify({ slots }) })
+  }
+  const repairBackupCode = async (code?: string) => {
+    const token = await ensureDeviceToken()
+    const { backup } = await apiRequest<{ backup: BackupInfo & { code?: string } }>('/api/schedule-backup', token, {
+      method: 'PATCH', body: JSON.stringify(code ? { code } : { regenerate: true }),
+    })
+    if (!backup.code) throw new Error('恢复码与当前备份不匹配，请检查后重试')
+    return { ...backup, code: backup.code }
   }
   const readBackup = async (code: string) => {
     const token = await ensureDeviceToken()
@@ -418,7 +428,7 @@ export default function HomeApp() {
           {!booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} backupActions={{ ready: cloudReady, courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} backupActions={{ ready: cloudReady, courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm('确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>

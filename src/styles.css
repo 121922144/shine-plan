@@ -4719,3 +4719,15 @@ input:focus-visible {
   .settings-skeleton-control-time { width: 76px; }
   .settings-skeleton-control-test { width: 84px; }
 }
+
+/* Persistent recovery code: compact, private by default, and easy to copy. */
+.schedule-backup-details .backup-code-hint {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #edf8ff;
+  color: #237dbc;
+}
+.backup-code-row { gap: 6px; }
+.backup-code-row input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+.backup-regenerate-button { justify-self: start; }
