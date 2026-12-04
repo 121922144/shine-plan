@@ -26,7 +26,7 @@ export function SettingsSkeleton() {
       <div className="settings-content" aria-hidden="true">
         <section className="schedule-banner">
           <img className="schedule-banner-art" src="/assets/banners/config-banner.png" alt="" />
-          <div className="schedule-banner-copy"><h1>我的设置</h1><p>和小松鼠一起成长</p></div>
+          <div className="schedule-banner-copy"><h1>我的设置</h1></div>
         </section>
 
         <div className="settings-actions">

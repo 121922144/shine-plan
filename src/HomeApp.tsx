@@ -114,7 +114,7 @@ function ScheduleSkeleton() {
   return <section className="schedule-page schedule-skeleton" aria-label="正在打开课表" aria-busy="true">
     <section className="schedule-banner">
       <img className="schedule-banner-art" src="/assets/banners/schedule-banner.png" alt="" />
-      <div className="schedule-banner-copy"><h1>我的课表</h1><p>每一天，都安排得闪闪发光</p></div>
+      <div className="schedule-banner-copy"><h1>我的课表</h1></div>
     </section>
     <div className="schedule-content" aria-hidden="true">
       <div className="schedule-date-card schedule-skeleton-calendar">

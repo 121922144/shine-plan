@@ -169,7 +169,6 @@ export function SchedulePage({
         />
         <div className="schedule-banner-copy">
           <h1>我的课表</h1>
-          <p>每一天，都安排得闪闪发光</p>
         </div>
       </section>
 
@@ -332,7 +331,6 @@ export function SettingsPage({
           />
           <div className="schedule-banner-copy">
             <h1>我的设置</h1>
-            <p>和小松鼠一起成长</p>
           </div>
         </section>
 
