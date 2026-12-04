@@ -23,8 +23,9 @@ async function dispatchReminders(request: Request) {
   }
 
   const now = new Date()
-  const { rows: results } = await dbQuery<ReminderRow>(`SELECT device_id, slots_json, notes_json, reminder_time, timezone
-    FROM device_states WHERE reminder_enabled = TRUE`)
+  const { rows: results } = await dbQuery<ReminderRow>(`SELECT s.device_id, COALESCE(a.slots_json, s.slots_json) AS slots_json, s.notes_json, s.reminder_time, s.timezone
+    FROM device_states s LEFT JOIN account_devices l ON l.device_id = s.device_id
+    LEFT JOIN account_timetables a ON a.user_id = l.user_id WHERE s.reminder_enabled = TRUE`)
   let sent = 0
   let skipped = 0
   let failed = 0

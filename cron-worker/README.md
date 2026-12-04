@@ -1,6 +1,6 @@
 # 闪闪计划：Preview 每日课程提醒定时器
 
-> **状态：代码已准备，Cloudflare Worker 尚需账号所有者部署与配置密钥。**
+> **状态：仓库配置使用固定 Preview 地址；是否生效以 Cloudflare 已部署 Worker 的 Variables、Cron Triggers 及运行日志为准。**
 > 本定时器只访问 Vercel Preview，不涉及 Production、旧 Cloudflare D1 或 VAPID 私钥。
 
 ## 运行原理
@@ -38,7 +38,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 - Key: `DISPATCH_SECRET`
 - Value: 上面的随机字符串
-- Environments: **Preview**（包含 `fix/home-course-list-match-schedule-20260929` 分支）
+- Environments: **Preview**（包含 `feat/dismissal-reminders` 分支）
 
 保存后，把当前开发分支最新 Preview 重新部署，确认变成 **Ready**。环境变量只能在新部署中读取。
 
@@ -49,13 +49,15 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 本地进入 GitHub 仓库根目录，切到最新开发分支：
 
 ```powershell
-git checkout fix/home-course-list-match-schedule-20260929
+git checkout feat/dismissal-reminders
 git pull
 npm ci
 npx wrangler login
 ```
 
-如 `wrangler.toml` 中 `SITE_DISPATCH_URL` 与 Vercel 最新 Preview **Visit** 打开的地址不同，请把它改成那个站点的 https 基础网址，不能带 `/api/config` 或查询参数。
+固定测试地址为 `https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app`。请使用此 Git 分支别名，不使用每次构建生成的 Deployment URL。数据库、正式版域名和现有 Secret 不需要更改。
+
+如果 Worker 已经部署，也可只在 Cloudflare 控制台打开 `shine-plan-preview-reminder-cron` → Settings → Variables and Secrets，编辑非敏感变量 `SITE_DISPATCH_URL` 为上述固定地址并部署。保留现有的派发密钥、访问保护配置和 Cron Triggers。仅修改仓库文件不会自动改变正在运行的 Worker。
 
 在仓库根目录执行：
 

@@ -46,13 +46,27 @@ CREATE TABLE IF NOT EXISTS reminder_deliveries (
 );
 
 -- A manual snapshot is independent of the active timetable and reminder data.
--- Store only the SHA-256 hash of the private recovery code.
+-- Keep the hash for recovery lookup and device-key-encrypted code for owner access.
 CREATE TABLE IF NOT EXISTS schedule_backups (
   device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
   code_hash TEXT NOT NULL UNIQUE,
+  code_ciphertext TEXT,
   slots_json TEXT NOT NULL,
   backed_up_at BIGINT NOT NULL
 );
+ALTER TABLE schedule_backups ADD COLUMN IF NOT EXISTS code_ciphertext TEXT;
+
+-- Account schedules are additive; never overwrite anonymous device snapshots.
+CREATE TABLE IF NOT EXISTS account_timetables (
+  user_id TEXT PRIMARY KEY,
+  slots_json TEXT NOT NULL,
+  revision BIGINT NOT NULL DEFAULT 1 CHECK (revision > 0)
+);
+CREATE TABLE IF NOT EXISTS account_devices (
+  device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES account_timetables(user_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_account_devices_user_id ON account_devices(user_id);
 
 -- Verify after execution:
 SELECT table_name FROM information_schema.tables

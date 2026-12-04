@@ -4644,3 +4644,328 @@ input:focus-visible {
 .backup-delete-button { justify-self: start; border: 0; background: transparent; color: #c05463; font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
 .schedule-backup-details .backup-message { color: #237dbc; }
 .schedule-backup-details .backup-message.error { color: #c05463; }
+
+/* Settings loading uses the finished page's banner, cards, row heights and spacing. */
+.settings-skeleton-fill {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #eaf2f7 25%, #fafdff 42%, #eaf2f7 60%);
+  background-size: 300% 100%;
+  animation: skeleton-shift 1.4s ease-in-out infinite;
+}
+
+.settings-skeleton .settings-skeleton-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background-image: linear-gradient(100deg, #e4f3fc 25%, #f4fbff 42%, #e4f3fc 60%);
+}
+
+.settings-skeleton .settings-skeleton-icon.yellow {
+  background-image: linear-gradient(100deg, #fff3dc 25%, #fffaf0 42%, #fff3dc 60%);
+}
+
+.settings-skeleton-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.settings-skeleton-title {
+  width: min(92px, 84%);
+  height: 16px;
+}
+
+.settings-skeleton-subtitle {
+  width: min(156px, 100%);
+  height: 11px;
+}
+
+.settings-skeleton-control {
+  border-radius: var(--app-control-radius);
+  flex: 0 0 auto;
+}
+
+.settings-skeleton-control-toggle { width: 48px; height: 29px; }
+.settings-skeleton-control-time { width: 92px; height: 32px; }
+.settings-skeleton-control-test { width: 94px; height: 36px; }
+.settings-skeleton-control-backup { width: 74px; height: 36px; }
+.settings-skeleton-control-link,
+.settings-skeleton-control-sync { width: 12px; height: 16px; border-radius: 5px; }
+
+.settings-skeleton .settings-skeleton-action,
+.settings-skeleton .settings-skeleton-danger {
+  cursor: default;
+  pointer-events: none;
+}
+
+.settings-skeleton .settings-push-status .settings-skeleton-copy { flex: 1; }
+.settings-skeleton-status-icon { width: 20px; height: 20px; border-radius: 7px; flex: 0 0 auto; }
+.settings-skeleton-status-line { width: 100%; height: 10px; }
+.settings-skeleton-status-line.short { width: 62%; }
+.settings-skeleton .settings-push-status .settings-skeleton-fill {
+  background-image: linear-gradient(100deg, #d4eaf8 25%, #eef9ff 42%, #d4eaf8 60%);
+}
+.settings-skeleton-backup-label { width: 80px; height: 13px; }
+.settings-skeleton-restore-input { flex: 1; min-width: 0; height: 38px; border-radius: 10px; }
+.settings-skeleton-danger-line {
+  width: 144px;
+  height: 14px;
+  background-image: linear-gradient(100deg, #f8dfe4 25%, #fff5f7 42%, #f8dfe4 60%);
+}
+.settings-skeleton-note { margin: 10px 30px 0; justify-items: center; }
+
+@media (max-width: 380px) {
+  .settings-skeleton-control-time { width: 76px; }
+  .settings-skeleton-control-test { width: 84px; }
+}
+
+/* Persistent recovery code: compact, private by default, and easy to copy. */
+.schedule-backup-details .backup-code-hint {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #edf8ff;
+  color: #237dbc;
+}
+.backup-code-row { gap: 6px; }
+.backup-code-row input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+.backup-regenerate-button { justify-self: start; }
+
+/* Optional email sign-in in settings, preserving the existing soft-blue cards. */
+.account-card .account-heading { min-width: 0; overflow-wrap: anywhere; }
+.account-form { display: grid; gap: 9px; padding: 0 16px 16px; }
+.account-form p { margin: 0; font-size: 12px; color: #8192ab; line-height: 1.55; }
+.account-form label { font-weight: 700; font-size: 13px; color: #0b326c; }
+.account-form input { width: 100%; min-width: 0; height: 40px; border: 1px solid #dce9f2; border-radius: 10px; padding: 0 11px; font: inherit; font-size: 14px; color: #0b326c; background: #fbfdff; }
+.account-form .backup-input-row input { flex: 1; width: 0; }
+.account-primary { border: 0; border-radius: var(--app-control-radius); background: #249fdf; color: #fff; min-height: 40px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.account-primary:disabled { opacity: .48; cursor: default; }
+.account-logout { display: inline-flex; gap: 5px; align-items: center; }
+.account-status { border-top: 1px solid #edf1f4; padding-top: 12px; }
+.account-status [role="status"] { display: flex; gap: 8px; align-items: center; color: #237dbc; }
+.account-status .settings-sync-dot { flex: 0 0 auto; }
+.account-conflict { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-radius: 12px; background: #fff9ec; padding: 10px; font-size: 13px; color: #946d39; }
+.account-secondary { justify-self: stretch; }
+.account-notice { margin: 0; padding: 0 16px 14px; font-size: 12px; color: #237dbc; }
+.account-notice.error { color: #c05463; }
+
+/* Clearly distinguish account actions from the notification controls. */
+.account-card .account-action-button {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #dceffc;
+  border-radius: var(--app-control-radius);
+  background: #eaf7ff;
+  color: #237dbc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-card .account-login-trigger {
+  background: #168fda;
+  border-color: #168fda;
+  color: white;
+  min-height: 40px;
+}
+.account-card .account-action-button:disabled { opacity: .6; cursor: default; }
+.account-card .account-action-button:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }
+
+/* Account backups stay compact on the main settings page. The actual
+   snapshot actions live in a modal bottom sheet, not the notification card. */
+.backup-panel-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.backup-panel-trigger > svg { width: 18px; height: 18px; color: #8f9db0; }
+.backup-panel-trigger:focus-visible,
+.backup-action-button:focus-visible,
+.backup-panel-close:focus-visible,
+.backup-advanced-trigger:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }
+.backup-panel {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0 auto;
+  border: 1px solid #ebf1f4;
+  border-radius: 25px 25px 0 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  background: #fff;
+  color: #0b326c;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 -12px 45px rgba(32, 54, 80, .15);
+}
+.backup-panel::backdrop { background: rgba(29, 48, 70, .32); }
+.backup-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 21px 18px 16px;
+}
+.backup-panel-header h2 { margin: 0 0 5px; color: #0b326c; font-size: 19px; }
+.backup-panel-header p { margin: 0; color: #8192ab; font-size: 12px; }
+.backup-panel-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: #6d859c;
+  background: #f1f6f9;
+  cursor: pointer;
+}
+.backup-snapshot {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5f1f8;
+  border-radius: 16px;
+  background: #f7fcff;
+}
+.backup-snapshot h3 { margin: 0 0 4px; font-size: 16px; color: #0b326c; }
+.backup-panel-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.backup-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #dceffc;
+  border-radius: 999px;
+  background: #eaf7ff;
+  color: #237dbc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.backup-action-button:disabled, .backup-panel-close:disabled { opacity: .55; cursor: default; }
+.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: 12px; }
+.backup-panel-actions .backup-primary { color: #fff; background: #168fda; border-color: #168fda; }
+.backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; }
+.backup-advanced-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #edf1f4;
+  background: transparent;
+  padding: 14px 0 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6a859d;
+  cursor: pointer;
+}
+.backup-advanced-trigger svg.expanded { transform: rotate(180deg); }
+.backup-advanced-content { display: grid; gap: 12px; padding-bottom: 4px; }
+@media (max-width: 350px) {
+  .backup-panel-actions { grid-template-columns: 1fr; }
+}
+
+/* Recovery is a read-only timetable preview followed by an explicit choice.
+   The course list scrolls independently from the always-visible actions. */
+.backup-preview-panel[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 87vh;
+  max-height: 87dvh;
+  overflow: hidden;
+}
+.backup-preview-panel .backup-panel-header { flex: none; }
+.backup-preview-panel .backup-panel-header h2:focus { outline: none; }
+.backup-preview-scroll {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  gap: 12px;
+  padding: 0 16px 18px;
+}
+.backup-preview-meta {
+  display: grid;
+  gap: 4px;
+  padding: 13px 15px;
+  border: 1px solid #e5f1f8;
+  border-radius: 15px;
+  background: #eff9ff;
+  color: #507d9e;
+  font-size: 12px;
+}
+.backup-preview-meta strong { color: #0b326c; font-size: 16px; font-weight: 750; }
+.backup-preview-day {
+  border: 1px solid #edf1f4;
+  border-radius: 14px;
+  background: #fff;
+  padding: 0 12px;
+}
+.backup-preview-day h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 8px;
+  font-size: 14px;
+  color: #0b326c;
+}
+.backup-preview-day h3 span { font-size: 11px; font-weight: 500; color: #8296ab; }
+.backup-preview-day > p { color: #91a2b0; font-size: 12px; margin: 0; padding: 0 0 12px; }
+.backup-preview-day ul { list-style: none; padding: 0; margin: 0; }
+.backup-preview-day li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #f0f4f7;
+  padding: 10px 0;
+}
+.backup-preview-period {
+  border-radius: 999px;
+  background: #edf8ff;
+  color: #4a8eb6;
+  padding: 3px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.backup-preview-day li strong { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.backup-preview-time { font-size: 11px; color: #8192ab; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.backup-preview-footer {
+  flex: none;
+  background: #fff;
+  border-top: 1px solid #edf1f4;
+  box-shadow: 0 -5px 14px rgba(69, 101, 125, .05);
+  padding: 12px 16px 16px;
+}
+.backup-preview-warning {
+  margin: 0 0 12px;
+  color: #99683b;
+  background: #fff8ed;
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 350px) {
+  .backup-preview-day li { grid-template-columns: auto minmax(0, 1fr); }
+  .backup-preview-time { grid-column: 2; }
+}

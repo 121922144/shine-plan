@@ -15,7 +15,8 @@ function compile(path, replacements = {}) {
 const mockDb = moduleUrl('export const dbQuery = (...args) => globalThis.__scheduleBackupTestDb(...args)')
 const deviceUrl = compile('lib/server/device.ts', { '@/db': mockDb })
 const schemaUrl = compile('lib/server/schedule-schema.ts', { zod: import.meta.resolve('zod') })
-const imports = { '@/db': mockDb, '@/lib/server/device': deviceUrl, '@/lib/server/schedule-schema': schemaUrl }
+const codeUrl = compile('lib/server/backup-code.ts')
+const imports = { '@/lib/server/backup-code': codeUrl, '@/db': mockDb, '@/lib/server/device': deviceUrl, '@/lib/server/schedule-schema': schemaUrl }
 const { randomToken, tokenHash } = await import(deviceUrl)
 const backup = await import(compile('app/api/schedule-backup/route.ts', imports))
 const restore = await import(compile('app/api/schedule-backup/restore/route.ts', imports))
@@ -28,10 +29,18 @@ let now = Date.now()
 globalThis.__scheduleBackupTestDb = async (query, params) => {
   if (query.includes('FROM devices')) return { rows: identities.has(params[0]) ? [{ id: identities.get(params[0]) }] : [] }
   if (query.startsWith('INSERT INTO schedule_backups')) {
-    const [device_id, code_hash, slots_json, backed_up_at] = params
+    const [device_id, code_hash, slots_json, backed_up_at, code_ciphertext] = params
     const old = snapshots.get(device_id)
-    if (old && old.backed_up_at > backed_up_at - 3000) return { rowCount: 0, rows: [] }
-    snapshots.set(device_id, { code_hash, slots_json, backed_up_at }); return { rowCount: 1, rows: [] }
+    if (old && (!old.code_ciphertext || old.backed_up_at > backed_up_at - 3000)) return { rowCount: 0, rows: [] }
+    const row = old ? { ...old, slots_json, backed_up_at } : { code_hash, slots_json, backed_up_at, code_ciphertext }
+    snapshots.set(device_id, row); return { rowCount: 1, rows: [row] }
+  }
+  if (query.startsWith('UPDATE schedule_backups')) {
+    const [device_id, code_hash, code_ciphertext, previousHash, previousCipher] = params
+    const old = snapshots.get(device_id)
+    if (!old || old.code_hash !== previousHash || old.code_ciphertext !== previousCipher) return { rowCount: 0, rows: [] }
+    const row = { ...old, code_hash, code_ciphertext }
+    snapshots.set(device_id, row); return { rowCount: 1, rows: [row] }
   }
   if (query.includes('WHERE device_id = $1')) {
     if (query.startsWith('DELETE')) { snapshots.delete(params[0]); return { rowCount: 1, rows: [] } }
@@ -50,7 +59,7 @@ test('shared schema preserves optional times and rejects partial or reversed hou
   assert.equal(scheduleSchema.safeParse([{ ...slots[0], endTime: '07:50' }]).success, false)
 })
 
-test('backup round trip: auth, independent snapshot, another device restores by code, rotation and deletion', async () => {
+test('backup round trip: auth, independent snapshot, another device restores by code, stable code, encrypted owner lookup, and deletion', async () => {
   const originalNow = Date.now
   Date.now = () => now
   try {
@@ -65,7 +74,12 @@ test('backup round trip: auth, independent snapshot, another device restores by 
     assert.equal(snapshots.get('a').code_hash, await tokenHash(created.code))
     assert.deepEqual(JSON.parse(snapshots.get('a').slots_json), slots)
     assert.deepEqual(await (await backup.GET(request('GET', tokenB))).json(), { backup: null })
-    assert.deepEqual(await (await backup.GET(request('GET', tokenA))).json(), { backup: { backedUpAt: created.backedUpAt, courseCount: 2 } })
+    assert.deepEqual(await (await backup.GET(request('GET', tokenA))).json(), { backup: created })
+    assert.notEqual(snapshots.get('a').code_ciphertext, created.code)
+    assert.ok(!snapshots.get('a').code_ciphertext.includes(created.code))
+    const { decryptBackupCode } = await import(codeUrl)
+    await assert.rejects(() => decryptBackupCode(request('GET', tokenB), 'a', snapshots.get('a').code_ciphertext))
+    await assert.rejects(() => decryptBackupCode(request('GET', tokenA), 'b', snapshots.get('a').code_ciphertext))
     assert.equal((await restore.POST(request('POST', 'invalid', { code: created.code }))).status, 401)
     assert.equal((await restore.POST(request('POST', tokenB, { code: 'bad' }))).status, 400)
     assert.equal((await restore.POST(request('POST', tokenB, { code: randomToken() }))).status, 404)
@@ -75,11 +89,46 @@ test('backup round trip: auth, independent snapshot, another device restores by 
     assert.equal((await backup.POST(request('POST', tokenA, { slots }))).status, 429)
     now += 4000
     const newer = await (await backup.POST(request('POST', tokenA, { slots: [slots[1]] }))).json()
-    assert.notEqual(newer.code, created.code)
-    assert.equal((await restore.POST(request('POST', tokenB, { code: created.code }))).status, 404)
+    assert.equal(newer.code, created.code)
+    assert.deepEqual(await (await backup.GET(request('GET', tokenA))).json(), { backup: newer })
+    assert.deepEqual(await (await restore.POST(request('POST', tokenB, { code: created.code }))).json(), { slots: [slots[1]], backedUpAt: newer.backedUpAt })
+    assert.deepEqual(await (await backup.PATCH(request('PATCH', tokenA, { regenerate: true }))).json(), { backup: newer })
     await backup.DELETE(request('DELETE', tokenB))
     assert.equal((await restore.POST(request('POST', tokenB, { code: newer.code }))).status, 200)
     await backup.DELETE(request('DELETE', tokenA))
     assert.equal((await restore.POST(request('POST', tokenB, { code: newer.code }))).status, 404)
   } finally { Date.now = originalNow; snapshots.clear() }
+})
+
+test('legacy backup preserves an existing code or regenerates only with explicit owner action', async () => {
+  try {
+    const oldCode = randomToken()
+    const oldHash = await tokenHash(oldCode)
+    const row = { code_hash: oldHash, code_ciphertext: null, slots_json: JSON.stringify(slots), backed_up_at: now - 10000 }
+    snapshots.set('a', row)
+    assert.deepEqual(await (await backup.GET(request('GET', tokenA))).json(), { backup: { backedUpAt: row.backed_up_at, courseCount: 2 } })
+    assert.equal((await backup.POST(request('POST', tokenA, { slots: [slots[1]] }))).status, 409)
+    assert.equal((await backup.PATCH(request('PATCH', 'invalid', { code: oldCode }))).status, 401)
+    assert.equal((await backup.PATCH(request('PATCH', tokenB, { code: oldCode }))).status, 404)
+    const unmatched = await (await backup.PATCH(request('PATCH', tokenA, { code: randomToken() }))).json()
+    assert.equal(unmatched.backup.code, undefined)
+    assert.deepEqual(snapshots.get('a'), row)
+    const migrated = await (await backup.PATCH(request('PATCH', tokenA, { code: oldCode }))).json()
+    assert.equal(migrated.backup.code, oldCode)
+    assert.equal(snapshots.get('a').code_hash, oldHash)
+    assert.equal(snapshots.get('a').backed_up_at, row.backed_up_at)
+    assert.equal(snapshots.get('a').slots_json, row.slots_json)
+    assert.equal((await restore.POST(request('POST', tokenB, { code: oldCode }))).status, 200)
+    assert.deepEqual(await (await backup.GET(request('GET', tokenA))).json(), migrated)
+
+    // A lost legacy code can be replaced without touching the snapshot.
+    snapshots.set('a', row)
+    const repaired = await (await backup.PATCH(request('PATCH', tokenA, { regenerate: true }))).json()
+    assert.notEqual(repaired.backup.code, oldCode)
+    assert.equal(repaired.backup.backedUpAt, row.backed_up_at)
+    assert.equal(snapshots.get('a').slots_json, row.slots_json)
+    assert.equal((await restore.POST(request('POST', tokenB, { code: oldCode }))).status, 404)
+    assert.deepEqual(await (await restore.POST(request('POST', tokenB, { code: repaired.backup.code }))).json(), { slots, backedUpAt: row.backed_up_at })
+    assert.deepEqual(await (await backup.PATCH(request('PATCH', tokenA, { regenerate: true }))).json(), repaired)
+  } finally { snapshots.clear() }
 })

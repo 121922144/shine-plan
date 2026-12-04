@@ -7,6 +7,7 @@ import { tomorrowReminder, type ReminderNote, type ReminderSlot } from '@/lib/re
 const requestSchema = z.object({
   endpoint: z.string().url().startsWith('https://').max(2048),
   updatedAt: z.number().int().nonnegative(),
+  confirmed: z.literal(true),
 })
 
 type TestRow = {
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   const device = await requireDevice(request)
   if (!device) return json({ error: '设备凭证无效' }, { status: 401 })
   const parsed = requestSchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) return json({ error: '测试通知请求格式不正确' }, { status: 400 })
+  if (!parsed.success) return json({ error: '请刷新页面并确认发送测试通知后重试' }, { status: 400 })
 
   // Only the subscription belonging to the authenticated device and this
   // browser is eligible. The client never supplies notification text or keys.
