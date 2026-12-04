@@ -1053,6 +1053,11 @@ input:focus-visible {
   --ink: #0c3268;
   --muted: #8192ab;
   --line: #ecf0f2;
+  /* Keep the compact settings controls on the same sizing scale. */
+  --settings-control-height: 38px;
+  --settings-control-padding: 12px;
+  --settings-control-font-size: 13px;
+  --settings-row-control-width: 108px;
   padding: 14px 14px 28px;
   background: linear-gradient(180deg, #f6f3ec 0, #f6f3ec 18px, var(--app-page-bg) 72px);
 }
@@ -1173,31 +1178,52 @@ input:focus-visible {
   transform: translateX(19px);
 }
 
-.time-input {
-  width: 92px;
-  min-width: 0;
-  padding: 7px 4px;
-  border: 0;
-  border-radius: 999px;
-  outline: 0;
-  background: #f4f6f7;
-  color: #153c76;
-  font-size: 15px;
-  font-weight: 750;
-  text-align: center;
+.time-input,
+.reminder-test-button,
+.account-card .account-action-button,
+.backup-action-button {
+  box-sizing: border-box;
+  min-height: var(--settings-control-height);
+  padding: 0 var(--settings-control-padding);
+  border: 1px solid transparent;
+  border-radius: var(--app-control-radius);
+  font: inherit;
+  font-size: var(--settings-control-font-size);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
-.reminder-test-button {
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid #dceffc;
-  border-radius: 999px;
+/* Equal-width row controls give the account and reminder cards a neat edge. */
+.setting-row > :is(.time-input, .reminder-test-button, .account-action-button, .backup-action-button) {
+  width: var(--settings-row-control-width);
+  min-width: 0;
+  justify-self: end;
+}
+
+.time-input {
+  height: var(--settings-control-height);
+  min-width: 0;
+  margin: 0;
+  background: #f4f6f7;
+  color: #153c76;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.time-input::-webkit-datetime-edit { padding: 0; }
+.time-input::-webkit-calendar-picker-indicator { margin: 0 0 0 4px; padding: 0; }
+
+.reminder-test-button,
+.account-card .account-action-button,
+.backup-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-color: #dceffc;
   background: #eaf7ff;
   color: #237dbc;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
   cursor: pointer;
 }
 .reminder-test-button:disabled {
@@ -4687,9 +4713,12 @@ input:focus-visible {
 }
 
 .settings-skeleton-control-toggle { width: 48px; height: 29px; }
-.settings-skeleton-control-time { width: 92px; height: 32px; }
-.settings-skeleton-control-test { width: 94px; height: 36px; }
-.settings-skeleton-control-backup { width: 74px; height: 36px; }
+.settings-skeleton-control-time,
+.settings-skeleton-control-test,
+.settings-skeleton-control-backup {
+  width: var(--settings-row-control-width);
+  height: var(--settings-control-height);
+}
 .settings-skeleton-control-link,
 .settings-skeleton-control-sync { width: 12px; height: 16px; border-radius: 5px; }
 
@@ -4714,11 +4743,6 @@ input:focus-visible {
   background-image: linear-gradient(100deg, #f8dfe4 25%, #fff5f7 42%, #f8dfe4 60%);
 }
 .settings-skeleton-note { margin: 10px 30px 0; justify-items: center; }
-
-@media (max-width: 380px) {
-  .settings-skeleton-control-time { width: 76px; }
-  .settings-skeleton-control-test { width: 84px; }
-}
 
 /* Persistent recovery code: compact, private by default, and easy to copy. */
 .schedule-backup-details .backup-code-hint {
@@ -4751,24 +4775,10 @@ input:focus-visible {
 .account-notice.error { color: #c05463; }
 
 /* Clearly distinguish account actions from the notification controls. */
-.account-card .account-action-button {
-  min-height: 38px;
-  padding: 7px 12px;
-  border: 1px solid #dceffc;
-  border-radius: var(--app-control-radius);
-  background: #eaf7ff;
-  color: #237dbc;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
 .account-card .account-login-trigger {
   background: #168fda;
   border-color: #168fda;
   color: white;
-  min-height: 40px;
 }
 .account-card .account-action-button:disabled { opacity: .6; cursor: default; }
 .account-card .account-action-button:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }
@@ -4838,23 +4848,6 @@ input:focus-visible {
 }
 .backup-snapshot h3 { margin: 0 0 4px; font-size: 16px; color: #0b326c; }
 .backup-panel-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-.backup-action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid #dceffc;
-  border-radius: 999px;
-  background: #eaf7ff;
-  color: #237dbc;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
 .backup-action-button:disabled, .backup-panel-close:disabled { opacity: .55; cursor: default; }
 .backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: 12px; }
 .backup-panel-actions .backup-primary { color: #fff; background: #168fda; border-color: #168fda; }
