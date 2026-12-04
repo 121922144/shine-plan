@@ -4749,3 +4749,26 @@ input:focus-visible {
 .account-secondary { justify-self: stretch; }
 .account-notice { margin: 0; padding: 0 16px 14px; font-size: 12px; color: #237dbc; }
 .account-notice.error { color: #c05463; }
+
+/* Clearly distinguish account actions from the notification controls. */
+.account-card .account-action-button {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #dceffc;
+  border-radius: var(--app-control-radius);
+  background: #eaf7ff;
+  color: #237dbc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-card .account-login-trigger {
+  background: #168fda;
+  border-color: #168fda;
+  color: white;
+  min-height: 40px;
+}
+.account-card .account-action-button:disabled { opacity: .6; cursor: default; }
+.account-card .account-action-button:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }

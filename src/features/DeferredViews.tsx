@@ -383,9 +383,10 @@ export function SettingsPage({
                 <button
                   type="button"
                   className="reminder-test-button"
+                  data-action="send-test-notification"
                   disabled={testSending}
                   aria-busy={testSending}
-                  onClick={onTestReminder}
+                  onClick={event => { event.stopPropagation(); onTestReminder() }}
                 >
                   {testSending ? '发送中…' : '发送测试通知'}
                 </button>

@@ -219,7 +219,7 @@ export default function HomeApp() {
         window.caches?.keys().then((keys) => Promise.all(keys.map((key) => window.caches.delete(key)))).catch(() => undefined)
         return
       }
-      navigator.serviceWorker?.register('/sw.js').catch(() => undefined)
+      navigator.serviceWorker?.register('/sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => undefined)
     }
     const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void) => number; cancelIdleCallback?: (id: number) => void }
     const idleId = idleWindow.requestIdleCallback ? idleWindow.requestIdleCallback(registerWorker) : window.setTimeout(registerWorker, 250)
@@ -339,6 +339,7 @@ export default function HomeApp() {
 
   const sendTestReminder = async () => {
     if (testSendingRef.current) return
+    if (!window.confirm('确认发送一条测试通知？这会立即向当前设备推送明天的课程与放学时间。')) return
     if (isIos && !isStandalone) return showToast('请先添加到主屏幕，再从桌面打开测试')
     if (!reminder.enabled) return showToast('请先开启每日提醒')
     if (!cloudReady) return showToast('云端尚未连接，请联网后重试')
@@ -361,7 +362,7 @@ export default function HomeApp() {
         throw new Error('课程或备注尚未同步到云端，请确认同步成功后重试')
       }
       const result = await apiRequest<{ accepted: boolean }>('/api/reminders/test', token, {
-        method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint, updatedAt: saved.updatedAt }),
+        method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint, updatedAt: saved.updatedAt, confirmed: true }),
       })
       if (!result.accepted) throw new Error('测试通知未被推送服务接受')
       showToast('推送服务已接受测试通知，请查看手机系统通知')
