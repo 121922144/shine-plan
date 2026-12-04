@@ -1,5 +1,3 @@
-import { homeMock } from '../../features/home/homeMock'
-
 export function HomeHero({ loading = false }: { loading?: boolean }) {
   return (
     <header className="shine-hero">
@@ -11,7 +9,6 @@ export function HomeHero({ loading = false }: { loading?: boolean }) {
         <div className="shine-hero-copy">
           <h1>每天进步一点点</h1>
           <p>闪闪陪你一起闪闪发光</p>
-          <span className="shine-companion">已陪伴 <strong>{homeMock.companionDays}</strong> 天</span>
         </div>
       </div>
     </header>
