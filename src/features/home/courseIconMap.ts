@@ -15,7 +15,7 @@ export const courseIconMap = [
   { names: ['美术', '绘画'], src: `${iconRoot}/art.png` },
   { names: ['音乐'], src: `${iconRoot}/music.png` },
   { names: ['科学'], src: `${iconRoot}/science.png` },
-  { names: ['体育', '体活'], src: `${iconRoot}/sports.png` },
+  { names: ['体育', '体活', '篮球'], src: `${iconRoot}/sports.png` },
   { names: ['心理', '健康', '成长'], src: `${iconRoot}/wellbeing.png` },
   { names: ['无课程', '休息', '空课'], src: `${iconRoot}/no-course.png` },
 ] as const

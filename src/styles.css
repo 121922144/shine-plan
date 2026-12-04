@@ -4772,3 +4772,110 @@ input:focus-visible {
 }
 .account-card .account-action-button:disabled { opacity: .6; cursor: default; }
 .account-card .account-action-button:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }
+
+/* Account backups stay compact on the main settings page. The actual
+   snapshot actions live in a modal bottom sheet, not the notification card. */
+.backup-panel-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.backup-panel-trigger > svg { width: 18px; height: 18px; color: #8f9db0; }
+.backup-panel-trigger:focus-visible,
+.backup-action-button:focus-visible,
+.backup-panel-close:focus-visible,
+.backup-advanced-trigger:focus-visible { outline: 2px solid #329dec; outline-offset: 2px; }
+.backup-panel {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0 auto;
+  border: 1px solid #ebf1f4;
+  border-radius: 25px 25px 0 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  background: #fff;
+  color: #0b326c;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 -12px 45px rgba(32, 54, 80, .15);
+}
+.backup-panel::backdrop { background: rgba(29, 48, 70, .32); }
+.backup-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 21px 18px 16px;
+}
+.backup-panel-header h2 { margin: 0 0 5px; color: #0b326c; font-size: 19px; }
+.backup-panel-header p { margin: 0; color: #8192ab; font-size: 12px; }
+.backup-panel-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: #6d859c;
+  background: #f1f6f9;
+  cursor: pointer;
+}
+.backup-snapshot {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5f1f8;
+  border-radius: 16px;
+  background: #f7fcff;
+}
+.backup-snapshot h3 { margin: 0 0 4px; font-size: 16px; color: #0b326c; }
+.backup-panel-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.backup-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #dceffc;
+  border-radius: 999px;
+  background: #eaf7ff;
+  color: #237dbc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.backup-action-button:disabled, .backup-panel-close:disabled { opacity: .55; cursor: default; }
+.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: 12px; }
+.backup-panel-actions .backup-primary { color: #fff; background: #168fda; border-color: #168fda; }
+.backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; }
+.backup-advanced-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #edf1f4;
+  background: transparent;
+  padding: 14px 0 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6a859d;
+  cursor: pointer;
+}
+.backup-advanced-trigger svg.expanded { transform: rotate(180deg); }
+.backup-advanced-content { display: grid; gap: 12px; padding-bottom: 4px; }
+@media (max-width: 350px) {
+  .backup-panel-actions { grid-template-columns: 1fr; }
+}

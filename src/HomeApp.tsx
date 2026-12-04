@@ -403,6 +403,7 @@ export default function HomeApp() {
     const token = await ensureDeviceToken()
     return apiRequest<RestoreResult>('/api/schedule-backup/restore', token, { method: 'POST', body: JSON.stringify({ code }) })
   }
+  const readAccountBackup = () => apiRequest<RestoreResult>('/api/account/backup/restore', '', { cache: 'no-store' })
   const restoreBackup = (nextSlots: Slot[]) => {
     const serialized = JSON.stringify(nextSlots)
     try {
@@ -439,7 +440,7 @@ export default function HomeApp() {
           {!booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>

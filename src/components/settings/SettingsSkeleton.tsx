@@ -55,22 +55,7 @@ export function SettingsSkeleton() {
           <SettingSkeletonRow control="link" />
           <h2 className="settings-group-title">数据</h2>
           <SettingSkeletonRow control="sync" />
-          <article className="settings-card schedule-backup-card">
-            <SettingSkeletonRow control="backup" />
-            <div className="schedule-backup-details">
-              <div className="settings-skeleton-copy">
-                <span className="settings-skeleton-fill settings-skeleton-status-line" />
-                <span className="settings-skeleton-fill settings-skeleton-status-line short" />
-              </div>
-              <div className="backup-restore-form">
-                <span className="settings-skeleton-fill settings-skeleton-backup-label" />
-                <div className="backup-input-row">
-                  <span className="settings-skeleton-fill settings-skeleton-restore-input" />
-                  <span className="settings-skeleton-fill settings-skeleton-control settings-skeleton-control-backup" />
-                </div>
-              </div>
-            </div>
-          </article>
+          <SettingSkeletonRow control="link" />
         </div>
 
         <div className="danger-action settings-skeleton-danger">
