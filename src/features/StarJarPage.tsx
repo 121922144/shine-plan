@@ -1,7 +1,7 @@
 'use client'
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { earnedToday, jarLevel, type DailyTask, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
+import { earnedToday, visualStarCount, type DailyTask, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
 
 const ASSETS = '/assets/star-jars/'
@@ -52,8 +52,72 @@ function Records({ records, showJar = false }: { records: StarRecord[]; showJar?
     {records.map(record => <li key={record.id}><div><strong>{showJar ? record.jarName + ' · ' : ''}{record.kind === 'redeem' ? '兑换奖励' : record.kind === 'adjust' ? '星星调整' : '获得星星'}</strong><small>{new Date(record.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{record.note ? ' · ' + record.note : ''}</small></div><b className={record.delta > 0 ? 'star-positive' : ''}>{record.delta > 0 ? '+' : ''}{record.delta}</b></li>)}
   </ul>
 }
-function JarDetail({ jar, records, onAction, onEdit, onClose, onNotify }: {
-  jar: StarJar; records: StarRecord[]; onAction: (action: StarJarAction) => string | null; onEdit: () => void; onClose: () => void; onNotify: (text: string) => void
+type StarDrop = { jarId: string; id: string; amount: number }
+type StarPosition = { x: number; y: number; size: number; angle: number }
+
+// The smiling star uses the same mascot artwork as the home page. Positions
+// are expressed in the original 384 × 432 bottle's coordinate system.
+function starPositions(count: number): StarPosition[] {
+  if (count === 1) return [{ x: 192, y: 326, size: 112, angle: -7 }]
+  if (count === 2) return [
+    { x: 145, y: 326, size: 112, angle: -12 },
+    { x: 237, y: 327, size: 112, angle: 10 },
+  ]
+  const rows = [
+    { y: 330, xs: [116, 168, 220, 272], size: 91 },
+    { y: 279, xs: [137, 192, 247], size: 94 },
+    { y: 229, xs: [115, 168, 221, 273], size: 93 },
+    { y: 180, xs: [137, 192, 247], size: 93 },
+    { y: 145, xs: [164, 220], size: 92 },
+  ]
+  const positions: StarPosition[] = []
+  for (const [row, spec] of rows.entries()) {
+    const n = Math.min(count - positions.length, spec.xs.length)
+    if (n <= 0) break
+    const xs = n === spec.xs.length ? spec.xs : Array.from({ length: n }, (_, i) => 192 + (i - (n - 1) / 2) * 64)
+    xs.forEach((x, i) => positions.push({ x, y: spec.y - ((i + row) % 2) * 7, size: spec.size, angle: [-12, 7, -5, 11][(i + row) % 4] }))
+  }
+  return positions
+}
+
+function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDrop; className?: string }) {
+  const uid = useId()
+  const count = visualStarCount(jar)
+  const positions = starPositions(count)
+  const full = jar.points >= jar.target
+  const activeDrop = drop?.jarId === jar.id ? drop : undefined
+  const before = activeDrop ? visualStarCount({ ...jar, points: Math.max(0, jar.points - activeDrop.amount) }) : count
+  const animatedStart = Math.max(before, count - 4)
+  const token = ASSETS + 'star-token.webp'
+  return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-visible-stars={count}>
+    <img className="star-jar-glass" src={ASSETS + 'star-jar-0.webp'} alt="" width="384" height="432" />
+    <svg className="star-jar-contents" viewBox="0 0 384 432" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={uid + '-interior'}><path d="M121 125 Q192 119 263 125 Q307 140 307 181 L307 315 Q307 354 273 364 Q192 379 111 364 Q77 354 77 315 L77 181 Q77 140 121 125Z" /></clipPath>
+        <linearGradient id={uid + '-reflection'}><stop stopColor="#fff" stopOpacity=".24" /><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".75" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".18" /></linearGradient>
+      </defs>
+      <g clipPath={`url(#${uid}-interior)`}>
+        {/* Draw higher rows behind the lower ones, like a real pile. */}
+        {positions.map((position, index) => ({ position, index })).reverse().map(({ position: { x, y, size, angle }, index }) => {
+          const falling = activeDrop && index >= animatedStart
+          return <g key={falling ? activeDrop.id + '-' + index : index} className={falling ? 'star-token-drop' : undefined} style={falling ? { '--fall-distance': `${Math.max(35, y - 102)}px`, animationDelay: `${(index - animatedStart) * 85}ms` } as CSSProperties : undefined}>
+            <image className="star-pile-token" href={token} x={x - size / 2} y={y - size / 2} width={size} height={size} transform={`rotate(${angle} ${x} ${y})`} />
+          </g>
+        })}
+        {/* For higher totals, a new reward may not change the scaled pile.
+            Still show an incoming star so every successful addition feels real. */}
+        {activeDrop && before >= count && <g key={activeDrop.id} className="star-token-drop-extra" style={{ '--fall-distance': `-180px` } as CSSProperties}>
+          <image href={token} x="145" y="264" width="94" height="94" />
+        </g>}
+        {count > 0 && <rect x="77" y="125" width="230" height="250" fill={`url(#${uid}-reflection)`} />}
+      </g>
+      {full && <g className="star-jar-sparkles" fill="#ffdb63" stroke="#fff1ac" strokeWidth="2" strokeLinejoin="round"><path d="M61 64 Q65 82 82 87 Q65 91 61 110 Q57 91 39 87 Q57 82 61 64Z"/><path d="M323 44 Q327 57 340 61 Q327 65 323 78 Q319 65 306 61 Q319 57 323 44Z"/></g>}
+    </svg>
+  </span>
+}
+
+function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: {
+  jar: StarJar; records: StarRecord[]; drop?: StarDrop; onAction: (action: StarJarAction) => string | null; onEdit: () => void; onClose: () => void; onNotify: (text: string) => void
 }) {
   const [amount, setAmount] = useState('1')
   const [note, setNote] = useState('')
@@ -70,7 +134,7 @@ function JarDetail({ jar, records, onAction, onEdit, onClose, onNotify }: {
     if (!result) onNotify('奖励兑换成功！')
   }
   return <>
-    <div className="star-detail-hero"><img src={ASSETS + 'star-jar-' + jarLevel(jar) + '.webp'} alt="" /><div><strong>{jar.points} <small>/ {jar.target} 颗</small></strong><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label="收集进度" /><p>集满奖励：{jar.reward}</p><span>{jar.points >= jar.target ? '星星罐已集满！' : `再收集 ${jar.target - jar.points} 颗就能兑换`}</span></div></div>
+    <div className="star-detail-hero"><StarJarArt jar={jar} drop={drop} /><div><strong>{jar.points} <small>/ {jar.target} 颗</small></strong><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label="收集进度" /><p>集满奖励：{jar.reward}</p><span>{jar.points >= jar.target ? '星星罐已集满！' : `再收集 ${jar.target - jar.points} 颗就能兑换`}</span></div></div>
     {jar.points >= jar.target && <button type="button" className="star-primary star-redeem-wide" onClick={redeem}><Gift size={18} /> 兑换奖励</button>}
     <div className="star-form">
       <label>记录星星数量<input type="number" inputMode="numeric" min={1} max={1000000} step={1} value={amount} onChange={e => setAmount(e.target.value)} /></label>
@@ -119,12 +183,23 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
   store: StarJarStore; day: string; onBack: () => void; onViewTomorrow: () => void; onNotify: (message: string) => void
 }) {
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [drop, setDrop] = useState<StarDrop>()
+  useEffect(() => {
+    if (!drop) return
+    const timer = window.setTimeout(() => setDrop(undefined), 1150)
+    return () => window.clearTimeout(timer)
+  }, [drop])
   const { state, ready, error, dispatch } = store
   const today = earnedToday(state, day)
   const tasks = state.tasks[day] || []
   const currentJar = panel && 'jarId' in panel ? state.jars.find(jar => jar.id === panel.jarId) : undefined
   const act = (action: StarJarAction) => {
-    try { dispatch(action); return null }
+    try {
+      dispatch(action)
+      if (action.type === 'earn') setDrop({ jarId: action.id, id: action.recordId, amount: action.amount })
+      else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') setDrop(undefined)
+      return null
+    }
     catch (error) { return error instanceof Error ? error.message : '保存失败，请检查本机存储空间' }
   }
   const setTask = (task: DailyTask, completed: boolean) => {
@@ -151,9 +226,8 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       const full = jar.points >= jar.target
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
         <button type="button" className="star-jar-open" onClick={() => setPanel({ type: 'detail', jarId: jar.id })} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
-          <img className="star-jar-art" src={ASSETS + 'star-jar-' + jarLevel(jar) + '.webp'} alt="" width="384" height="432" />
+          <StarJarArt className="star-jar-art" jar={jar} drop={drop} />
           <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
-          {!full && <span className="star-row-hint">点击收集星星 <ChevronRight size={12} /></span>}
         </button>
         {full && <button type="button" className="star-redeem" onClick={() => redeem(jar)}><Gift size={16} /> 可兑换</button>}
       </article>
@@ -170,7 +244,7 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       if (!result) { setPanel(null); onNotify('星星罐创建成功！') }
       return result
     }} /></Modal>}
-    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} onClose={() => setPanel(null)}><JarDetail jar={currentJar} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={() => setPanel(null)} onNotify={onNotify} /></Modal>}
+    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} onClose={() => setPanel(null)}><JarDetail jar={currentJar} drop={drop} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={() => setPanel(null)} onNotify={onNotify} /></Modal>}
     {panel?.type === 'edit' && currentJar && <Modal title="编辑星星罐" onClose={() => setPanel(null)}><JarForm key={currentJar.id} jar={currentJar} onCancel={() => setPanel({ type: 'detail', jarId: currentJar.id })} onSave={jar => {
       const result = act({ type: 'edit', id: currentJar.id, jar })
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }

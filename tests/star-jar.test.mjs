@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 
 const code = ts.transpileModule(readFileSync(new URL('../src/features/starJarState.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
-const { emptyStarJarState, applyStarJarAction: apply, earnedToday, jarLevel, localDay, parseStarJarState } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
+const { emptyStarJarState, applyStarJarAction: apply, earnedToday, jarLevel, visualStarCount, localDay, parseStarJarState } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
 const time = new Date(2026, 11, 8, 12).getTime()
 const day = localDay(new Date(time))
 const create = (state, id = 'a', target = 200) => apply(state, { type: 'create', id, jar: { name: '日常表现', target, reward: '去公园' } })
@@ -58,4 +58,18 @@ test('malformed stored state is rejected rather than overwritten', () => {
 test('duplicate record cannot add points twice', () => {
   const state = award(create(emptyStarJarState()), 5)
   assert.deepEqual(award(state,5), state)
+})
+
+test('visual pile shows every first reward and grows with progress', () => {
+  for (const n of [0,1,2,3,4,5,6]) assert.equal(visualStarCount({ points:n, target:200 }), n)
+  let last = 0
+  for (let points=0; points<=220; points++) {
+    const count = visualStarCount({ points, target:200 })
+    assert.ok(count >= last && count <= 16 && count <= points)
+    last = count
+  }
+  assert.equal(visualStarCount({ points:200, target:200 }),16)
+  assert.equal(visualStarCount({ points:1, target:1 }),1)
+  assert.equal(visualStarCount({ points:2, target:100000 }),2)
+  assert.ok(visualStarCount({ points:50, target:100 }) > visualStarCount({ points:50, target:200 }))
 })
