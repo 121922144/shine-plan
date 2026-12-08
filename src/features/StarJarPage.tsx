@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { earnedToday, jarLevel, type DailyTask, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
@@ -89,6 +89,32 @@ function JarDetail({ jar, records, onAction, onEdit, onClose, onNotify }: {
   </>
 }
 
+// Paint the treehouse as one continuous scene, independently of the buttons.
+function StarTreehouseScene({ shelves }: { shelves: number }) {
+  const uid = useId()
+  const clip = (name: string) => `url(#${uid}-${name})`
+  const extra = Math.max(0, shelves - 1)
+  const source = ASSETS + 'treehouse-stage-continuous.webp'
+  if (!extra) return <img className="star-stage-art" src={source} alt="" width="854" height="1842" />
+  // Only additional shelves need compositing. Their overlap is hidden in
+  // the shadow under the previous shelf; the original header and footer
+  // remain part of the same illustration.
+  const stride = 312
+  return <svg className="star-stage-art" viewBox={`0 0 854 ${1842 + extra * stride}`} width="854" height={1842 + extra * stride} aria-hidden="true" focusable="false">
+    <defs>
+      <image id={uid + '-art'} href={source} width="854" height="1842" />
+      <clipPath id={uid + '-top'}><rect width="854" height="856" /></clipPath>
+      <clipPath id={uid + '-shelf'}><rect y="510" width="854" height="346" /></clipPath>
+      <linearGradient id={uid + '-fade'} gradientUnits="userSpaceOnUse" x1="0" y1="510" x2="0" y2="544"><stop stopColor="white" stopOpacity="0" /><stop offset="1" stopColor="white" /></linearGradient>
+      <mask id={uid + '-join'} maskUnits="userSpaceOnUse" x="0" y="510" width="854" height="1332"><rect y="510" width="854" height="1332" fill={clip('fade')} /></mask>
+    </defs>
+    <use href={'#' + uid + '-art'} clipPath={clip('top')} />
+    {Array.from({ length: extra }, (_, i) => <g key={i} transform={`translate(0 ${(i + 1) * stride})`}>
+      <use href={'#' + uid + '-art'} mask={clip('join')} clipPath={i === extra - 1 ? undefined : clip('shelf')} />
+    </g>)}
+  </svg>
+}
+
 export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNotify }: {
   store: StarJarStore; day: string; onBack: () => void; onViewTomorrow: () => void; onNotify: (message: string) => void
 }) {
@@ -112,19 +138,18 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     onNotify(err || '奖励兑换成功！')
   }
   return <section className="star-treehouse" aria-label="我的星星罐">
+    <StarTreehouseScene shelves={ready ? state.jars.length : 0} />
     <header className="star-treehouse-header">
-      <img className="star-scene" src={ASSETS + 'treehouse-stage-header.webp'} alt="" width="854" height="510" />
       <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <button type="button" className="star-new-top" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={16} /> 新建</button>
       <div className="star-today"><span>今天收获</span><strong><span aria-hidden="true">★</span> {today}<small>颗</small></strong><button type="button" disabled={!ready} onClick={() => setPanel({ type: 'tasks' })}>今日任务 {tasks.length}/3 <ChevronRight size={12} /></button></div>
     </header>
     {!ready && <div className="star-status" role={error ? 'alert' : 'status'}>{error || '正在读取你的星星罐…'}</div>}
-    {ready && state.jars.length === 0 && <div className="star-empty-row"><img className="star-scene" src={ASSETS + 'treehouse-stage-shelf.webp'} alt="" width="854" height="346" /><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
+    {ready && state.jars.length === 0 && <div className="star-empty-row"><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
     {ready && state.jars.map(jar => {
       const full = jar.points >= jar.target
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
-        <img className="star-scene" src={ASSETS + 'treehouse-stage-shelf.webp'} alt="" width="854" height="346" />
         <button type="button" className="star-jar-open" onClick={() => setPanel({ type: 'detail', jarId: jar.id })} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
           <img className="star-jar-art" src={ASSETS + 'star-jar-' + jarLevel(jar) + '.webp'} alt="" width="384" height="432" />
           <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
@@ -135,11 +160,10 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     })}
     <footer className="star-treehouse-footer">
       <div className="star-footer-scene">
-      <img className="star-scene" src={ASSETS + 'treehouse-stage-footer.webp'} alt="" width="854" height="604" />
       <button type="button" className="star-new-chest" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={20} /> 新建星星罐</button>
       <button type="button" className="star-history" disabled={!ready} onClick={() => setPanel({ type: 'history' })}><History size={14} /> 收集与兑换记录</button>
       </div>
-      <div className="star-floor-extension"><span className="star-local-note">星星罐暂存本机 · 课表同步不受影响</span></div>
+      <div className="star-floor-extension" aria-hidden="true" />
     </footer>
     {panel?.type === 'new' && <Modal title="新建星星罐" onClose={() => setPanel(null)}><JarForm onCancel={() => setPanel(null)} onSave={jar => {
       const result = act({ type: 'create', id: id(), jar })

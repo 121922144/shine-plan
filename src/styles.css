@@ -4976,11 +4976,24 @@ input:focus-visible {
 .star-treehouse-active .phone-frame { background: #a75d29; border-color: #9a5526; box-shadow: 0 18px 60px #7d4e322e; }
 .star-treehouse-active .phone-frame > .page-content { padding-bottom: 0; background: #a75d29; }
 .star-treehouse-active .phone-frame::after { display: none; }
-.star-treehouse { --wood-ink: #74310e; color: var(--wood-ink); min-height: 100%; display: flex; flex-direction: column; background: #a75d29 url("/assets/star-jars/treehouse-stage-floor.webp") center bottom / 100% auto repeat-y; font-family: inherit; container-type: inline-size; }
+.star-treehouse { --wood-ink: #74310e; color: var(--wood-ink); min-height: 100%; display: flex; flex-direction: column; position: relative; isolation: isolate; background: #a75d29; font-family: inherit; container-type: inline-size; }
 .star-treehouse button { cursor: pointer; }
 .star-treehouse button:disabled { opacity: .7; cursor: not-allowed; }
 .star-treehouse-header, .star-shelf-row, .star-empty-row, .star-treehouse-footer { position: relative; isolation: isolate; flex-shrink: 0; }
-.star-scene { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+/* A single canvas keeps the header, tree branches and shelf edges on
+   the same pixel grid. Only the controls use separate responsive boxes. */
+.star-stage-art {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.star-treehouse-header { aspect-ratio: 854 / 510; }
+.star-shelf-row, .star-empty-row, .star-status { aspect-ratio: 854 / 346; }
+.star-footer-scene { aspect-ratio: 854 / 604; }
 .star-treehouse-header h1 { position: absolute; top: 7.3%; left: 50%; transform: translateX(-50%); margin: 0; color: #74310e; text-align: center; font-size: clamp(18px, 5.3cqw, 26px); font-weight: 850; white-space: nowrap; text-shadow: 0 1px #fff4d9; }
 .star-back, .star-new-top { position: absolute; top: 6%; display: flex; justify-content: center; align-items: center; height: clamp(34px, 9cqw, 44px); border: 1px solid #ffefca; box-shadow: 0 3px 5px #5f2e1b40, inset 0 1px 1px #fff9; font-weight: 750; }
 .star-back { left: 4%; width: clamp(34px, 9cqw, 44px); background: #f9e2ba; color: #74310e; }
@@ -5012,18 +5025,15 @@ input:focus-visible {
 .star-treehouse-footer { display: flex; flex-direction: column; flex: 1 0 auto; }
 .star-new-chest { position: absolute; left: 50%; top: 40.8%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 5px; width: 36%; min-height: 16%; padding: 3px; border: 0; background: transparent; color: #78390e; font-weight: 850; font-size: clamp(12px, 4.1cqw, 19px); white-space: nowrap; }
 .star-history { position: absolute; top: 78%; left: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; color: #854918; border: 1px solid #f9d68f; background: #fff5d8e8; font-size: clamp(10px, 3cqw, 14px); font-weight: 750; padding: 5px 12px; white-space: nowrap; min-height: 28px; box-shadow: 0 2px 4px #703b132b; }
-/* Extend only the original floor. The chest, plants and rug retain their
-   natural proportions, while short routes never reveal an unpainted area. */
+/* Reserve the original floor and extend its wood grain without repeating
+   it. The faded upper edge overlaps the original continuous artwork. */
 .star-floor-extension {
-  flex: 1 0 44px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-  background: #d88d44 url("/assets/star-jars/treehouse-stage-floor.webp") center top / 100% max(100%, 44.73cqw) no-repeat;
+  position: relative;
+  flex: 1 0 44.73cqw;
+  background: url("/assets/star-jars/treehouse-stage-floor.webp") center top / 100% 100% no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, black 5cqw);
 }
-.star-local-note { display: inline-block; padding: 4px 10px; border-radius: 99px; text-align: center; font-size: 11px; color: #754015; background: #fff4dcbd; }
-.star-status { padding: 25px 18px; color: #fff1d3; background: #a75d29; font-weight: 700; text-align: center; }
+.star-status { position: relative; display: grid; place-items: center; padding: 25px 18px; color: #fff1d3; text-shadow: 0 1px 3px #4f270a; font-weight: 700; text-align: center; }
 /* Keep dialogs independent from the illustrated backing and use real form controls. */
 .star-dialog { width: min(calc(100% - 28px), 440px); max-height: min(84dvh, 760px); overflow-y: auto; margin: auto; padding: 0; border: 1px solid #e4bd7c; border-radius: 25px; background: #fffbef; color: #703b16; box-shadow: 0 16px 64px #42240b80; }
 .star-dialog::backdrop { background: #3f210e88; backdrop-filter: blur(3px); }
@@ -5076,17 +5086,12 @@ input:focus-visible {
 
 .star-footer-scene { position: relative; }
 .star-treehouse { font-synthesis: weight; }
-/* The first shelf joins the header and the last joins the footer pixel for
-   pixel. Additional shelves reuse the same niche, overlapping at the lip so
-   the curved side branches blend instead of showing a hard horizontal cut. */
+/* Additional rows overlap by the exact 34 source pixels used by the
+   continuous scene. Keep their controls above the shared transition. */
 .star-shelf-row + .star-shelf-row {
-  margin-top: -2.2cqw;
-}
-.star-shelf-row + .star-shelf-row > .star-scene {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 2.2cqw);
-  mask-image: linear-gradient(to bottom, transparent 0, black 2.2cqw);
+  margin-top: -3.98126464cqw;
 }
 .star-shelf-row:has(+ .star-shelf-row) .star-row-hint,
 .star-shelf-row:has(+ .star-shelf-row) .star-redeem {
-  bottom: 5.5%;
+  bottom: 11%;
 }
