@@ -8,25 +8,40 @@ const ASSETS = '/assets/star-jars/'
 export function StarTreehouseScene({ shelves }: { shelves: number }) {
   const uid = useId()
   const clip = (name: string) => `url(#${uid}-${name})`
-  const extra = Math.max(0, shelves - 1)
+  const rows = Math.max(1, shelves)
   const source = ASSETS + 'treehouse-stage-continuous.webp'
-  if (!extra) return <img className="star-stage-art" src={source} alt="" width="854" height="1842" fetchPriority="high" />
-  // Only additional shelves need compositing. Their overlap is hidden in
-  // the shadow under the previous shelf; the original header and footer
-  // remain part of the same illustration.
-  const stride = 312
-  return <svg className="star-stage-art" viewBox={`0 0 854 ${1842 + extra * stride}`} width="854" height={1842 + extra * stride} aria-hidden="true" focusable="false">
+  // Extend only the wooden cavity, not the shelf lip, header or floor.
+  // The 34px overlap matches the previous continuous scene's join.
+  const extension = 64
+  const stride = 312 + extension
+  const height = 1842 + rows * extension + (rows - 1) * 312
+  return <svg className="star-stage-art" viewBox={`0 0 854 ${height}`} width="854" height={height} aria-hidden="true" focusable="false">
     <defs>
       <image id={uid + '-art'} href={source} width="854" height="1842" />
-      <clipPath id={uid + '-top'}><rect width="854" height="856" /></clipPath>
-      <clipPath id={uid + '-shelf'}><rect y="510" width="854" height="346" /></clipPath>
+      <clipPath id={uid + '-header'}><rect width="854" height="511" /></clipPath>
+      <clipPath id={uid + '-shelf-top'}><rect y="510" width="854" height="35" /></clipPath>
+      <clipPath id={uid + '-shelf-cavity'}><rect y="544" width="854" height="201" /></clipPath>
+      <clipPath id={uid + '-shelf-bottom'}><rect y="744" width="854" height="113" /></clipPath>
+      <clipPath id={uid + '-footer'}><rect y="856" width="854" height="986" /></clipPath>
       <linearGradient id={uid + '-fade'} gradientUnits="userSpaceOnUse" x1="0" y1="510" x2="0" y2="544"><stop stopColor="white" stopOpacity="0" /><stop offset="1" stopColor="white" /></linearGradient>
-      <mask id={uid + '-join'} maskUnits="userSpaceOnUse" x="0" y="510" width="854" height="1332"><rect y="510" width="854" height="1332" fill={clip('fade')} /></mask>
+      <mask id={uid + '-join'} maskUnits="userSpaceOnUse" x="0" y="510" width="854" height={346 + extension}><rect y="510" width="854" height={346 + extension} fill={clip('fade')} /></mask>
+      <g id={uid + '-shelf-art'}>
+        <use href={'#' + uid + '-art'} clipPath={clip('shelf-top')} />
+        <g transform={`translate(0 544) scale(1 ${(200 + extension) / 200}) translate(0 -544)`}>
+          <use href={'#' + uid + '-art'} clipPath={clip('shelf-cavity')} />
+        </g>
+        <g transform={`translate(0 ${extension})`}>
+          <use href={'#' + uid + '-art'} clipPath={clip('shelf-bottom')} />
+        </g>
+      </g>
     </defs>
-    <use href={'#' + uid + '-art'} clipPath={clip('top')} />
-    {Array.from({ length: extra }, (_, i) => <g key={i} transform={`translate(0 ${(i + 1) * stride})`}>
-      <use href={'#' + uid + '-art'} mask={clip('join')} clipPath={i === extra - 1 ? undefined : clip('shelf')} />
+    <use href={'#' + uid + '-art'} clipPath={clip('header')} />
+    {Array.from({ length: rows }, (_, i) => <g key={i} transform={`translate(0 ${i * stride})`}>
+      <use href={'#' + uid + '-shelf-art'} mask={i ? clip('join') : undefined} />
     </g>)}
+    <g transform={`translate(0 ${rows * extension + (rows - 1) * 312})`}>
+      <use href={'#' + uid + '-art'} clipPath={clip('footer')} />
+    </g>
   </svg>
 }
 
