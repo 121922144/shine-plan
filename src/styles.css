@@ -5030,12 +5030,22 @@ input:focus-visible {
 .star-back, .star-new-top { position: absolute; top: 6%; display: flex; justify-content: center; align-items: center; height: clamp(34px, 9cqw, 44px); border: 1px solid #ffefca; box-shadow: 0 3px 5px #5f2e1b40, inset 0 1px 1px #fff9; font-weight: 750; }
 .star-back { left: 4%; width: clamp(34px, 9cqw, 44px); background: #f9e2ba; color: #74310e; }
 .star-new-top { right: 3%; gap: 3px; padding: 0 clamp(9px, 2.6cqw, 14px); font-size: clamp(13px, 3.6cqw, 17px); background: linear-gradient(#f9a14a, #d66b24); color: #fff9e8; }
-.star-today { position: absolute; left: 27.5%; top: 58.5%; transform: translate(-50%, -50%); width: 29%; display: grid; justify-items: center; text-align: center; color: #873a10; }
-.star-today > span { font-size: clamp(12px, 3.7cqw, 18px); font-weight: 750; white-space: nowrap; }
-.star-today > strong { font-size: clamp(21px, 7.3cqw, 36px); font-weight: 900; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.star-today-icon { display: inline-block; width: clamp(20px, 6.6cqw, 32px); height: clamp(20px, 6.6cqw, 32px); object-fit: contain; vertical-align: -.1em; }
-.star-today small { font-size: .42em; margin-left: 3px; font-weight: 750; }
-.star-today > strong.star-today-long-count { font-size: clamp(13px, 4.2cqw, 20px); }
+/* Original C concept: a large warm-brown count framed by a gold star and a small sparkle. */
+.star-today { position: absolute; left: 27.5%; top: 58.5%; transform: translate(-50%, -50%); width: 31%; display: grid; justify-items: center; gap: .45cqw; text-align: center; color: #74310e; }
+.star-today > span { font-size: 4.65cqw; font-weight: 850; line-height: 1.2; white-space: nowrap; }
+.star-today > strong { display: flex; align-items: center; justify-content: center; width: 100%; gap: 1cqw; white-space: nowrap; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.star-today-number { font-size: 12.4cqw; letter-spacing: -.04em; line-height: 1; text-shadow: 0 1px #fff2cf; }
+.star-today-icon { display: block; width: 6.1cqw; height: 6.1cqw; flex: none; transform: translateY(-1.5cqw) rotate(-12deg); filter: drop-shadow(0 1px 1px #bc811b40); }
+.star-today-sparkle { display: block; width: 3.8cqw; height: 3.8cqw; flex: none; transform: translateY(-.6cqw) rotate(10deg); }
+.star-today small { font-size: 5.6cqw; font-weight: 850; line-height: 1; align-self: flex-end; padding-bottom: .8cqw; }
+.star-today > strong[data-digits="2"] .star-today-number { font-size: 10.1cqw; }
+.star-today > strong[data-digits="3"] .star-today-number { font-size: 7.6cqw; }
+.star-today > strong[data-digits="4"] .star-today-number { font-size: 5.9cqw; }
+.star-today > strong:is([data-digits="5"],[data-digits="6"],[data-digits="7"],[data-digits="8"]) { gap: .55cqw; }
+.star-today > strong:is([data-digits="5"],[data-digits="6"],[data-digits="7"],[data-digits="8"]) .star-today-sparkle { display: none; }
+.star-today > strong:is([data-digits="5"],[data-digits="6"],[data-digits="7"],[data-digits="8"]) small { font-size: 4cqw; }
+.star-today > strong:is([data-digits="5"],[data-digits="6"]) .star-today-number { font-size: 4.6cqw; }
+.star-today > strong:is([data-digits="7"],[data-digits="8"]) .star-today-number { font-size: 3.4cqw; }
 .star-jar-open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: none; padding: 0; background: transparent; color: inherit; border-radius: 0; }
 .star-jar-open:focus-visible, .star-new-chest:focus-visible { outline: 3px solid #fff39a; outline-offset: -4px; }
 /* The seven matching illustrated jars share the same shelf and detail layout. */
@@ -5190,7 +5200,7 @@ input:focus-visible {
 }
 .star-skeleton-new { border-radius: 99px; width: clamp(66px, 19cqw, 92px); opacity: .85; }
 .star-skeleton-new .star-skeleton-fill { width: 85%; height: 3.1cqw; background-color: #ffe6ad; }
-.star-skeleton-total { width: 46%; height: 6.5cqw; margin: 1.1cqw 0; }
+.star-skeleton-total { width: 74%; height: 10cqw; margin: .6cqw 0; }
 .star-skeleton-jar { filter: drop-shadow(0 4px 3px #713b2050); }
 .star-skeleton-jar-lid, .star-skeleton-jar-body { position: absolute; }
 .star-skeleton-jar-lid {

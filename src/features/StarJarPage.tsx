@@ -201,7 +201,14 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <button type="button" className="star-new-top" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={16} /> 新建</button>
-      <div className="star-today"><span>今天收获</span><strong className={String(today).length > 4 ? 'star-today-long-count' : undefined}><img className="star-today-icon" src="/assets/icons/star.png" alt="" width="32" height="32" /> {today}<small>颗</small></strong></div>
+      <div className="star-today">
+        <span>今天收获</span>
+        <strong data-digits={Math.min(String(today).length, 8)}>
+          <svg className="star-today-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3.4 20.1 11.3 29 12.7 22.6 19.1 24.1 28 16 23.8 7.9 28 9.4 19.1 3 12.7 11.9 11.3Z" fill="#ffcf36" stroke="#fff5c1" strokeWidth="2.6" strokeLinejoin="round" /></svg>
+          <span className="star-today-number">{today}</span><small>颗</small>
+          <svg className="star-today-sparkle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8Q13.5 9 21.2 12Q13.5 15 12 21.2Q10.5 15 2.8 12Q10.5 9 12 2.8Z" fill="#ffd344" stroke="#fff6ce" strokeWidth="2" strokeLinejoin="round" /></svg>
+        </strong>
+      </div>
     </header>
     {!ready && <div className="star-status" role={error ? 'alert' : 'status'}>{error || '正在读取你的星星罐…'}</div>}
     {ready && state.jars.length === 0 && <div className="star-empty-row"><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
