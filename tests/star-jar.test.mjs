@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
+
+const code = ts.transpileModule(readFileSync(new URL('../src/features/starJarState.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+const { emptyStarJarState, applyStarJarAction: apply, earnedToday, jarLevel, localDay, parseStarJarState } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
+const time = new Date(2026, 11, 8, 12).getTime()
+const day = localDay(new Date(time))
+const create = (state, id = 'a', target = 200) => apply(state, { type: 'create', id, jar: { name: '日常表现', target, reward: '去公园' } })
+const award = (state, amount, id = 'a', recordId = 'r1') => apply(state, { type: 'earn', id, amount, recordId, time })
+test('custom jars have independent targets and points', () => {
+  const state = award(create(create(emptyStarJarState()), 'b', 100), 128)
+  assert.deepEqual(state.jars.map(j => [j.target, j.points]), [[200,128],[100,0]])
+  assert.equal(jarLevel(state.jars[0]), 50)
+  assert.equal(earnedToday(state, day), 128)
+})
+test('redemption cannot occur early, spends only the target and keeps remaining stars', () => {
+  const state = award(create(emptyStarJarState()), 210)
+  assert.throws(() => apply(create(emptyStarJarState()), { type: 'redeem', id: 'a', time, recordId:'r2' }), /还没有集满/)
+  const next = apply(state, { type: 'redeem', id: 'a', time, recordId:'r2' })
+  assert.equal(next.jars[0].points, 10)
+  assert.equal(next.records[0].note, '去公园')
+  assert.equal(earnedToday(next, day), 210)
+  assert.equal(jarLevel(next.jars[0]), 0)
+  assert.equal(jarLevel({ target:200,points:199 }), 75)
+})
+test('reject invalid amount, target and negative balance', () => {
+  assert.throws(() => create(emptyStarJarState(), 'a', 0))
+  const state = create(emptyStarJarState())
+  for (const v of [0, -1, 1.5, NaN, Infinity]) assert.throws(() => award(state, v))
+  assert.throws(() => apply(state, { type: 'adjust', id: 'a', amount: 1, time, recordId:'r2' }), /不够/)
+})
+test('edits preserve balance, corrections are recorded, delete preserves history', () => {
+  let state = award(create(emptyStarJarState()), 20)
+  state = apply(state, { type: 'edit', id:'a', jar: { name:'作业打卡', target:100, reward:'阅读' } })
+  assert.equal(state.jars[0].points, 20)
+  state = apply(state, { type:'adjust', id:'a', amount: 3, note:'重复录入', time, recordId:'r2' })
+  assert.equal(earnedToday(state, day), 17)
+  state = apply(state, { type:'delete', id:'a' })
+  assert.equal(state.jars.length,0)
+  assert.equal(state.records.length,2)
+  assert.deepEqual(parseStarJarState(JSON.stringify(state)),state)
+})
+test('task checks are idempotent and scoped to each day', () => {
+  let state = emptyStarJarState()
+  for (let n=0;n<2;n++) state=apply(state,{type:'task',day,task:'packed',completed:true})
+  assert.deepEqual(state.tasks[day],['packed'])
+  assert.equal(state.tasks['2026-12-09'],undefined)
+  assert.equal(earnedToday(state,day),0)
+  state=apply(state,{type:'task',day,task:'packed',completed:false})
+  assert.deepEqual(state.tasks[day],[])
+})
+test('malformed stored state is rejected rather than overwritten', () => {
+  assert.throws(() => parseStarJarState('broken'))
+  assert.throws(() => parseStarJarState(JSON.stringify({version:1,jars:[{id:'a',target:0}],records:[],tasks:{}})))
+})
+test('duplicate record cannot add points twice', () => {
+  const state = award(create(emptyStarJarState()), 5)
+  assert.deepEqual(award(state,5), state)
+})

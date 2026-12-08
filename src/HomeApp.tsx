@@ -10,6 +10,8 @@ import { DailyGoalsCard } from './components/home/DailyGoalsCard'
 import { HomeCourseCard } from './components/home/HomeCourseCard'
 import { resolveCourseIcon } from './features/home/courseIconMap'
 import { StarRewardBanner } from './components/home/StarRewardBanner'
+import { useStarJars } from './features/useStarJars'
+import { earnedToday, localDay } from './features/starJarState'
 import { courseStatusAt } from './coursePresentation'
 import { useCourseClock } from './useCourseClock'
 import type { BackupInfo, BackupResult, RestoreResult } from './features/ScheduleBackupCard'
@@ -18,6 +20,7 @@ import { defaultHomeDay, homeTarget, type DateNote, type HomeDay, type ReminderS
 const loadDeferredViews = () => import('./features/DeferredViews')
 const SchedulePage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SchedulePage })))
 const SettingsPage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SettingsPage })))
+const StarJarPage = lazy(() => import('./features/StarJarPage'))
 const ImportSheet = lazy(() => import('./features/ImportSheet').then((module) => ({ default: module.ImportSheet })))
 
 type Tab = 'home' | 'schedule' | 'settings'
@@ -133,22 +136,24 @@ function NavButton({ active, label, icon, onClick }: { active: boolean; label: s
   return <button className={active ? 'nav-button active' : 'nav-button'} onClick={onClick}>{icon}<span>{label}</span></button>
 }
 
-function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport }: {
+function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport, onOpenStarJars, completedGoals, todayStars }: {
   allSlots: Slot[]
   selectedDay: HomeDay
   onSelectedDay: (day: HomeDay) => void
   onImport: () => void
+  onOpenStarJars: () => void
+  completedGoals: number
+  todayStars: number
 }) {
   const now = useCourseClock()
   const target = homeTarget(now, selectedDay)
   const slots = allSlots.filter((slot) => slot.day === target.weekday).sort((a, b) => a.period - b.period)
-  const [prepared, setPrepared] = useState(false)
 
   return (
     <section className="home-page shine-home">
       <HomeHero />
       <div className="shine-home-content">
-        <DailyGoalsCard prepared={prepared} onPreparedChange={() => setPrepared((value) => !value)} onViewTomorrow={() => onSelectedDay('tomorrow')} />
+        <DailyGoalsCard completed={completedGoals} onOpen={onOpenStarJars} />
 
         <div className="shine-section-title">
           <h2>{selectedDay === 'today' ? '今日课程' : '明日课程'}</h2>
@@ -172,7 +177,7 @@ function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport }: {
           <><ul className="shine-course-list schedule-course-list">{slots.map((slot) => <HomeCourseCard key={slot.id} slot={slot} iconSrc={resolveCourseIcon(slot.name)} status={courseStatusAt(slot, target.date, now)} />)}</ul><p className="shine-course-caption">按上课顺序 · 共 {slots.length} 节课<span>时间可在课表页修改</span></p></>
         )}
 
-        <StarRewardBanner />
+        <StarRewardBanner todayStars={todayStars} />
       </div>
     </section>
   )
@@ -182,6 +187,7 @@ export default function HomeApp() {
   const pageContentRef = useRef<HTMLDivElement>(null)
   const [booted, setBooted] = useState(false)
   const [tab, setTab] = useState<Tab>('home')
+  const [starOpen, setStarOpen] = useState(false)
   const [selectedDay, setSelectedDay] = useState<HomeDay>('today')
   const [slots, setSlots] = useState<Slot[]>([])
   const [notes, setNotes] = useState<DateNote[]>([])
@@ -199,6 +205,10 @@ export default function HomeApp() {
   const [isStandalone, setIsStandalone] = useState(false)
   const account = useAccountSchedule({ cloudReady, slots, setSlots, deviceToken: ensureDeviceToken })
   const accountId = account.user?.id || ''
+  const starStore = useStarJars(accountId, booted && !account.loading)
+  const today = localDay(useCourseClock())
+  const completedGoals = starStore.state.tasks[today]?.length ?? 0
+  const todayStars = earnedToday(starStore.state, today)
   const backupPath = accountId ? '/api/account/backup' : '/api/schedule-backup'
 
   useEffect(() => {
@@ -302,6 +312,33 @@ export default function HomeApp() {
     if (accountId && account.status === 'conflict' && tab !== 'settings')
       setToast('账号课表存在冲突，请前往设置确认')
   }, [accountId, account.status, tab])
+
+  useEffect(() => {
+    const syncStarRoute = () => {
+      const open = window.location.hash === '#star-jars'
+      setStarOpen(open)
+      if (open) setTab('home')
+      window.requestAnimationFrame(() => pageContentRef.current?.scrollTo({ top: 0 }))
+    }
+    syncStarRoute()
+    window.addEventListener('popstate', syncStarRoute)
+    window.addEventListener('hashchange', syncStarRoute)
+    return () => {
+      window.removeEventListener('popstate', syncStarRoute)
+      window.removeEventListener('hashchange', syncStarRoute)
+    }
+  }, [])
+  const openStarJars = () => {
+    if (window.location.hash !== '#star-jars') window.history.pushState({ ...window.history.state, shineStarJars: true }, '', '#star-jars')
+    setStarOpen(true)
+    window.requestAnimationFrame(() => pageContentRef.current?.scrollTo({ top: 0 }))
+  }
+  const closeStarJars = () => {
+    setStarOpen(false)
+    if (window.history.state?.shineStarJars && window.location.hash === '#star-jars') window.history.back()
+    else if (window.location.hash === '#star-jars') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    window.requestAnimationFrame(() => pageContentRef.current?.scrollTo({ top: 0 }))
+  }
 
   const showToast = (message: string) => setToast(message)
   const selectTab = (nextTab: Tab) => {
@@ -434,17 +471,17 @@ export default function HomeApp() {
   }
 
   return (
-    <div className={`app-shell${tab === 'home' ? ' shine-home-active' : ''}`}>
+    <div className={`app-shell${starOpen ? ' star-treehouse-active' : tab === 'home' ? ' shine-home-active' : ''}`}>
       <main className="phone-frame">
         <div className="page-content" ref={pageContentRef}>
-          {!booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} /> : (
+          {starOpen ? <Suspense fallback={<div className="star-status">正在打开星星罐…</div>}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onViewTomorrow={() => { setSelectedDay('tomorrow'); closeStarJars() }} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} completedGoals={completedGoals} todayStars={todayStars} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
               {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>
-        <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>
+        {!starOpen && <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>}
       </main>
       {importOpen && <Suspense fallback={<div className="sheet-backdrop"><div className="sheet sheet-loading"><PanelSkeleton /></div></div>}><ImportSheet currentSlots={slots} onClose={() => setImportOpen(false)} onSave={async (nextSlots, mode, editedDay) => {
         const savedSlots = mode === 'replace' ? nextSlots : [...slots, ...nextSlots]
