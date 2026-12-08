@@ -5038,8 +5038,7 @@ input:focus-visible {
 .star-today > strong.star-today-long-count { font-size: clamp(13px, 4.2cqw, 20px); }
 .star-jar-open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: none; padding: 0; background: transparent; color: inherit; border-radius: 0; }
 .star-jar-open:focus-visible, .star-new-chest:focus-visible { outline: 3px solid #fff39a; outline-offset: -4px; }
-/* Feather the center of the glass, preserving its illustrated edges, and
-   layer a pile of stars inside. Both shelf and detail share this visual. */
+/* The seven matching illustrated jars share the same shelf and detail layout. */
 .star-jar-visual { position: relative; display: block; aspect-ratio: 384 / 432; flex-shrink: 0; pointer-events: none; filter: drop-shadow(0 4px 3px #713b2050); }
 .star-jar-art { position: absolute; left: 9.5%; bottom: 6%; width: 40%; }
 .star-jar-contents { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -5050,12 +5049,12 @@ input:focus-visible {
 .star-plaque > img { display: block; width: 100%; height: 100%; }
 /* Larger, more generous type and a rounded, glossy progress track on the
    wooden plaque. Keep the detail dialog's compact progress treatment. */
-.star-plaque-copy { position: absolute; top: 22%; left: 25%; right: 25%; bottom: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, .9cqw, 5px); pointer-events: none; }
+.star-plaque-copy { position: absolute; top: 27%; left: 25%; right: 25%; bottom: 20%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, .9cqw, 5px); pointer-events: none; }
 .star-plaque-copy h2 { font-size: clamp(16px, 5cqw, 24px); line-height: 1.12; font-weight: 850; margin: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .star-plaque-copy p { font-size: clamp(14px, 4.4cqw, 21px); color: #80664e; font-weight: 650; line-height: 1.15; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .star-plaque-copy p.star-plaque-count-long { font-size: clamp(11px, 3.1cqw, 15px); }
 .star-shelf-full .star-plaque { top: 41%; }
-.star-shelf-full .star-plaque-copy { top: 18%; bottom: 18%; }
+.star-shelf-full .star-plaque-copy { top: 23%; bottom: 22%; }
 .star-plaque-copy p strong { color: #74310e; font-weight: 850; }
 .star-plaque-copy progress, .star-detail-hero progress { -webkit-appearance: none; appearance: none; width: 100%; height: clamp(7px, 2.5cqw, 12px); background: #d4b98f; border: 1px solid #fff7db; border-radius: 99px; overflow: hidden; }
 .star-plaque-copy progress::-webkit-progress-bar, .star-detail-hero progress::-webkit-progress-bar { background: #d4b98f; border-radius: 99px; }
@@ -5123,11 +5122,15 @@ input:focus-visible {
 .star-task-checklist { margin-bottom: 14px; }
 .star-task-checklist button { background: #fff2d8; color: #85491b; box-shadow: inset 0 0 0 1px #efdbad; }
 .star-task-checklist button[aria-pressed=true] { background: #eff5df; color: #55752b; box-shadow: inset 0 0 0 1px #dce4bd; }
-.star-token-drop-extra { opacity: 0; }
+.star-token-drop-extra, .star-jar-art-before { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .star-jar-filled { animation: star-jar-glow 2.8s ease-in-out infinite; }
   .star-token-drop { animation: star-token-fall 680ms cubic-bezier(.4, .02, .5, 1) both; }
   .star-token-drop-extra { animation: star-token-extra 680ms ease-in both; }
+  .star-jar-art-before { animation: star-art-out 780ms linear both; }
+  .star-jar-art-after { animation: star-art-in 780ms linear both; }
+  @keyframes star-art-out { 0%, 67% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes star-art-in { 0%, 67% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes star-token-fall {
     0% { transform: translateY(calc(-1 * var(--fall-distance))); opacity: 0; }
     16% { opacity: 1; }

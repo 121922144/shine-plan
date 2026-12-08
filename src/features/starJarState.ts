@@ -63,12 +63,12 @@ export function jarLevel(jar: Pick<StarJar, 'points' | 'target'>): 0 | 25 | 50 |
   const ratio = jar.points / jar.target
   return ratio >= 1 ? 100 : ratio >= .75 ? 75 : ratio >= .5 ? 50 : ratio >= .25 ? 25 : 0
 }
-// Use literal stars for the first few rewards, then a bounded visual pile
-// scaled to the custom target. The displayed numeric total remains exact.
-export function visualStarCount(jar: Pick<StarJar, 'points' | 'target'>): number {
-  if (jar.points <= 0) return 0
-  const ratio = Math.min(1, jar.points / jar.target)
-  return Math.min(jar.points, 4 + Math.floor(4 * ratio))
+// The first three stars use illustrated literal counts; larger totals use
+// hand-composed fill stages. The progress and numeric total remain exact.
+export type JarArtLevel = 0 | 1 | 2 | 25 | 50 | 75 | 100
+export function jarArtLevel(jar: Pick<StarJar, 'points' | 'target'>): JarArtLevel {
+  if (jar.points <= 2) return jar.points as 0 | 1 | 2
+  return Math.max(25, jarLevel(jar)) as JarArtLevel
 }
 export function parseStarJarState(raw: string | null): StarJarState {
   if (!raw) return emptyStarJarState()

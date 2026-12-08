@@ -49,7 +49,7 @@ export function StarJarSkeleton({ onBack }: { onBack: () => void }) {
         <span className="star-skeleton-fill star-skeleton-jar-body" />
       </span>
       <div className="star-plaque star-skeleton-plaque">
-        <img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" />
+        <img src={ASSETS + 'treehouse-plaque-redesign.webp'} alt="" width="960" height="515" />
         <div className="star-plaque-copy">
           <span className="star-skeleton-fill star-skeleton-name" />
           <span className="star-skeleton-fill star-skeleton-count" />

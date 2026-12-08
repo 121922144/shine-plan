@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { earnedToday, visualStarCount, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
+import { earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
 import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
@@ -51,71 +51,51 @@ function Records({ records, showJar = false }: { records: StarRecord[]; showJar?
   </ul>
 }
 type StarDrop = { jarId: string; id: string; amount: number }
-type StarPosition = { x: number; y: number; size: number; angle: number }
 
-// The smiling star uses the same mascot artwork as the home page. Positions
-// are expressed in the original 384 × 432 bottle's coordinate system.
-function starPositions(count: number): StarPosition[] {
-  if (count === 1) return [{ x: 192, y: 324, size: 126, angle: -7 }]
-  if (count === 2) return [
-    { x: 139, y: 324, size: 124, angle: -11 },
-    { x: 245, y: 323, size: 124, angle: 9 },
-  ]
-  // A small number of larger stars, with larger foreground stars
-  // overlapping the ones behind them. This reads like a glass jar of
-  // little toys rather than a stack of identical icons.
-  const pile: StarPosition[] = [
-    { x: 192, y: 325, size: 134, angle: -5 },
-    { x: 130, y: 294, size: 124, angle: -12 },
-    { x: 254, y: 298, size: 124, angle: 11 },
-    { x: 207, y: 242, size: 130, angle: 7 },
-    { x: 126, y: 237, size: 113, angle: -10 },
-    { x: 258, y: 229, size: 117, angle: 10 },
-    { x: 150, y: 181, size: 121, angle: -9 },
-    { x: 232, y: 171, size: 125, angle: 8 },
-  ]
-  return pile.slice(0, count)
-}
-
+// These seven illustrated sprites share the same 384 × 432 artboard. The
+// originals are preserved; only the one- and two-star states are new.
+const GLASS_CLEAR_BOTTOM: Record<JarArtLevel, number> = { 0: 363, 1: 213, 2: 225, 25: 239, 50: 173, 75: 145, 100: 116 }
 function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDrop; className?: string }) {
   const uid = useId()
-  const count = visualStarCount(jar)
-  const positions = starPositions(count)
+  const stage = jarArtLevel(jar)
   const full = jar.points >= jar.target
   const activeDrop = drop?.jarId === jar.id ? drop : undefined
-  const before = activeDrop ? visualStarCount({ ...jar, points: Math.max(0, jar.points - activeDrop.amount) }) : count
-  const animatedStart = Math.max(before, count - 4)
+  const beforeStage = activeDrop ? jarArtLevel({ ...jar, points: Math.max(0, jar.points - activeDrop.amount) }) : stage
+  const changedStage = activeDrop && beforeStage !== stage
+  const stages = changedStage ? [beforeStage, stage] : [stage]
   const token = ASSETS + 'star-token.webp'
-  return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-visible-stars={count}>
+  const sprite = (level: JarArtLevel, position: number) => <image key={level}
+    className={changedStage ? (position === 0 ? 'star-jar-art-before' : 'star-jar-art-after') : undefined}
+    href={ASSETS + 'star-jar-' + level + '.webp'} width="384" height="432"
+    mask={level < 100 ? `url(#${uid}-glass-mask-${level})` : undefined} />
+  return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-art-stage={stage}>
     <svg className="star-jar-contents" viewBox="0 0 384 432" aria-hidden="true" focusable="false">
       <defs>
         <clipPath id={uid + '-interior'}><path d="M121 125 Q192 119 263 125 Q307 140 307 181 L307 315 Q307 354 273 364 Q192 379 111 364 Q77 354 77 315 L77 181 Q77 140 121 125Z" /></clipPath>
-        {/* Fade only the cloudy center of the original glass illustration.
-            Keep the cork, shoulder, rim and bottom reflections intact. */}
         <filter id={uid + '-glass-feather'} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" /></filter>
-        <mask id={uid + '-glass-mask'} maskUnits="userSpaceOnUse" x="0" y="0" width="384" height="432">
-          <rect width="384" height="432" fill="white" />
-          <path d="M130 139 Q192 128 254 139 Q299 151 299 181 L299 315 Q299 344 269 355 Q192 371 115 355 Q85 344 85 315 L85 181 Q85 151 130 139Z" fill="#414141" filter={`url(#${uid}-glass-feather)`} />
-        </mask>
-        <linearGradient id={uid + '-reflection'}><stop stopColor="#fff" stopOpacity=".23" /><stop offset=".24" stopColor="#fff" stopOpacity="0" /><stop offset=".76" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".20" /></linearGradient>
+        {stages.filter(level => level < 100).map(level => <g key={level}>
+          {/* Let the treehouse show through the glass above the stars.
+              Preserve the original painted star faces and glass highlights. */}
+          <linearGradient id={uid + '-clear-' + level} gradientUnits="userSpaceOnUse" x1="0" y1={Math.max(125, GLASS_CLEAR_BOTTOM[level] - 82)} x2="0" y2={GLASS_CLEAR_BOTTOM[level] + 9}>
+            <stop stopColor="#535353" />
+            <stop offset=".35" stopColor="#777777" />
+            <stop offset=".72" stopColor="#d0d0d0" />
+            <stop offset="1" stopColor="white" />
+          </linearGradient>
+          <mask id={uid + '-glass-mask-' + level} maskUnits="userSpaceOnUse" x="0" y="0" width="384" height="432">
+            <rect width="384" height="432" fill="white" />
+            <path d="M130 139 Q192 128 254 139 Q299 151 299 181 L299 315 Q299 344 269 355 Q192 371 115 355 Q85 344 85 315 L85 181 Q85 151 130 139Z" fill={level === 0 ? '#535353' : `url(#${uid}-clear-${level})`} filter={`url(#${uid}-glass-feather)`} />
+          </mask>
+        </g>)}
       </defs>
-      <image className="star-jar-glass" href={ASSETS + 'star-jar-0.webp'} width="384" height="432" mask={`url(#${uid}-glass-mask)`} />
-      <g clipPath={`url(#${uid}-interior)`}>
-        {/* Draw higher rows behind the lower ones, like a real pile. */}
-        {positions.map((position, index) => ({ position, index })).reverse().map(({ position: { x, y, size, angle }, index }) => {
-          const falling = activeDrop && index >= animatedStart
-          return <g key={falling ? activeDrop.id + '-' + index : index} className={falling ? 'star-token-drop' : undefined} style={falling ? { '--fall-distance': `${Math.max(35, y - 102)}px`, animationDelay: `${(index - animatedStart) * 85}ms` } as CSSProperties : undefined}>
-            <image className="star-pile-token" href={token} x={x - size / 2} y={y - size / 2} width={size} height={size} transform={`rotate(${angle} ${x} ${y})`} />
-          </g>
-        })}
-        {/* For higher totals, a new reward may not change the scaled pile.
-            Still show an incoming star so every successful addition feels real. */}
-        {activeDrop && before >= count && <g key={activeDrop.id} className="star-token-drop-extra" style={{ '--fall-distance': `-180px` } as CSSProperties}>
-          <image className="star-pile-token" href={token} x="130" y="248" width="124" height="124" />
-        </g>}
-        {count > 0 && <rect x="77" y="125" width="230" height="250" fill={`url(#${uid}-reflection)`} />}
-      </g>
-      {full && <g className="star-jar-sparkles" fill="#ffdb63" stroke="#fff1ac" strokeWidth="2" strokeLinejoin="round"><path d="M61 64 Q65 82 82 87 Q65 91 61 110 Q57 91 39 87 Q57 82 61 64Z"/><path d="M323 44 Q327 57 340 61 Q327 65 323 78 Q319 65 306 61 Q319 57 323 44Z"/></g>}
+      {stages.map(sprite)}
+      {activeDrop && <g clipPath={`url(#${uid}-interior)`}>
+        {Array.from({ length: Math.min(2, activeDrop.amount) }, (_, i) => <g key={activeDrop.id + '-' + i}
+          className="star-token-drop-extra"
+          style={{ '--fall-distance': '-200px', animationDelay: `${i * 95}ms` } as CSSProperties}>
+          <image className="star-pile-token" href={token} x={i === 0 ? 130 : 171} y={i === 0 ? 248 : 220} width="124" height="124" />
+        </g>)}
+      </g>}
     </svg>
   </span>
 }
@@ -230,7 +210,7 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
         <button type="button" className="star-jar-open" onClick={() => { setShelfDrop(undefined); setPanel({ type: 'detail', jarId: jar.id }) }} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
           <StarJarArt className="star-jar-art" jar={jar} drop={shelfDrop} />
-          <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p className={String(jar.points).length + String(jar.target).length > 10 ? 'star-plaque-count-long' : undefined}><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
+          <div className="star-plaque"><img src={ASSETS + 'treehouse-plaque-redesign.webp'} alt="" width="960" height="515" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p className={String(jar.points).length + String(jar.target).length > 10 ? 'star-plaque-count-long' : undefined}><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
         </button>
         {full && <button type="button" className="star-redeem" onClick={() => redeem(jar)}><Gift size={16} /> 可兑换</button>}
       </article>
