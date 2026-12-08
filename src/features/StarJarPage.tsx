@@ -56,26 +56,25 @@ type StarPosition = { x: number; y: number; size: number; angle: number }
 // The smiling star uses the same mascot artwork as the home page. Positions
 // are expressed in the original 384 × 432 bottle's coordinate system.
 function starPositions(count: number): StarPosition[] {
-  if (count === 1) return [{ x: 192, y: 326, size: 112, angle: -7 }]
+  if (count === 1) return [{ x: 192, y: 324, size: 126, angle: -7 }]
   if (count === 2) return [
-    { x: 145, y: 326, size: 112, angle: -12 },
-    { x: 237, y: 327, size: 112, angle: 10 },
+    { x: 139, y: 324, size: 124, angle: -11 },
+    { x: 245, y: 323, size: 124, angle: 9 },
   ]
-  const rows = [
-    { y: 330, xs: [116, 168, 220, 272], size: 91 },
-    { y: 279, xs: [137, 192, 247], size: 94 },
-    { y: 229, xs: [115, 168, 221, 273], size: 93 },
-    { y: 180, xs: [137, 192, 247], size: 93 },
-    { y: 145, xs: [164, 220], size: 92 },
+  // A small number of larger stars, with larger foreground stars
+  // overlapping the ones behind them. This reads like a glass jar of
+  // little toys rather than a stack of identical icons.
+  const pile: StarPosition[] = [
+    { x: 192, y: 325, size: 134, angle: -5 },
+    { x: 130, y: 294, size: 124, angle: -12 },
+    { x: 254, y: 298, size: 124, angle: 11 },
+    { x: 207, y: 242, size: 130, angle: 7 },
+    { x: 126, y: 237, size: 113, angle: -10 },
+    { x: 258, y: 229, size: 117, angle: 10 },
+    { x: 150, y: 181, size: 121, angle: -9 },
+    { x: 232, y: 171, size: 125, angle: 8 },
   ]
-  const positions: StarPosition[] = []
-  for (const [row, spec] of rows.entries()) {
-    const n = Math.min(count - positions.length, spec.xs.length)
-    if (n <= 0) break
-    const xs = n === spec.xs.length ? spec.xs : Array.from({ length: n }, (_, i) => 192 + (i - (n - 1) / 2) * 64)
-    xs.forEach((x, i) => positions.push({ x, y: spec.y - ((i + row) % 2) * 7, size: spec.size, angle: [-12, 7, -5, 11][(i + row) % 4] }))
-  }
-  return positions
+  return pile.slice(0, count)
 }
 
 function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDrop; className?: string }) {
@@ -88,12 +87,19 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
   const animatedStart = Math.max(before, count - 4)
   const token = ASSETS + 'star-token.webp'
   return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-visible-stars={count}>
-    <img className="star-jar-glass" src={ASSETS + 'star-jar-0.webp'} alt="" width="384" height="432" />
     <svg className="star-jar-contents" viewBox="0 0 384 432" aria-hidden="true" focusable="false">
       <defs>
         <clipPath id={uid + '-interior'}><path d="M121 125 Q192 119 263 125 Q307 140 307 181 L307 315 Q307 354 273 364 Q192 379 111 364 Q77 354 77 315 L77 181 Q77 140 121 125Z" /></clipPath>
-        <linearGradient id={uid + '-reflection'}><stop stopColor="#fff" stopOpacity=".24" /><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".75" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".18" /></linearGradient>
+        {/* Fade only the cloudy center of the original glass illustration.
+            Keep the cork, shoulder, rim and bottom reflections intact. */}
+        <filter id={uid + '-glass-feather'} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" /></filter>
+        <mask id={uid + '-glass-mask'} maskUnits="userSpaceOnUse" x="0" y="0" width="384" height="432">
+          <rect width="384" height="432" fill="white" />
+          <path d="M130 139 Q192 128 254 139 Q299 151 299 181 L299 315 Q299 344 269 355 Q192 371 115 355 Q85 344 85 315 L85 181 Q85 151 130 139Z" fill="#414141" filter={`url(#${uid}-glass-feather)`} />
+        </mask>
+        <linearGradient id={uid + '-reflection'}><stop stopColor="#fff" stopOpacity=".23" /><stop offset=".24" stopColor="#fff" stopOpacity="0" /><stop offset=".76" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".20" /></linearGradient>
       </defs>
+      <image className="star-jar-glass" href={ASSETS + 'star-jar-0.webp'} width="384" height="432" mask={`url(#${uid}-glass-mask)`} />
       <g clipPath={`url(#${uid}-interior)`}>
         {/* Draw higher rows behind the lower ones, like a real pile. */}
         {positions.map((position, index) => ({ position, index })).reverse().map(({ position: { x, y, size, angle }, index }) => {
@@ -105,7 +111,7 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
         {/* For higher totals, a new reward may not change the scaled pile.
             Still show an incoming star so every successful addition feels real. */}
         {activeDrop && before >= count && <g key={activeDrop.id} className="star-token-drop-extra" style={{ '--fall-distance': `-180px` } as CSSProperties}>
-          <image href={token} x="145" y="264" width="94" height="94" />
+          <image className="star-pile-token" href={token} x="130" y="248" width="124" height="124" />
         </g>}
         {count > 0 && <rect x="77" y="125" width="230" height="250" fill={`url(#${uid}-reflection)`} />}
       </g>

@@ -68,7 +68,7 @@ export function jarLevel(jar: Pick<StarJar, 'points' | 'target'>): 0 | 25 | 50 |
 export function visualStarCount(jar: Pick<StarJar, 'points' | 'target'>): number {
   if (jar.points <= 0) return 0
   const ratio = Math.min(1, jar.points / jar.target)
-  return Math.min(jar.points, 6 + Math.floor(10 * ratio))
+  return Math.min(jar.points, 4 + Math.floor(4 * ratio))
 }
 export function parseStarJarState(raw: string | null): StarJarState {
   if (!raw) return emptyStarJarState()

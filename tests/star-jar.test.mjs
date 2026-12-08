@@ -61,14 +61,14 @@ test('duplicate record cannot add points twice', () => {
 })
 
 test('visual pile shows every first reward and grows with progress', () => {
-  for (const n of [0,1,2,3,4,5,6]) assert.equal(visualStarCount({ points:n, target:200 }), n)
+  for (const n of [0,1,2,3,4]) assert.equal(visualStarCount({ points:n, target:200 }), n)
   let last = 0
   for (let points=0; points<=220; points++) {
     const count = visualStarCount({ points, target:200 })
-    assert.ok(count >= last && count <= 16 && count <= points)
+    assert.ok(count >= last && count <= 8 && count <= points)
     last = count
   }
-  assert.equal(visualStarCount({ points:200, target:200 }),16)
+  assert.equal(visualStarCount({ points:200, target:200 }),8)
   assert.equal(visualStarCount({ points:1, target:1 }),1)
   assert.equal(visualStarCount({ points:2, target:100000 }),2)
   assert.ok(visualStarCount({ points:50, target:100 }) > visualStarCount({ points:50, target:200 }))
