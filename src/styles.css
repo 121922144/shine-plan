@@ -4097,7 +4097,7 @@ input:focus-visible {
   }
 
   .schedule-course-copy input {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .schedule-course-copy h3 {
@@ -5116,4 +5116,16 @@ input:focus-visible {
 }
 .star-shelf-row:has(+ .star-shelf-row) .star-redeem {
   bottom: 11%;
+}
+
+/* iPhone/iPad Safari may automatically zoom the viewport when a focused
+   editable field uses text smaller than 16 CSS pixels. Keep touch/small-screen
+   form fields readable without disabling the user's normal pinch zoom. */
+@media (max-width: 520px), (any-pointer: coarse) {
+  .account-form input,
+  .backup-input-row input,
+  .backup-code-row input,
+  .time-input {
+    font-size: 16px;
+  }
 }
