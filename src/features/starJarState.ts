@@ -64,7 +64,7 @@ export function jarLevel(jar: Pick<StarJar, 'points' | 'target'>): 0 | 25 | 50 |
   return ratio >= 1 ? 100 : ratio >= .75 ? 75 : ratio >= .5 ? 50 : ratio >= .25 ? 25 : 0
 }
 // Show literal counts for the first four stars (25 is the legacy three-star asset).
-// Above four, retain the four-star art until the existing half-full stage.
+// From five stars, show at least the half-full artwork.
 // Numeric totals, progress, and redemption remain independent of these visual stages.
 export type JarArtLevel = 0 | 1 | 2 | 25 | 4 | 50 | 75 | 100
 export function jarArtLevel(jar: Pick<StarJar, 'points' | 'target'>): JarArtLevel {
@@ -72,7 +72,7 @@ export function jarArtLevel(jar: Pick<StarJar, 'points' | 'target'>): JarArtLeve
   if (jar.points === 3) return 25
   if (jar.points === 4) return 4
   const level = jarLevel(jar)
-  return level < 50 ? 4 : level
+  return level < 50 ? 50 : level
 }
 export function parseStarJarState(raw: string | null): StarJarState {
   if (!raw) return emptyStarJarState()
