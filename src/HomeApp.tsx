@@ -328,6 +328,22 @@ export default function HomeApp() {
       window.removeEventListener('hashchange', syncStarRoute)
     }
   }, [])
+  // Keep the native browser/PWA chrome aligned with the active page, even
+  // when navigating via back/forward or a direct #star-jars URL.
+  useEffect(() => {
+    const root = document.documentElement
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const previous = meta?.getAttribute('content')
+    root.classList.toggle('star-chrome-active', starOpen)
+    const token = starOpen ? '--star-status-bar-bg' : '--app-status-bar-bg'
+    const color = getComputedStyle(root).getPropertyValue(token).trim()
+    if (meta && color) meta.setAttribute('content', color)
+    return () => {
+      root.classList.remove('star-chrome-active')
+      if (meta && previous != null) meta.setAttribute('content', previous)
+    }
+  }, [starOpen])
+
   const openStarJars = () => {
     if (window.location.hash !== '#star-jars') window.history.pushState({ ...window.history.state, shineStarJars: true }, '', '#star-jars')
     setStarOpen(true)

@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     shortcut: '/shine-icon-64x64.png',
     apple: [{ url: '/shine-apple-touch-icon-180x180.png', sizes: '180x180', type: 'image/png' }],
   },
-  appleWebApp: { capable: true, title: '闪闪计划', statusBarStyle: 'default' },
+  // Let iOS choose native status-bar contrast from the current page theme.
+  appleWebApp: { capable: true, title: '闪闪计划' },
   openGraph: {
     title: '闪闪计划',
     description: '打开就知道，今天明天上什么课。',
