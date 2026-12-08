@@ -11,6 +11,7 @@ import { HomeCourseCard } from './components/home/HomeCourseCard'
 import { resolveCourseIcon } from './features/home/courseIconMap'
 import { StarRewardBanner } from './components/home/StarRewardBanner'
 import { useStarJars } from './features/useStarJars'
+import { StarJarSkeleton } from './components/star-jars/StarTreehouseShell'
 import { earnedToday, localDay } from './features/starJarState'
 import { courseStatusAt } from './coursePresentation'
 import { useCourseClock } from './useCourseClock'
@@ -490,7 +491,7 @@ export default function HomeApp() {
     <div className={`app-shell${starOpen ? ' star-treehouse-active' : tab === 'home' ? ' shine-home-active' : ''}`}>
       <main className="phone-frame">
         <div className="page-content" ref={pageContentRef}>
-          {starOpen ? <Suspense fallback={<div className="star-status">正在打开星星罐…</div>}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onViewTomorrow={() => { setSelectedDay('tomorrow'); closeStarJars() }} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} completedGoals={completedGoals} todayStars={todayStars} /> : (
+          {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onViewTomorrow={() => { setSelectedDay('tomorrow'); closeStarJars() }} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} completedGoals={completedGoals} todayStars={todayStars} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
               {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}

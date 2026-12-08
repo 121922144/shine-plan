@@ -5161,3 +5161,63 @@ input:focus-visible {
     font-size: 16px;
   }
 }
+
+
+/* The jar loading screen keeps the illustrated page's proportions and
+   static scenery. Golden placeholders also remain visible while art loads. */
+.star-treehouse-skeleton {
+  background: linear-gradient(180deg, #9b4a15 0%, #d4a064 19%, #aa602d 33%, #925222 66%, #d39855 100%);
+}
+.star-skeleton-fill {
+  display: block;
+  border-radius: 99px;
+  background: linear-gradient(100deg, #ca9d56b5 24%, #ffe7b0e6 43%, #ca9d56b5 62%);
+  background-size: 300% 100%;
+  box-shadow: inset 0 1px 1px #8c542220;
+  pointer-events: none;
+}
+.star-skeleton-new { border-radius: 99px; width: clamp(66px, 19cqw, 92px); opacity: .85; }
+.star-skeleton-new .star-skeleton-fill { width: 85%; height: 3.1cqw; background-color: #ffe6ad; }
+.star-skeleton-total { width: 46%; height: 6.5cqw; margin: 1.1cqw 0; }
+.star-skeleton-tasks { width: 83%; height: 3.8cqw; }
+.star-skeleton-jar { filter: drop-shadow(0 4px 3px #713b2050); }
+.star-skeleton-jar-lid, .star-skeleton-jar-body { position: absolute; }
+.star-skeleton-jar-lid {
+  left: 25%;
+  top: 7%;
+  width: 50%;
+  height: 15%;
+  border-radius: 42% 42% 25% 25%;
+  background: linear-gradient(100deg, #d4aa76 24%, #ffe3b2 43%, #d4aa76 62%);
+  background-size: 300% 100%;
+  border: 1px solid #e9bf89;
+}
+.star-skeleton-jar-body {
+  left: 16%;
+  top: 21%;
+  width: 68%;
+  height: 70%;
+  border-radius: 26% 26% 23% 23%;
+  border: 2px solid #fff4ddbd;
+  background: linear-gradient(100deg, #f5e6d1c7 24%, #fffae8e8 43%, #f5e6d1c7 62%);
+  background-size: 300% 100%;
+  box-shadow: inset 0 0 0 2px #fff7e36b;
+}
+.star-skeleton-plaque::before {
+  content: '';
+  position: absolute;
+  inset: 26% 25% 16%;
+  background: #f4d5a2;
+  border-radius: 26% / 48%;
+  pointer-events: none;
+}
+.star-skeleton-plaque > img { position: relative; }
+.star-skeleton-name { width: 73%; height: 3.7cqw; }
+.star-skeleton-count { width: 47%; height: 3cqw; }
+.star-skeleton-progress { width: 100%; height: 2.3cqw; }
+.star-skeleton-chest { width: 68%; height: 3.7cqw; }
+.star-skeleton-history { border-radius: 99px; width: 34%; }
+.star-skeleton-history .star-skeleton-fill { width: 100%; height: 2.9cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .star-skeleton-fill { animation: skeleton-shift 1.4s ease-in-out infinite; }
+}

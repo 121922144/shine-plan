@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent,
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { earnedToday, visualStarCount, type DailyTask, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
+import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
 const ASSETS = '/assets/star-jars/'
 const todayTasks: { id: DailyTask; label: string }[] = [
@@ -153,42 +154,32 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   </>
 }
 
-// Paint the treehouse as one continuous scene, independently of the buttons.
-function StarTreehouseScene({ shelves }: { shelves: number }) {
-  const uid = useId()
-  const clip = (name: string) => `url(#${uid}-${name})`
-  const extra = Math.max(0, shelves - 1)
-  const source = ASSETS + 'treehouse-stage-continuous.webp'
-  if (!extra) return <img className="star-stage-art" src={source} alt="" width="854" height="1842" />
-  // Only additional shelves need compositing. Their overlap is hidden in
-  // the shadow under the previous shelf; the original header and footer
-  // remain part of the same illustration.
-  const stride = 312
-  return <svg className="star-stage-art" viewBox={`0 0 854 ${1842 + extra * stride}`} width="854" height={1842 + extra * stride} aria-hidden="true" focusable="false">
-    <defs>
-      <image id={uid + '-art'} href={source} width="854" height="1842" />
-      <clipPath id={uid + '-top'}><rect width="854" height="856" /></clipPath>
-      <clipPath id={uid + '-shelf'}><rect y="510" width="854" height="346" /></clipPath>
-      <linearGradient id={uid + '-fade'} gradientUnits="userSpaceOnUse" x1="0" y1="510" x2="0" y2="544"><stop stopColor="white" stopOpacity="0" /><stop offset="1" stopColor="white" /></linearGradient>
-      <mask id={uid + '-join'} maskUnits="userSpaceOnUse" x="0" y="510" width="854" height="1332"><rect y="510" width="854" height="1332" fill={clip('fade')} /></mask>
-    </defs>
-    <use href={'#' + uid + '-art'} clipPath={clip('top')} />
-    {Array.from({ length: extra }, (_, i) => <g key={i} transform={`translate(0 ${(i + 1) * stride})`}>
-      <use href={'#' + uid + '-art'} mask={clip('join')} clipPath={i === extra - 1 ? undefined : clip('shelf')} />
-    </g>)}
-  </svg>
-}
-
 export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNotify }: {
   store: StarJarStore; day: string; onBack: () => void; onViewTomorrow: () => void; onNotify: (message: string) => void
 }) {
   const [panel, setPanel] = useState<Panel | null>(null)
+  // The modal and shelf have independent playback lifetimes. Accumulate
+  // successfully saved rewards until the detail dialog is dismissed.
   const [drop, setDrop] = useState<StarDrop>()
+  const [shelfDrop, setShelfDrop] = useState<StarDrop>()
+  const pendingDrop = useRef<StarDrop | undefined>(undefined)
   useEffect(() => {
     if (!drop) return
     const timer = window.setTimeout(() => setDrop(undefined), 1150)
     return () => window.clearTimeout(timer)
   }, [drop])
+  useEffect(() => {
+    if (!shelfDrop) return
+    const timer = window.setTimeout(() => setShelfDrop(undefined), 1150)
+    return () => window.clearTimeout(timer)
+  }, [shelfDrop])
+  const closePanel = () => {
+    const pending = pendingDrop.current
+    pendingDrop.current = undefined
+    setPanel(null)
+    setDrop(undefined)
+    if (pending && pending.amount > 0) setShelfDrop(pending)
+  }
   const { state, ready, error, dispatch } = store
   const today = earnedToday(state, day)
   const tasks = state.tasks[day] || []
@@ -196,8 +187,22 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
   const act = (action: StarJarAction) => {
     try {
       dispatch(action)
-      if (action.type === 'earn') setDrop({ jarId: action.id, id: action.recordId, amount: action.amount })
-      else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') setDrop(undefined)
+      if (action.type === 'earn') {
+        const added = { jarId: action.id, id: action.recordId, amount: action.amount }
+        setDrop(added)
+        const pending = pendingDrop.current
+        pendingDrop.current = { ...added, amount: added.amount + (pending?.jarId === action.id ? pending.amount : 0) }
+      } else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') {
+        setDrop(undefined)
+        setShelfDrop(undefined)
+        const pending = pendingDrop.current
+        if (pending?.jarId === action.id) {
+          if (action.type === 'adjust') {
+            const remaining = Math.max(0, pending.amount - action.amount)
+            pendingDrop.current = remaining ? { ...pending, amount: remaining } : undefined
+          } else if (action.type === 'redeem' || action.type === 'delete') pendingDrop.current = undefined
+        }
+      }
       return null
     }
     catch (error) { return error instanceof Error ? error.message : '保存失败，请检查本机存储空间' }
@@ -212,6 +217,7 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     const err = act({ type: 'redeem', id: jar.id, recordId: id(), time: Date.now() })
     onNotify(err || '奖励兑换成功！')
   }
+  if (!ready && !error) return <StarJarSkeleton onBack={onBack} />
   return <section className="star-treehouse" aria-label="我的星星罐">
     <StarTreehouseScene shelves={ready ? state.jars.length : 0} />
     <header className="star-treehouse-header">
@@ -225,8 +231,8 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     {ready && state.jars.map(jar => {
       const full = jar.points >= jar.target
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
-        <button type="button" className="star-jar-open" onClick={() => setPanel({ type: 'detail', jarId: jar.id })} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
-          <StarJarArt className="star-jar-art" jar={jar} drop={drop} />
+        <button type="button" className="star-jar-open" onClick={() => { setShelfDrop(undefined); setPanel({ type: 'detail', jarId: jar.id }) }} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
+          <StarJarArt className="star-jar-art" jar={jar} drop={shelfDrop} />
           <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
         </button>
         {full && <button type="button" className="star-redeem" onClick={() => redeem(jar)}><Gift size={16} /> 可兑换</button>}
@@ -244,8 +250,8 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       if (!result) { setPanel(null); onNotify('星星罐创建成功！') }
       return result
     }} /></Modal>}
-    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} onClose={() => setPanel(null)}><JarDetail jar={currentJar} drop={drop} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={() => setPanel(null)} onNotify={onNotify} /></Modal>}
-    {panel?.type === 'edit' && currentJar && <Modal title="编辑星星罐" onClose={() => setPanel(null)}><JarForm key={currentJar.id} jar={currentJar} onCancel={() => setPanel({ type: 'detail', jarId: currentJar.id })} onSave={jar => {
+    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} onClose={closePanel}><JarDetail jar={currentJar} drop={drop} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={closePanel} onNotify={onNotify} /></Modal>}
+    {panel?.type === 'edit' && currentJar && <Modal title="编辑星星罐" onClose={closePanel}><JarForm key={currentJar.id} jar={currentJar} onCancel={() => setPanel({ type: 'detail', jarId: currentJar.id })} onSave={jar => {
       const result = act({ type: 'edit', id: currentJar.id, jar })
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
       return result
