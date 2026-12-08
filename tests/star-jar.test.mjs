@@ -67,16 +67,16 @@ test('eight illustrated states preserve initial literal rewards and grow with pr
   assert.equal(jarArtLevel({ points:5, target:200 }),50)
   assert.equal(jarArtLevel({ points:75, target:200 }),50)
   assert.equal(jarArtLevel({ points:99, target:200 }),50)
-  assert.equal(jarArtLevel({ points:3, target:3 }),25)
-  assert.equal(jarArtLevel({ points:4, target:4 }),4)
+  assert.equal(jarArtLevel({ points:3, target:3 }),100)
+  assert.equal(jarArtLevel({ points:4, target:4 }),100)
   assert.equal(jarArtLevel({ points:5, target:5 }),100)
   assert.equal(jarArtLevel({ points:100, target:200 }),50)
   assert.equal(jarArtLevel({ points:148, target:200 }),50)
   assert.equal(jarArtLevel({ points:150, target:200 }),75)
   assert.equal(jarArtLevel({ points:200, target:200 }),100)
   assert.equal(jarArtLevel({ points:220, target:200 }),100)
-  assert.equal(jarArtLevel({ points:1, target:1 }),1)
-  assert.equal(jarArtLevel({ points:2, target:2 }),2)
+  assert.equal(jarArtLevel({ points:1, target:1 }),100)
+  assert.equal(jarArtLevel({ points:2, target:2 }),100)
   const stages = [0,1,2,25,4,50,75,100]
   let last = 0
   for (let points=0; points<=220; points++) {
@@ -85,4 +85,19 @@ test('eight illustrated states preserve initial literal rewards and grow with pr
     assert.ok(level >= last)
     last=level
   }
+})
+
+test('full artwork takes priority for all small targets and overfilled jars', () => {
+  for (let target=1; target<=4; target++) {
+    for (let points=0; points<target; points++) {
+      assert.equal(jarArtLevel({ points, target }), [0,1,2,25][points])
+    }
+    for (let points=target; points<=target+5; points++) {
+      assert.equal(jarArtLevel({ points, target }),100)
+    }
+  }
+  assert.equal(jarArtLevel({ points:4, target:5 }),4)
+  assert.equal(jarArtLevel({ points:5, target:10 }),50)
+  assert.equal(jarArtLevel({ points:8, target:10 }),75)
+  assert.equal(jarArtLevel({ points:10, target:10 }),100)
 })

@@ -63,11 +63,13 @@ export function jarLevel(jar: Pick<StarJar, 'points' | 'target'>): 0 | 25 | 50 |
   const ratio = jar.points / jar.target
   return ratio >= 1 ? 100 : ratio >= .75 ? 75 : ratio >= .5 ? 50 : ratio >= .25 ? 25 : 0
 }
-// Show literal counts for the first four stars (25 is the legacy three-star asset).
+// Full jars always take precedence, including targets of one to four stars.
+// Otherwise show literal counts for the first four stars (25 is the legacy three-star asset).
 // From five stars, show at least the half-full artwork.
 // Numeric totals, progress, and redemption remain independent of these visual stages.
 export type JarArtLevel = 0 | 1 | 2 | 25 | 4 | 50 | 75 | 100
 export function jarArtLevel(jar: Pick<StarJar, 'points' | 'target'>): JarArtLevel {
+  if (jar.points >= jar.target) return 100
   if (jar.points <= 2) return jar.points as 0 | 1 | 2
   if (jar.points === 3) return 25
   if (jar.points === 4) return 4
