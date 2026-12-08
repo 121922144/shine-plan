@@ -60,10 +60,16 @@ test('duplicate record cannot add points twice', () => {
   assert.deepEqual(award(state,5), state)
 })
 
-test('seven illustrated states preserve initial literal rewards and grow with progress', () => {
+test('eight illustrated states preserve initial literal rewards and grow with progress', () => {
   for (const n of [0,1,2]) assert.equal(jarArtLevel({ points:n, target:200 }), n)
   assert.equal(jarArtLevel({ points:3, target:200 }),25)
-  assert.equal(jarArtLevel({ points:99, target:200 }),25)
+  assert.equal(jarArtLevel({ points:4, target:200 }),4)
+  assert.equal(jarArtLevel({ points:5, target:200 }),4)
+  assert.equal(jarArtLevel({ points:75, target:200 }),4)
+  assert.equal(jarArtLevel({ points:99, target:200 }),4)
+  assert.equal(jarArtLevel({ points:3, target:3 }),25)
+  assert.equal(jarArtLevel({ points:4, target:4 }),4)
+  assert.equal(jarArtLevel({ points:5, target:5 }),100)
   assert.equal(jarArtLevel({ points:100, target:200 }),50)
   assert.equal(jarArtLevel({ points:148, target:200 }),50)
   assert.equal(jarArtLevel({ points:150, target:200 }),75)
@@ -71,9 +77,11 @@ test('seven illustrated states preserve initial literal rewards and grow with pr
   assert.equal(jarArtLevel({ points:220, target:200 }),100)
   assert.equal(jarArtLevel({ points:1, target:1 }),1)
   assert.equal(jarArtLevel({ points:2, target:2 }),2)
+  const stages = [0,1,2,25,4,50,75,100]
   let last = 0
   for (let points=0; points<=220; points++) {
-    const level=jarArtLevel({ points, target:200 })
+    const level=stages.indexOf(jarArtLevel({ points, target:200 }))
+    assert.ok(level >= 0)
     assert.ok(level >= last)
     last=level
   }

@@ -52,9 +52,9 @@ function Records({ records, showJar = false }: { records: StarRecord[]; showJar?
 }
 type StarDrop = { jarId: string; id: string; amount: number }
 
-// These seven illustrated sprites share the same 384 × 432 artboard. The
+// These eight illustrated sprites share the same 384 × 432 artboard. The
 // originals are preserved; only the one- and two-star states are new.
-const GLASS_CLEAR_BOTTOM: Record<JarArtLevel, number> = { 0: 363, 1: 213, 2: 225, 25: 239, 50: 173, 75: 145, 100: 116 }
+const GLASS_CLEAR_BOTTOM: Record<JarArtLevel, number> = { 0: 363, 1: 213, 2: 225, 25: 239, 4: 177, 50: 173, 75: 145, 100: 116 }
 function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDrop; className?: string }) {
   const uid = useId()
   const stage = jarArtLevel(jar)
