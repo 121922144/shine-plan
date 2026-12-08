@@ -113,18 +113,18 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
   }
   return <section className="star-treehouse" aria-label="我的星星罐">
     <header className="star-treehouse-header">
-      <img className="star-scene" src={ASSETS + 'treehouse-header.webp'} alt="" width="1170" height="677" />
+      <img className="star-scene" src={ASSETS + 'treehouse-stage-header.webp'} alt="" width="854" height="510" />
       <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <button type="button" className="star-new-top" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={16} /> 新建</button>
       <div className="star-today"><span>今天收获</span><strong><span aria-hidden="true">★</span> {today}<small>颗</small></strong><button type="button" disabled={!ready} onClick={() => setPanel({ type: 'tasks' })}>今日任务 {tasks.length}/3 <ChevronRight size={12} /></button></div>
     </header>
     {!ready && <div className="star-status" role={error ? 'alert' : 'status'}>{error || '正在读取你的星星罐…'}</div>}
-    {ready && state.jars.length === 0 && <div className="star-empty-row"><img className="star-scene" src={ASSETS + 'treehouse-shelf-row.webp'} alt="" width="1170" height="500" /><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
+    {ready && state.jars.length === 0 && <div className="star-empty-row"><img className="star-scene" src={ASSETS + 'treehouse-stage-shelf.webp'} alt="" width="854" height="346" /><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
     {ready && state.jars.map(jar => {
       const full = jar.points >= jar.target
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
-        <img className="star-scene" src={ASSETS + 'treehouse-shelf-row.webp'} alt="" width="1170" height="500" />
+        <img className="star-scene" src={ASSETS + 'treehouse-stage-shelf.webp'} alt="" width="854" height="346" />
         <button type="button" className="star-jar-open" onClick={() => setPanel({ type: 'detail', jarId: jar.id })} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
           <img className="star-jar-art" src={ASSETS + 'star-jar-' + jarLevel(jar) + '.webp'} alt="" width="384" height="432" />
           <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
@@ -135,11 +135,11 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     })}
     <footer className="star-treehouse-footer">
       <div className="star-footer-scene">
-      <img className="star-scene" src={ASSETS + 'treehouse-footer.webp'} alt="" width="1170" height="621" />
+      <img className="star-scene" src={ASSETS + 'treehouse-stage-footer.webp'} alt="" width="854" height="604" />
       <button type="button" className="star-new-chest" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={20} /> 新建星星罐</button>
       <button type="button" className="star-history" disabled={!ready} onClick={() => setPanel({ type: 'history' })}><History size={14} /> 收集与兑换记录</button>
       </div>
-      <span className="star-local-note">星星罐暂存本机 · 课表同步不受影响</span>
+      <div className="star-floor-extension"><span className="star-local-note">星星罐暂存本机 · 课表同步不受影响</span></div>
     </footer>
     {panel?.type === 'new' && <Modal title="新建星星罐" onClose={() => setPanel(null)}><JarForm onCancel={() => setPanel(null)} onSave={jar => {
       const result = act({ type: 'create', id: id(), jar })
