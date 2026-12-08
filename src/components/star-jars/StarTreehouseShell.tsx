@@ -41,7 +41,6 @@ export function StarJarSkeleton({ onBack }: { onBack: () => void }) {
       <div className="star-today" aria-hidden="true">
         <span>今天收获</span>
         <span className="star-skeleton-fill star-skeleton-total" />
-        <span className="star-skeleton-fill star-skeleton-tasks" />
       </div>
     </header>
     <article className="star-shelf-row" aria-hidden="true">

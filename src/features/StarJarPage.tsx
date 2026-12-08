@@ -1,16 +1,13 @@
 'use client'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { earnedToday, visualStarCount, type DailyTask, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
+import { ArrowLeft, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { earnedToday, visualStarCount, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
 import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
 const ASSETS = '/assets/star-jars/'
-const todayTasks: { id: DailyTask; label: string }[] = [
-  { id: 'viewed', label: '查看明天课程' }, { id: 'packed', label: '整理好书包' }, { id: 'prepared', label: '准备好明天用品' },
-]
 const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
-type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { type: 'tasks' } | { type: 'history' }
+type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { type: 'history' }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -154,8 +151,8 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   </>
 }
 
-export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNotify }: {
-  store: StarJarStore; day: string; onBack: () => void; onViewTomorrow: () => void; onNotify: (message: string) => void
+export default function StarJarPage({ store, day, onBack, onNotify }: {
+  store: StarJarStore; day: string; onBack: () => void; onNotify: (message: string) => void
 }) {
   const [panel, setPanel] = useState<Panel | null>(null)
   // The modal and shelf have independent playback lifetimes. Accumulate
@@ -182,7 +179,6 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
   }
   const { state, ready, error, dispatch } = store
   const today = earnedToday(state, day)
-  const tasks = state.tasks[day] || []
   const currentJar = panel && 'jarId' in panel ? state.jars.find(jar => jar.id === panel.jarId) : undefined
   const act = (action: StarJarAction) => {
     try {
@@ -207,11 +203,6 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
     }
     catch (error) { return error instanceof Error ? error.message : '保存失败，请检查本机存储空间' }
   }
-  const setTask = (task: DailyTask, completed: boolean) => {
-    const result = act({ type: 'task', day, task, completed })
-    if (result) onNotify(result)
-    return !result
-  }
   const redeem = (jar: StarJar) => {
     if (!window.confirm(`消耗 ${jar.target} 颗星星兑换「${jar.reward}」？剩余星星会保留。`)) return
     const err = act({ type: 'redeem', id: jar.id, recordId: id(), time: Date.now() })
@@ -224,7 +215,7 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <button type="button" className="star-new-top" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={16} /> 新建</button>
-      <div className="star-today"><span>今天收获</span><strong><span aria-hidden="true">★</span> {today}<small>颗</small></strong><button type="button" disabled={!ready} onClick={() => setPanel({ type: 'tasks' })}>今日任务 {tasks.length}/3 <ChevronRight size={12} /></button></div>
+      <div className="star-today"><span>今天收获</span><strong className={String(today).length > 4 ? 'star-today-long-count' : undefined}><img className="star-today-icon" src="/assets/icons/star.png" alt="" width="32" height="32" /> {today}<small>颗</small></strong></div>
     </header>
     {!ready && <div className="star-status" role={error ? 'alert' : 'status'}>{error || '正在读取你的星星罐…'}</div>}
     {ready && state.jars.length === 0 && <div className="star-empty-row"><div><h2>还没有星星罐</h2><p>创建一个专属小目标，开始收集星星吧！</p></div></div>}
@@ -256,9 +247,6 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
       return result
     }} /></Modal>}
-    {panel?.type === 'tasks' && <Modal title="今日小目标" onClose={() => setPanel(null)}><div className="shine-task-checklist star-task-checklist">{todayTasks.map(task => <button type="button" key={task.id} aria-pressed={tasks.includes(task.id)} onClick={() => setTask(task.id, !tasks.includes(task.id))}>{tasks.includes(task.id) ? <CheckCircle2 /> : <Circle />}<span>{task.label}</span></button>)}</div><button type="button" className="star-secondary star-redeem-wide" onClick={() => {
-      if (setTask('viewed', true)) { setPanel(null); onViewTomorrow() }
-    }}>查看明天课程 <ChevronRight size={16} /></button><p className="star-task-note">今日任务每日更新，完成任务后可以由家长在相应星星罐中记录奖励星星。</p></Modal>}
     {panel?.type === 'history' && <Modal title="收集与兑换记录" onClose={() => setPanel(null)}><Records records={state.records} showJar /></Modal>}
   </section>
 }
