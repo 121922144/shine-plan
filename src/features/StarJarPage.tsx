@@ -233,7 +233,7 @@ export default function StarJarPage({ store, day, onBack, onViewTomorrow, onNoti
       return <article className={`star-shelf-row${full ? ' star-shelf-full' : ''}`} key={jar.id}>
         <button type="button" className="star-jar-open" onClick={() => { setShelfDrop(undefined); setPanel({ type: 'detail', jarId: jar.id }) }} aria-label={`${jar.name}，${jar.points}/${jar.target} 颗星，查看详情`}>
           <StarJarArt className="star-jar-art" jar={jar} drop={shelfDrop} />
-          <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
+          <div className="star-plaque"><img src={ASSETS + 'treehouse-progress-plaque.webp'} alt="" width="960" height="480" /><div className="star-plaque-copy"><h2>{jar.name}</h2><p className={String(jar.points).length + String(jar.target).length > 10 ? 'star-plaque-count-long' : undefined}><strong>{jar.points}</strong> / {jar.target}</p><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label={jar.name + '收集进度'} /></div></div>
         </button>
         {full && <button type="button" className="star-redeem" onClick={() => redeem(jar)}><Gift size={16} /> 可兑换</button>}
       </article>
