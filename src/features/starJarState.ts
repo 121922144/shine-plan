@@ -36,6 +36,7 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
     if (state.jars.some(jar => jar.id === action.id)) throw new Error('星星罐已存在')
     return { ...state, jars: [...state.jars, { id: action.id, ...validatedJar(action.jar), points: 0 }] }
   }
+  if ('recordId' in action && state.records.some(record => record.id === action.recordId)) return state
   const jar = state.jars.find(item => item.id === action.id)
   if (!jar) throw new Error('星星罐不存在，请重新打开')
   if (action.type === 'edit') {
@@ -44,7 +45,6 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
     return { ...state, jars: state.jars.map(item => item.id === jar.id ? { ...item, ...fields } : item) }
   }
   if (action.type === 'delete') return { ...state, jars: state.jars.filter(item => item.id !== jar.id) }
-  if (state.records.some(record => record.id === action.recordId)) return state
   if (action.type === 'redeem' && jar.points < jar.target) throw new Error('还没有集满星星罐')
   if (action.type !== 'redeem' && !integer(action.amount, 1, STAR_JAR_LIMITS.points)) throw new Error('星星数量必须为正整数')
   if (action.type === 'earn' && jar.points >= jar.target) throw new Error('星星罐已集满，请先兑换奖励')
@@ -56,7 +56,22 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
     id: action.recordId, jarId: jar.id, jarName: jar.name, kind: action.type,
     delta, note, date: localDay(new Date(action.time)), time: action.time,
   }
-  return { ...state, jars: state.jars.map(item => item.id === jar.id ? { ...item, points: nextPoints } : item), records: [record, ...state.records] }
+  // Redemption is a completed goal, not a reset. Legacy overflow is retained
+  // as an active balance so no previously earned stars disappear.
+  const jars = action.type === 'redeem' && nextPoints === 0
+    ? state.jars.filter(item => item.id !== jar.id)
+    : state.jars.map(item => item.id === jar.id ? { ...item, points: nextPoints } : item)
+  return { ...state, jars, records: [record, ...state.records] }
+}
+// A redemption record is an immutable snapshot of the completed jar: the
+// recorded spend is its target, and note is the reward at redemption time.
+// This works for historical data, even when the original jar no longer exists.
+export function completedStarJars(state: StarJarState) {
+  return state.records.filter(record => record.kind === 'redeem' && record.delta < 0).map(record => ({
+    id: record.id, jarId: record.jarId, name: record.jarName, target: -record.delta,
+    points: -record.delta, reward: record.note, time: record.time,
+  }))
+}
 }
 export function earnedToday(state: StarJarState, day: string) {
   return Math.max(0, state.records.filter(item => item.date === day && item.kind !== 'redeem').reduce((total, item) => total + item.delta, 0))

@@ -5281,3 +5281,26 @@ input:focus-visible {
 .star-backup-records li > div { min-width: 0; }
 .star-backup-records li .backup-preview-time { grid-column: auto; }
 .star-backup-more { margin: 8px 0 12px; width: 100%; }
+
+/* Completed jars use the existing warm treehouse dialog palette. */
+.star-collection-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #f3e6ca; border-radius: 14px; margin-bottom: 14px; }
+.star-collection-tabs button { min-width: 0; min-height: 38px; padding: 6px 5px; border: 0; border-radius: 10px; background: transparent; color: #926c44; font-weight: 700; font-size: 13px; cursor: pointer; }
+.star-collection-tabs button[aria-pressed="true"] { background: #fffaf0; color: #74310e; box-shadow: 0 2px 5px #8b54251a; }
+.star-collection-summary { display: flex; align-items: center; gap: 10px; background: #fff1cc; border: 1px solid #f4daa0; border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; }
+.star-collection-summary img { width: 54px; height: 64px; object-fit: contain; flex: none; }
+.star-collection-summary div { min-width: 0; display: grid; gap: 4px; }
+.star-collection-summary strong { font-size: 17px; overflow-wrap: anywhere; }
+.star-collection-summary span, .star-collection-empty span { color: #a07847; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.star-collection-empty { text-align: center; padding: 22px 6px; }
+.star-collection-empty p { margin: 0 0 6px; font-weight: 700; }
+.star-collection-grid { display: grid; gap: 10px; }
+.star-completed-card { display: grid; grid-template-columns: 82px minmax(0,1fr); align-items: center; gap: 12px; padding: 12px; border: 1px solid #efdbad; border-radius: 16px; background: #fffdf6; }
+.star-completed-card > img { width: 100%; height: 98px; object-fit: contain; }
+.star-completed-card > div { display: grid; gap: 5px; min-width: 0; justify-items: start; }
+.star-completed-card h3, .star-completed-card p { margin: 0; overflow-wrap: anywhere; }
+.star-completed-card h3 { font-size: 16px; }
+.star-completed-card strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.star-completed-card p, .star-completed-card small { font-size: 12px; color: #946c41; line-height: 1.5; overflow-wrap: anywhere; }
+.star-completed-badge { display: inline-flex; align-items: center; gap: 4px; color: #976018; background: #ffedaf; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.star-collection-more { width: 100%; margin-top: 12px; }
+.star-history { max-width: 90%; }

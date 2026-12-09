@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 
 const code = ts.transpileModule(readFileSync(new URL('../src/features/starJarState.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
-const { emptyStarJarState, applyStarJarAction: apply, earnedToday, jarLevel, jarArtLevel, localDay, parseStarJarState } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
+const { emptyStarJarState, applyStarJarAction: apply, earnedToday, jarLevel, jarArtLevel, localDay, parseStarJarState, completedStarJars } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
 const time = new Date(2026, 11, 8, 12).getTime()
 const day = localDay(new Date(time))
 const create = (state, id = 'a', target = 200) => apply(state, { type: 'create', id, jar: { name: '日常表现', target, reward: '去公园' } })
@@ -15,14 +15,16 @@ test('custom jars have independent targets and points', () => {
   assert.equal(jarLevel(state.jars[0]), 50)
   assert.equal(earnedToday(state, day), 128)
 })
-test('redemption cannot occur early and resets a normally filled jar', () => {
+test('redemption cannot occur early and archives a normally filled jar', () => {
   const state = award(create(emptyStarJarState()), 210)
   assert.throws(() => apply(create(emptyStarJarState()), { type: 'redeem', id: 'a', time, recordId:'r2' }), /还没有集满/)
   const next = apply(state, { type: 'redeem', id: 'a', time, recordId:'r2' })
-  assert.equal(next.jars[0].points, 0)
+  assert.equal(next.jars.length, 0)
   assert.equal(next.records[0].note, '去公园')
   assert.equal(earnedToday(next, day), 200)
-  assert.equal(jarLevel(next.jars[0]), 0)
+  assert.equal(completedStarJars(next).length, 1)
+  assert.equal(completedStarJars(next)[0].target, 200)
+  assert.equal(completedStarJars(next)[0].reward, '去公园')
   assert.equal(jarLevel({ target:200,points:199 }), 75)
 })
 test('reject invalid amount, target and negative balance', () => {
@@ -124,4 +126,25 @@ test('cannot reduce target below existing balance but can edit other fields', ()
   const state = award(create(emptyStarJarState()), 20)
   assert.throws(() => apply(state, { type:'edit', id:'a', jar:{ name:'作业', target:10, reward:'阅读' } }), /目标不能低于/)
   assert.equal(apply(state, { type:'edit', id:'a', jar:{ name:'作业', target:20, reward:'阅读' } }).jars[0].points, 20)
+})
+
+test('completed jars preserve the original goal and reward in synced history', () => {
+  const full = award(create(create(emptyStarJarState()), 'b'), 200)
+  const action = { type:'redeem', id:'a', recordId:'r2', time }
+  const next = apply(full, action)
+  assert.deepEqual(next.jars.map(j => j.id), ['b'])
+  assert.deepEqual(apply(next, action), next)
+  const saved = parseStarJarState(JSON.stringify(next))
+  assert.deepEqual(completedStarJars(saved), [{id:'r2',jarId:'a',name:'日常表现',target:200,points:200,reward:'去公园',time}])
+  const later = apply(saved, {type:'delete', id:'b'})
+  assert.deepEqual(completedStarJars(later), completedStarJars(saved))
+  assert.equal(earnedToday(later,day),200)
+})
+test('old redeemed records remain visible even without an active jar', () => {
+  const old = emptyStarJarState()
+  old.records.push({id:'old',jarId:'deleted',jarName:'作业打卡',kind:'redeem',delta:-100,note:'绘本',date:day,time})
+  old.records.push({id:'adjustment',jarId:'deleted',jarName:'作业打卡',kind:'adjust',delta:-5,note:'调整',date:day,time})
+  assert.equal(completedStarJars(old).length,1)
+  assert.equal(completedStarJars(old)[0].name,'作业打卡')
+  assert.equal(completedStarJars(old)[0].target,100)
 })
