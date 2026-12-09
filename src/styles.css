@@ -5055,7 +5055,7 @@ input:focus-visible {
 .star-pile-token { filter: saturate(1.18) contrast(1.03) drop-shadow(0 3px 2px #98521170); }
 .star-jar-filled { filter: drop-shadow(0 0 5px #ffce53b5); }
 .star-jar-sparkles { opacity: .95; }
-.star-plaque { position: absolute; width: 43%; left: 47%; bottom: 4.9cqw; aspect-ratio: 360 / 303; }
+.star-plaque { position: absolute; width: 43%; left: 47%; bottom: 4.9cqw; aspect-ratio: 360 / 279; }
 .star-plaque > img { display: block; width: 100%; height: 100%; }
 /* Larger, more generous type and a rounded, glossy progress track on the
    wooden plaque. Keep the detail dialog's compact progress treatment. */
