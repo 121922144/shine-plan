@@ -56,6 +56,7 @@ export function SettingsSkeleton() {
           <h2 className="settings-group-title">数据</h2>
           <SettingSkeletonRow control="sync" />
           <SettingSkeletonRow control="link" />
+          <SettingSkeletonRow control="link" />
         </div>
 
         <div className="danger-action settings-skeleton-danger">

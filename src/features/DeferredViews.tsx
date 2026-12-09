@@ -18,6 +18,8 @@ import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
 import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt, courseTimeLabel } from "../coursePresentation";
 import { ScheduleBackupCard, type BackupActions } from "./ScheduleBackupCard";
+import { StarJarBackupCard } from "./StarJarBackupCard";
+import type { StarJarStore } from "./useStarJars";
 import { useCourseClock } from "../useCourseClock";
 import type { ReminderSettings, Slot } from "../domain";
 
@@ -299,6 +301,7 @@ export function SettingsPage({
   backupActions,
   accountCard,
   accountScope,
+  starStore,
   cloudStatus,
   pushStatus,
   isIos,
@@ -316,6 +319,7 @@ export function SettingsPage({
   backupActions: BackupActions;
   accountCard: React.ReactNode;
   accountScope: string;
+  starStore: StarJarStore;
   cloudStatus: string;
   pushStatus: string;
   isIos: boolean;
@@ -449,6 +453,7 @@ export function SettingsPage({
             <ChevronRight aria-hidden="true" />
           </div>
           <ScheduleBackupCard key={accountScope} actions={backupActions} scope={accountScope === 'anonymous' ? 'device' : 'account'} />
+          <StarJarBackupCard key={'star-' + accountScope} store={starStore} account={accountScope !== 'anonymous'} />
         </div>
 
         <button className="danger-action" onClick={onReset}>

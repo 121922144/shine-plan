@@ -1,4 +1,5 @@
 'use client'
+import { AppDialog } from '../components/common/AppDialog'
 
 import { useEffect, useRef, useState } from 'react'
 import { Archive, ChevronDown, ChevronRight, Cloud, Copy, Eye, EyeOff, History, X } from 'lucide-react'
@@ -185,7 +186,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
   </>
   const createDisabled = !available || !actions.courseCount || Boolean(info && !code)
 
-  const backupDialog = <dialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="backup-panel-title" onClose={closeDetails} onCancel={event => {
+  const backupDialog = <AppDialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="backup-panel-title" onClose={closeDetails} onCancel={event => {
     if (lock.current || preview) {
       event.preventDefault()
       if (!lock.current) returnFromPreview()
@@ -208,7 +209,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
       </footer>
     </> : isAccount ? <>
       <header className="backup-panel-header">
-        <div><h2 id="backup-panel-title">课表备份与恢复</h2><p>备份跟随邮箱账号，换设备也能找回</p></div>
+        <div><h2 id="backup-panel-title" tabIndex={-1} autoFocus>课表备份与恢复</h2><p>备份跟随邮箱账号，换设备也能找回</p></div>
         <button type="button" className="backup-panel-close" aria-label="关闭备份与恢复" disabled={busy} onClick={() => dialogRef.current?.close()}><X size={20} /></button>
       </header>
       <div className="schedule-backup-details">
@@ -233,11 +234,11 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
         </div>}
       </div>
     </> : null}
-  </dialog>
+  </AppDialog>
 
   if (isAccount) return <>
     <article className="settings-card schedule-backup-card">
-      <button type="button" className="setting-row backup-panel-trigger" aria-haspopup="dialog" onClick={() => { setRefresh(value => value + 1); dialogRef.current?.showModal() }}>
+      <button type="button" className="setting-row backup-panel-trigger" aria-haspopup="dialog" onClick={() => { setRefresh(value => value + 1); dialogRef.current?.showModal(); dialogRef.current?.querySelector<HTMLElement>('#backup-panel-title')?.focus({ preventScroll: true }) }}>
         <span className="setting-icon blue"><Cloud /></span>
         <div><h3>课表备份与恢复</h3><p>{status}</p></div>
         <ChevronRight aria-hidden="true" />
