@@ -2,12 +2,13 @@ export const STAR_JAR_LIMITS = { jars: 50, points: 1_000_000, target: 100_000, n
 export type StarJar = { id: string; name: string; target: number; reward: string; points: number }
 export type StarRecord = { id: string; jarId: string; jarName: string; kind: 'earn' | 'adjust' | 'redeem'; delta: number; note: string; date: string; time: number }
 export type DailyTask = 'viewed' | 'packed' | 'prepared'
-export type StarJarState = { version: 1; jars: StarJar[]; records: StarRecord[]; tasks: Record<string, DailyTask[]> }
+export type StarJarState = { version: 1; jars: StarJar[]; records: StarRecord[]; tasks: Record<string, DailyTask[]>; deletedCompletedIds?: string[] }
 type JarDefinition = Pick<StarJar, 'name' | 'target' | 'reward'>
 export type StarJarAction =
   | { type: 'create'; id: string; jar: JarDefinition }
   | { type: 'edit'; id: string; jar: JarDefinition }
   | { type: 'delete'; id: string }
+  | { type: 'delete-completed'; id: string }
   | { type: 'earn' | 'adjust'; id: string; amount: number; note?: string; recordId: string; time: number }
   | { type: 'redeem'; id: string; recordId: string; time: number }
   | { type: 'task'; day: string; task: DailyTask; completed: boolean }
@@ -35,6 +36,12 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
     if (state.jars.length >= STAR_JAR_LIMITS.jars) throw new Error('最多可创建 50 个星星罐')
     if (state.jars.some(jar => jar.id === action.id)) throw new Error('星星罐已存在')
     return { ...state, jars: [...state.jars, { id: action.id, ...validatedJar(action.jar), points: 0 }] }
+  }
+  // Removing a collection entry must not undo redemption or erase its ledger.
+  if (action.type === 'delete-completed') {
+    if (state.deletedCompletedIds?.includes(action.id)) return state
+    if (!state.records.some(record => record.id === action.id && record.kind === 'redeem' && record.delta < 0)) throw new Error('已集满的星星罐不存在，请重新打开')
+    return { ...state, deletedCompletedIds: [...(state.deletedCompletedIds ?? []), action.id] }
   }
   if ('recordId' in action && state.records.some(record => record.id === action.recordId)) return state
   const jar = state.jars.find(item => item.id === action.id)
@@ -67,7 +74,8 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
 // recorded spend is its target, and note is the reward at redemption time.
 // This works for historical data, even when the original jar no longer exists.
 export function completedStarJars(state: StarJarState) {
-  return state.records.filter(record => record.kind === 'redeem' && record.delta < 0).map(record => ({
+  const deleted = new Set(state.deletedCompletedIds ?? [])
+  return state.records.filter(record => record.kind === 'redeem' && record.delta < 0 && !deleted.has(record.id)).map(record => ({
     id: record.id, jarId: record.jarId, name: record.jarName, target: -record.delta,
     points: -record.delta, reward: record.note, time: record.time,
   }))
@@ -98,6 +106,10 @@ export function parseStarJarState(raw: string | null): StarJarState {
   if (state?.version !== 1 || !Array.isArray(state.jars) || !Array.isArray(state.records) || !state.tasks || typeof state.tasks !== 'object') throw new Error('星星罐数据格式不正确')
   if (!state.jars.every(jar => typeof jar.id === 'string' && typeof jar.name === 'string' && typeof jar.reward === 'string' && integer(jar.target, 1, STAR_JAR_LIMITS.target) && integer(jar.points, 0, STAR_JAR_LIMITS.points))) throw new Error('星星罐数据格式不正确')
   if (!state.records.every(record => typeof record.id === 'string' && typeof record.jarId === 'string' && typeof record.jarName === 'string' && ['earn', 'adjust', 'redeem'].includes(record.kind) && Number.isSafeInteger(record.delta) && typeof record.note === 'string' && typeof record.date === 'string' && Number.isFinite(record.time))) throw new Error('星星记录格式不正确')
+  if (state.deletedCompletedIds !== undefined) {
+    const redeemIds = new Set(state.records.filter(record => record.kind === 'redeem' && record.delta < 0).map(record => record.id))
+    if (!Array.isArray(state.deletedCompletedIds) || !state.deletedCompletedIds.every(id => typeof id === 'string' && redeemIds.has(id)) || new Set(state.deletedCompletedIds).size !== state.deletedCompletedIds.length) throw new Error('星星罐收藏数据格式不正确')
+  }
   if (!Object.values(state.tasks).every(tasks => Array.isArray(tasks) && tasks.every(task => ['viewed','packed','prepared'].includes(task)))) throw new Error('任务数据格式不正确')
   return state
 }

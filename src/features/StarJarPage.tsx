@@ -73,25 +73,34 @@ function Records({ records, showJar = false }: { records: StarRecord[]; showJar?
     {records.map(record => <li key={record.id}><div><strong>{showJar ? record.jarName + ' · ' : ''}{record.kind === 'redeem' ? '兑换奖励' : record.kind === 'adjust' ? '星星调整' : '获得星星'}</strong><small>{new Date(record.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{record.note ? ' · ' + record.note : ''}</small></div><b className={record.delta > 0 ? 'star-positive' : ''}>{record.delta > 0 ? '+' : ''}{record.delta}</b></li>)}
   </ul>
 }
-function StarCollection({ state }: { state: StarJarStore['state'] }) {
+function StarCollection({ state, onAction }: { state: StarJarStore['state']; onAction: (action: StarJarAction) => string | null }) {
   const [tab, setTab] = useState<'completed' | 'history'>('completed')
   const [limit, setLimit] = useState(30)
+  const [notice, setNotice] = useState('')
+  const [failed, setFailed] = useState(false)
   const completed = completedStarJars(state)
   const total = completed.reduce((sum, jar) => sum + jar.target, 0)
   const count = tab === 'completed' ? completed.length : state.records.length
+  const removeCompleted = (jar: (typeof completed)[number]) => {
+    if (!window.confirm(`确定删除「${jar.name}」的这次星星罐收藏？已兑换的奖励及收集与兑换记录会保留。`)) return
+    const error = onAction({ type: 'delete-completed', id: jar.id })
+    setFailed(Boolean(error))
+    setNotice(error || '已删除该星星罐收藏')
+  }
   return <>
     <div className="star-collection-tabs" role="group" aria-label="星星收藏分类">
-      <button type="button" aria-pressed={tab === 'completed'} onClick={() => { setTab('completed'); setLimit(30) }}>已集满 ({completed.length})</button>
-      <button type="button" aria-pressed={tab === 'history'} onClick={() => { setTab('history'); setLimit(30) }}>收集与兑换记录</button>
+      <button type="button" aria-pressed={tab === 'completed'} onClick={() => { setTab('completed'); setLimit(30); setNotice('') }}>已集满 ({completed.length})</button>
+      <button type="button" aria-pressed={tab === 'history'} onClick={() => { setTab('history'); setLimit(30); setNotice('') }}>收集与兑换记录</button>
     </div>
     <div className="star-collection-scroll" key={tab} tabIndex={0} role="region" aria-label={tab === 'completed' ? '已集满星星罐列表' : '收集与兑换记录列表'}>
     {tab === 'completed' ? <>
-      <div className="star-collection-summary"><img src={ASSETS + 'star-jar-100.webp'} alt="" /><div><strong>已收集 {completed.length} 罐星星</strong><span>累计兑换 {total} 颗 · 每一罐都是成长的见证</span></div></div>
+      <div className="star-collection-summary"><img src={ASSETS + 'star-jar-100.webp'} alt="" /><div><strong>已收集 {completed.length} 罐星星</strong><span>收藏星星 {total} 颗 · 每一罐都是成长的见证</span></div></div>
+      {notice && <p className={failed ? 'star-form-error' : 'star-completed-notice'} role={failed ? 'alert' : 'status'}>{notice}</p>}
       {!completed.length ? <div className="star-collection-empty"><p>还没有已兑换的星星罐</p><span>集满并兑换奖励后，就会收藏在这里啦！</span></div> :
         <div className="star-collection-grid">
           {completed.slice(0, limit).map(jar => <article className="star-completed-card" key={jar.id}>
             <img src={ASSETS + 'star-jar-100.webp'} alt="" loading="lazy" />
-            <div><h3>{jar.name}</h3><strong>{jar.target} / {jar.target} 颗</strong><span className="star-completed-badge"><Gift size={13} /> 已兑换</span><p>奖励：{jar.reward || '未记录'}</p><small>{new Date(jar.time).toLocaleString('zh-CN', {year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>
+            <div><div className="star-completed-heading"><h3>{jar.name}</h3><button type="button" className="star-completed-delete" aria-label={'删除收藏：' + jar.name} title="删除收藏" onClick={() => removeCompleted(jar)}><Trash2 size={17} /></button></div><strong>{jar.target} / {jar.target} 颗</strong><span className="star-completed-badge"><Gift size={13} /> 已兑换</span><p>奖励：{jar.reward || '未记录'}</p><small>{new Date(jar.time).toLocaleString('zh-CN', {year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>
           </article>)}
         </div>}
     </> : <Records records={state.records.slice(0, limit)} showJar />}
@@ -328,6 +337,6 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
       return result
     }} /></Modal>}
-    {panel?.type === 'history' && <Modal title="星星罐记录" collection onClose={() => setPanel(null)}><StarCollection state={state} /></Modal>}
+    {panel?.type === 'history' && <Modal title="星星罐记录" collection onClose={() => setPanel(null)}><StarCollection state={state} onAction={act} /></Modal>}
   </section>
 }

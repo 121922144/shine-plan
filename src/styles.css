@@ -5411,3 +5411,12 @@ input:focus-visible {
     @starting-style { .app-responsive-dialog[open]::backdrop { opacity: 0; } }
   }
 }
+
+/* A completed collection can be removed without changing the reward ledger. */
+.star-completed-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; }
+.star-completed-heading h3 { min-width: 0; }
+.star-completed-delete { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid #efdbad; border-radius: 50%; color: #a4774c; background: #fff8e9; cursor: pointer; }
+.star-completed-delete > svg { display: block; }
+.star-completed-delete:focus-visible { outline: 2px solid #b88947; outline-offset: 2px; }
+@media (hover: hover) { .star-completed-delete:hover { background: #fff0df; color: #b34f38; } }
+.star-completed-notice { margin: 0 0 10px; color: #69853d; font-size: 13px; }
