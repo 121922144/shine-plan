@@ -30,7 +30,7 @@ function preloadJarArt() {
 const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
 type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { type: 'history' }
 
-function Modal({ title, onClose, children, collection = false }: { title: string; onClose: () => void; children: ReactNode; collection?: boolean }) {
+function Modal({ title, onClose, children, collection = false, fixedHeight = false }: { title: string; onClose: () => void; children: ReactNode; collection?: boolean; fixedHeight?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -39,7 +39,7 @@ function Modal({ title, onClose, children, collection = false }: { title: string
     titleRef.current?.focus({ preventScroll: true })
     return () => { if (dialog?.open) dialog.close() }
   }, [])
-  return <AppDialog ref={ref} className={collection ? 'star-dialog star-collection-dialog' : 'star-dialog'} aria-label={title}
+  return <AppDialog ref={ref} className={['star-dialog', collection && 'star-collection-dialog', fixedHeight && 'star-detail-dialog'].filter(Boolean).join(' ')} aria-label={title}
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className="star-dialog-body">
@@ -322,7 +322,7 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       if (!result) { setPanel(null); onNotify('星星罐创建成功！') }
       return result
     }} /></Modal>}
-    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} onClose={closePanel}><JarDetail jar={currentJar} drop={drop} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={closePanel} onNotify={onNotify} /></Modal>}
+    {panel?.type === 'detail' && currentJar && <Modal title={currentJar.name} fixedHeight onClose={closePanel}><JarDetail jar={currentJar} drop={drop} records={state.records.filter(record => record.jarId === currentJar.id)} onAction={act} onEdit={() => setPanel({ type: 'edit', jarId: currentJar.id })} onClose={closePanel} onNotify={onNotify} /></Modal>}
     {panel?.type === 'edit' && currentJar && <Modal title="编辑星星罐" onClose={closePanel}><JarForm key={currentJar.id} jar={currentJar} onCancel={() => setPanel({ type: 'detail', jarId: currentJar.id })} onSave={jar => {
       const result = act({ type: 'edit', id: currentJar.id, jar })
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
