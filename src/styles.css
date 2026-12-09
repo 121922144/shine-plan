@@ -5237,18 +5237,29 @@ input:focus-visible {
   background-size: 300% 100%;
   box-shadow: inset 0 0 0 2px #fff7e36b;
 }
-.star-skeleton-plaque::before {
-  content: '';
+.star-skeleton-plaque-face {
   position: absolute;
-  inset: 27% 15% 13%;
-  background: #f4d5a2;
+  inset: 24% 12% 12%;
   border-radius: 26% / 48%;
+  background: #f4d5a2;
+  overflow: hidden;
   pointer-events: none;
 }
-.star-skeleton-plaque > img { position: relative; }
-.star-skeleton-name { width: 81%; height: 4.6cqw; }
-.star-skeleton-count { width: 65%; height: 3.8cqw; }
-.star-skeleton-progress { width: 100%; height: clamp(12px, 3.8cqw, 19px); }
+.star-skeleton-plaque-lines {
+  position: absolute;
+  inset: 19% 13% 19%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, .82fr) minmax(0, .62fr);
+  gap: 10%;
+  justify-items: center;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+.star-skeleton-plaque-lines .star-skeleton-fill { height: 100%; max-width: 100%; min-width: 0; min-height: 0; box-sizing: border-box; }
+.star-skeleton-name { width: 86%; }
+.star-skeleton-count { width: 68%; }
+.star-skeleton-progress { width: 100%; }
 .star-skeleton-chest { width: 68%; height: 3.7cqw; }
 .star-skeleton-history { border-radius: 99px; width: 34%; }
 .star-skeleton-history .star-skeleton-fill { width: 100%; height: 2.9cqw; }
@@ -5263,11 +5274,7 @@ input:focus-visible {
 .settings-skeleton .setting-row .settings-skeleton-control { max-width: min(100%, 30vw); }
 .settings-skeleton .setting-action.static { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
 .settings-skeleton .settings-skeleton-note { max-width: calc(100% - 60px); }
-.star-skeleton-plaque .star-plaque-copy { min-height: 0; min-width: 0; gap: .7cqw; overflow: hidden; }
-.star-skeleton-plaque .star-skeleton-fill { flex: 0 1 auto; min-height: 0; max-width: 100%; }
-.star-skeleton-plaque .star-skeleton-name { height: 3.8cqw; }
-.star-skeleton-plaque .star-skeleton-count { height: 3.1cqw; }
-.star-skeleton-plaque .star-skeleton-progress { height: clamp(7px, 2.5cqw, 12px); }
+
 
 /* Account star jar snapshot preview: shared backup sheet, read-only jar cards. */
 .star-backup-preview-jar { display: grid; grid-template-columns: 66px minmax(0,1fr); gap: 12px; align-items: center; padding: 12px; }
