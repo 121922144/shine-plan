@@ -5055,7 +5055,7 @@ input:focus-visible {
 .star-pile-token { filter: saturate(1.18) contrast(1.03) drop-shadow(0 3px 2px #98521170); }
 .star-jar-filled { filter: drop-shadow(0 0 5px #ffce53b5); }
 .star-jar-sparkles { opacity: .95; }
-.star-plaque { position: absolute; width: 43%; left: 47%; bottom: 4.9cqw; aspect-ratio: 360 / 279; }
+.star-plaque { position: absolute; width: 43%; left: 47%; bottom: 7.8cqw; aspect-ratio: 360 / 275; }
 .star-plaque > img { display: block; width: 100%; height: 100%; }
 /* Larger, more generous type and a rounded, glossy progress track on the
    wooden plaque. Keep the detail dialog's compact progress treatment. */
@@ -5063,7 +5063,7 @@ input:focus-visible {
 .star-plaque-copy h2 { font-size: clamp(16px, 5cqw, 24px); line-height: 1.12; font-weight: 850; margin: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .star-plaque-copy p { font-size: clamp(14px, 4.4cqw, 21px); color: #80664e; font-weight: 650; line-height: 1.15; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .star-plaque-copy p.star-plaque-count-long { font-size: clamp(11px, 3.1cqw, 15px); }
-.star-shelf-full .star-plaque { bottom: 7cqw; }
+.star-shelf-full .star-plaque { bottom: 9.9cqw; }
 .star-shelf-full .star-plaque-copy { top: 24%; bottom: 20%; }
 .star-plaque-copy p strong { color: #74310e; font-weight: 850; }
 .star-plaque-copy progress, .star-detail-hero progress { -webkit-appearance: none; appearance: none; width: 100%; height: clamp(7px, 2.5cqw, 12px); background: #d4b98f; border: 1px solid #fff7db; border-radius: 99px; overflow: hidden; }
