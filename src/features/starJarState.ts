@@ -72,7 +72,6 @@ export function completedStarJars(state: StarJarState) {
     points: -record.delta, reward: record.note, time: record.time,
   }))
 }
-}
 export function earnedToday(state: StarJarState, day: string) {
   return Math.max(0, state.records.filter(item => item.date === day && item.kind !== 'redeem').reduce((total, item) => total + item.delta, 0))
 }
