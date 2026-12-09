@@ -325,6 +325,6 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
       return result
     }} /></Modal>}
-    {panel?.type === 'history' && <Modal title="我的星星收藏" collection onClose={() => setPanel(null)}><StarCollection state={state} /></Modal>}
+    {panel?.type === 'history' && <Modal title="星星罐记录" collection onClose={() => setPanel(null)}><StarCollection state={state} /></Modal>}
   </section>
 }
