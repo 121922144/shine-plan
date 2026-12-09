@@ -4832,7 +4832,9 @@ input:focus-visible {
   gap: 12px;
   padding: 21px 18px 16px;
 }
+.backup-panel-header > div { min-width: 0; overflow-wrap: anywhere; }
 .backup-panel-header h2 { margin: 0 0 5px; color: #0b326c; font-size: 19px; }
+.backup-panel-header h2:focus { outline: none; }
 .backup-panel-header p { margin: 0; color: #8192ab; font-size: 12px; }
 .backup-panel-close {
   display: grid;
@@ -4840,12 +4842,18 @@ input:focus-visible {
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
+  box-sizing: border-box;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   color: #6d859c;
   background: #f1f6f9;
   cursor: pointer;
 }
+.backup-panel-close > svg { display: block; flex-shrink: 0; }
+.backup-panel-close:focus-visible { outline: 2px solid #329dec; outline-offset: -3px; }
+.backup-panel-trigger > div { min-width: 0; overflow-wrap: anywhere; }
+.backup-panel .schedule-backup-details, .backup-panel .backup-snapshot > div { min-width: 0; overflow-wrap: anywhere; }
 .backup-snapshot {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
@@ -5247,3 +5255,16 @@ input:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .star-skeleton-fill { animation: skeleton-shift 1.4s ease-in-out infinite; }
 }
+
+/* Keep skeleton elements inside their own cards on narrow mobile layouts. */
+.settings-skeleton .settings-content, .settings-skeleton .settings-actions, .settings-skeleton .settings-card, .settings-skeleton .setting-row, .settings-skeleton .setting-action { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.settings-skeleton .settings-skeleton-fill { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.settings-skeleton .setting-row { grid-template-columns: 44px minmax(0, 1fr) minmax(0, auto); }
+.settings-skeleton .setting-row .settings-skeleton-control { max-width: min(100%, 30vw); }
+.settings-skeleton .setting-action.static { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+.settings-skeleton .settings-skeleton-note { max-width: calc(100% - 60px); }
+.star-skeleton-plaque .star-plaque-copy { min-height: 0; min-width: 0; gap: .7cqw; overflow: hidden; }
+.star-skeleton-plaque .star-skeleton-fill { flex: 0 1 auto; min-height: 0; max-width: 100%; }
+.star-skeleton-plaque .star-skeleton-name { height: 3.8cqw; }
+.star-skeleton-plaque .star-skeleton-count { height: 3.1cqw; }
+.star-skeleton-plaque .star-skeleton-progress { height: clamp(7px, 2.5cqw, 12px); }
