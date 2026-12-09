@@ -26,10 +26,11 @@ function writeLocal(key: string, account: boolean, value: StarJarLocal) {
 function archiveLocal(key: string, value: StarJarLocal) {
   localStorage.setItem(key + '.recovery', JSON.stringify({ savedAt: Date.now(), state: value.state }))
 }
-async function request(userId: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<StarJarRemote> {
+export type StarJarBackupPreview = { state: StarJarState; revision: number; backedUpAt: number }
+async function request(userId: string, method = 'GET', body?: unknown, signal?: AbortSignal, readBackup = false): Promise<StarJarRemote> {
   const headers = new Headers({ 'x-star-account': userId })
   if (body !== undefined) headers.set('content-type', 'application/json')
-  const response = await fetch('/api/account/star-jars', { method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'same-origin', signal })
+  const response = await fetch('/api/account/star-jars' + (readBackup ? '?backup=1' : ''), { method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'same-origin', signal })
   const value = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(value.error || '星星罐云端连接失败')
   if ((value.state === null) !== (value.revision === null) || (value.revision !== null && (!Number.isSafeInteger(value.revision) || value.revision < 1))) throw new Error('云端数据格式不正确')
@@ -37,7 +38,7 @@ async function request(userId: string, method = 'GET', body?: unknown, signal?: 
 }
 type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'conflict'
 type View = { key: string; local: StarJarLocal; error: string; status: SyncStatus; remote: StarJarRemote | null; message: string }
-type Controller = { key: string; kick: () => void; choose: (local: boolean) => Promise<void>; backup: (restore: boolean) => Promise<void>; recover: () => Promise<void>; importDevice: () => Promise<void> }
+type Controller = { key: string; kick: () => void; choose: (local: boolean) => Promise<void>; backup: (preview?: StarJarBackupPreview) => Promise<void>; readBackup: () => Promise<StarJarBackupPreview>; recover: () => Promise<void>; importDevice: () => Promise<void> }
 export function useStarJars(accountId: string, ready: boolean) {
   const key = ready ? starJarStorageKey(accountId) : ''
   const [view, setView] = useState<View | null>(null)
@@ -136,7 +137,16 @@ export function useStarJars(accountId: string, ready: boolean) {
         accept(latest, before)
       }
     }, true)
-    const backup = (restore: boolean) => exclusive(async () => {
+    const readBackup = async (): Promise<StarJarBackupPreview> => {
+      ensureActive()
+      if (!account) throw new Error('请先登录账号')
+      const snapshot = await request(accountId, 'GET', undefined, abort.signal, true)
+      ensureActive()
+      if (!snapshot.state || snapshot.revision === null || snapshot.backedUpAt === null) throw new Error('没有可用备份')
+      return { state: snapshot.state, revision: snapshot.revision, backedUpAt: snapshot.backedUpAt }
+    }
+    const backup = (preview?: StarJarBackupPreview) => exclusive(async () => {
+      const restore = Boolean(preview)
       const shown = remote
       const before = read()
       const latest = await request(accountId, 'GET', undefined, abort.signal)
@@ -144,8 +154,10 @@ export function useStarJars(accountId: string, ready: boolean) {
       if (!shown || latest.backedUpAt !== shown.backedUpAt || latest.revision === null || !latest.state || serializeStarJars(before.state) !== serializeStarJars(latest.state) || !sameLocal(before, read())) {
         pending = true; throw new Error('请先完成同步，或重新确认最新备份。')
       }
-      if (restore) {
-        if (latest.backedUpAt === null) throw new Error('还没有手动备份')
+      if (preview) {
+        if (latest.backedUpAt !== preview.backedUpAt || latest.revision !== preview.revision) {
+          pending = true; throw new Error('备份或当前星星罐已更新，请返回后重新查看备份。')
+        }
         archiveLocal(key, before)
       }
       const saved = await request(accountId, 'POST', { operation: restore ? 'restore' : 'backup', revision: latest.revision, backedUpAt: latest.backedUpAt }, abort.signal)
@@ -171,7 +183,7 @@ export function useStarJars(accountId: string, ready: boolean) {
       replaceLocal(source)
     }, true)
 
-    controller.current = { key, kick, choose, backup, recover, importDevice }
+    controller.current = { key, kick, choose, backup, readBackup, recover, importDevice }
     publish()
     if (account) kick()
     const onStorage = (event: StorageEvent) => {
@@ -219,7 +231,7 @@ export function useStarJars(accountId: string, ready: boolean) {
     canRecover, canImport,
     retry: () => getController().kick(),
     choose: (keepLocal: boolean) => getController().choose(keepLocal),
-    backup: () => getController().backup(false), restore: () => getController().backup(true),
+    backup: () => getController().backup(), readBackup: () => getController().readBackup(), restore: (preview: StarJarBackupPreview) => getController().backup(preview),
     recover: () => getController().recover(), importDevice: () => getController().importDevice(),
   }
 }

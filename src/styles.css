@@ -5268,3 +5268,16 @@ input:focus-visible {
 .star-skeleton-plaque .star-skeleton-name { height: 3.8cqw; }
 .star-skeleton-plaque .star-skeleton-count { height: 3.1cqw; }
 .star-skeleton-plaque .star-skeleton-progress { height: clamp(7px, 2.5cqw, 12px); }
+
+/* Account star jar snapshot preview: shared backup sheet, read-only jar cards. */
+.star-backup-preview-jar { display: grid; grid-template-columns: 66px minmax(0,1fr); gap: 12px; align-items: center; padding: 12px; }
+.star-backup-preview-jar > img { width: 100%; height: 88px; object-fit: contain; }
+.star-backup-preview-jar > div { min-width: 0; display: grid; gap: 5px; }
+.star-backup-preview-jar h3 { padding: 0; overflow-wrap: anywhere; }
+.star-backup-preview-jar strong { font-size: 14px; color: #0b326c; font-variant-numeric: tabular-nums; }
+.star-backup-preview-jar progress { width: 100%; height: 8px; accent-color: #eebc36; }
+.star-backup-preview-jar p, .star-backup-records li p, .star-backup-empty { margin: 0; color: #8192ab; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.star-backup-records li { grid-template-columns: minmax(0,1fr) auto; }
+.star-backup-records li > div { min-width: 0; }
+.star-backup-records li .backup-preview-time { grid-column: auto; }
+.star-backup-more { margin: 8px 0 12px; width: 100%; }

@@ -18,6 +18,13 @@ async function userFor(request: Request) {
 export async function GET(request: Request) {
   const user = await userFor(request)
   if (!user) return noAccount()
+  if (new URL(request.url).searchParams.get('backup') === '1') {
+    const { rows } = await dbQuery<{ backup_json: string | null; backed_up_at: number | null; revision: number }>(
+      'SELECT backup_json, backed_up_at, revision FROM account_star_jars WHERE user_id=$1', [user.id])
+    const row = rows[0]
+    if (!row || row.backup_json === null || row.backed_up_at === null) return json({ error: '还没有手动备份' }, { status: 404 })
+    return json({ state: parseStarJarState(row.backup_json), backedUpAt: row.backed_up_at, revision: row.revision })
+  }
   const { rows } = await dbQuery<Row>('SELECT ' + fields + ' FROM account_star_jars WHERE user_id = $1', [user.id])
   return json(result(rows[0]))
 }
