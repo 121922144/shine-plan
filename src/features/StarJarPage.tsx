@@ -29,14 +29,14 @@ function preloadJarArt() {
 const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
 type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { type: 'history' }
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function Modal({ title, onClose, children, collection = false }: { title: string; onClose: () => void; children: ReactNode; collection?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
     return () => { if (dialog?.open) dialog.close() }
   }, [])
-  return <dialog ref={ref} className="star-dialog" aria-label={title}
+  return <dialog ref={ref} className={collection ? 'star-dialog star-collection-dialog' : 'star-dialog'} aria-label={title}
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className="star-dialog-body">
@@ -81,6 +81,7 @@ function StarCollection({ state }: { state: StarJarStore['state'] }) {
       <button type="button" aria-pressed={tab === 'completed'} onClick={() => { setTab('completed'); setLimit(30) }}>已集满 ({completed.length})</button>
       <button type="button" aria-pressed={tab === 'history'} onClick={() => { setTab('history'); setLimit(30) }}>收集与兑换记录</button>
     </div>
+    <div className="star-collection-scroll" key={tab} tabIndex={0} role="region" aria-label={tab === 'completed' ? '已集满星星罐列表' : '收集与兑换记录列表'}>
     {tab === 'completed' ? <>
       <div className="star-collection-summary"><img src={ASSETS + 'star-jar-100.webp'} alt="" /><div><strong>已收集 {completed.length} 罐星星</strong><span>累计兑换 {total} 颗 · 每一罐都是成长的见证</span></div></div>
       {!completed.length ? <div className="star-collection-empty"><p>还没有已兑换的星星罐</p><span>集满并兑换奖励后，就会收藏在这里啦！</span></div> :
@@ -92,6 +93,7 @@ function StarCollection({ state }: { state: StarJarStore['state'] }) {
         </div>}
     </> : <Records records={state.records.slice(0, limit)} showJar />}
     {count > limit && <button className="star-secondary star-collection-more" type="button" onClick={() => setLimit(n => n + 30)}>查看更多（剩余 {count - limit} 条）</button>}
+    </div>
   </>
 }
 type StarDrop = { jarId: string; id: string; amount: number }
@@ -323,6 +325,6 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       if (!result) { setPanel({ type: 'detail', jarId: currentJar.id }); onNotify('已保存修改') }
       return result
     }} /></Modal>}
-    {panel?.type === 'history' && <Modal title="我的星星收藏" onClose={() => setPanel(null)}><StarCollection state={state} /></Modal>}
+    {panel?.type === 'history' && <Modal title="我的星星收藏" collection onClose={() => setPanel(null)}><StarCollection state={state} /></Modal>}
   </section>
 }

@@ -5304,3 +5304,10 @@ input:focus-visible {
 .star-completed-badge { display: inline-flex; align-items: center; gap: 4px; color: #976018; background: #ffedaf; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
 .star-collection-more { width: 100%; margin-top: 12px; }
 .star-history { max-width: 90%; }
+
+/* Keep the collection heading and tabs outside the independently scrolling list. */
+.star-collection-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.star-collection-dialog .star-dialog-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; max-height: inherit; box-sizing: border-box; overflow: hidden; }
+.star-collection-dialog .star-dialog-heading, .star-collection-dialog .star-collection-tabs { flex: 0 0 auto; }
+.star-collection-dialog .star-collection-scroll { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.star-collection-scroll:focus-visible { outline: 2px solid #b88947; outline-offset: -2px; border-radius: 8px; }
