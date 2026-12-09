@@ -5282,7 +5282,14 @@ input:focus-visible {
 .star-backup-preview-jar > div { min-width: 0; display: grid; gap: 5px; }
 .star-backup-preview-jar h3 { padding: 0; overflow-wrap: anywhere; }
 .star-backup-preview-jar strong { font-size: 14px; color: #0b326c; font-variant-numeric: tabular-nums; }
-.star-backup-preview-jar progress { width: 100%; height: 8px; accent-color: #eebc36; }
+.star-backup-preview-jar progress {
+  -webkit-appearance: none; appearance: none; display: block;
+  width: 100%; height: 10px; overflow: hidden; border: 0; border-radius: 99px;
+  background: #e8edf0; color: #f4be2b;
+}
+.star-backup-preview-jar progress::-webkit-progress-bar { background: #e8edf0; border-radius: 99px; }
+.star-backup-preview-jar progress::-webkit-progress-value { background: linear-gradient(180deg, #ffe47a, #ffca26); border-radius: 99px; }
+.star-backup-preview-jar progress::-moz-progress-bar { background: linear-gradient(180deg, #ffe47a, #ffca26); border-radius: 99px; }
 .star-backup-preview-jar p, .star-backup-records li p, .star-backup-empty { margin: 0; color: #8192ab; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .star-backup-records li { grid-template-columns: minmax(0,1fr) auto; }
 .star-backup-records li > div { min-width: 0; }
@@ -5322,3 +5329,82 @@ input:focus-visible {
 /* Hide the collection list scrollbar without disabling scrolling. */
 .star-collection-dialog .star-collection-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .star-collection-dialog .star-collection-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Shared responsive dialog layout: settings and treehouse retain separate colors. */
+.app-responsive-dialog {
+  --app-dialog-max-height: min(85dvh, 760px);
+  --app-dialog-motion-y: 12px;
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 28px), 480px);
+  max-width: 100%;
+  max-height: var(--app-dialog-max-height);
+  margin: auto;
+  padding: 0;
+  border-radius: 25px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+.app-responsive-dialog[open] { display: flex; flex-direction: column; }
+.app-responsive-dialog .backup-panel-header,
+.app-responsive-dialog .star-dialog-heading,
+.app-responsive-dialog .star-collection-tabs,
+.app-responsive-dialog .backup-preview-footer { flex: 0 0 auto; }
+.app-responsive-dialog .backup-panel-header { padding: 18px 18px 16px; }
+.app-responsive-dialog .star-dialog-body {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0;
+  max-height: none; padding: 18px; overflow: hidden;
+}
+.app-responsive-dialog .star-dialog-heading { align-items: center; margin-bottom: 16px; }
+.app-responsive-dialog .star-dialog-heading h2 { min-width: 0; font-size: 19px; }
+.app-responsive-dialog .star-dialog-heading h2:focus { outline: none; }
+.app-responsive-dialog .star-dialog-heading button,
+.app-responsive-dialog .backup-panel-close {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  padding: 0; border: 0; border-radius: 50%; box-sizing: border-box;
+}
+.app-responsive-dialog .star-dialog-heading button > svg,
+.app-responsive-dialog .backup-panel-close > svg { display: block; flex-shrink: 0; }
+.app-responsive-dialog .star-dialog-heading button:focus-visible { outline: 2px solid #b88947; outline-offset: -3px; }
+.app-responsive-dialog .star-dialog-scroll,
+.app-responsive-dialog .star-collection-scroll,
+.app-responsive-dialog .schedule-backup-details,
+.app-responsive-dialog .backup-preview-scroll {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none;
+}
+.app-responsive-dialog .star-dialog-scroll::-webkit-scrollbar,
+.app-responsive-dialog .star-collection-scroll::-webkit-scrollbar,
+.app-responsive-dialog .schedule-backup-details::-webkit-scrollbar,
+.app-responsive-dialog .backup-preview-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (max-width: 520px), (hover: none) and (pointer: coarse) {
+  .app-responsive-dialog {
+    --app-dialog-max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
+    --app-dialog-motion-y: 36px;
+    inset: auto 0 0;
+    width: min(100%, 480px);
+    margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-radius: 25px 25px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes app-dialog-enter { from { opacity: 0; transform: translateY(var(--app-dialog-motion-y)); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes app-dialog-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+  .app-responsive-dialog[open] { animation: app-dialog-enter .22s ease-out both; }
+  .app-responsive-dialog[open]::backdrop { animation: app-dialog-backdrop-enter .18s ease-out both; }
+  /* Native dialogs that stay mounted can also transition out on newer browsers. */
+  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+    .app-responsive-dialog {
+      opacity: 0; transform: translateY(var(--app-dialog-motion-y));
+      transition: opacity .18s ease, transform .22s ease, display .22s allow-discrete, overlay .22s allow-discrete;
+    }
+    .app-responsive-dialog[open] { opacity: 1; transform: translateY(0); animation: none; }
+    @starting-style { .app-responsive-dialog[open] { opacity: 0; transform: translateY(var(--app-dialog-motion-y)); } }
+    .app-responsive-dialog::backdrop { opacity: 0; transition: opacity .18s ease, display .22s allow-discrete, overlay .22s allow-discrete; }
+    .app-responsive-dialog[open]::backdrop { opacity: 1; animation: none; }
+    @starting-style { .app-responsive-dialog[open]::backdrop { opacity: 0; } }
+  }
+}

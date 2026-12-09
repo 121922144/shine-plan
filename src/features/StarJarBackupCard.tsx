@@ -1,4 +1,5 @@
 'use client'
+import { AppDialog } from '../components/common/AppDialog'
 import { useEffect, useRef, useState } from 'react'
 import { Archive, ChevronRight, Cloud, History, X } from 'lucide-react'
 import type { StarJarStore, StarJarBackupPreview } from './useStarJars'
@@ -60,7 +61,7 @@ export function StarJarBackupCard({ store, account }: { store: StarJarStore; acc
         <ChevronRight aria-hidden="true" />
       </button>
     </article>
-    <dialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="star-backup-panel-title" onClose={returnFromPreview} onCancel={event => { if (lock.current || preview) { event.preventDefault(); if (!lock.current) returnFromPreview() } }}>
+    <AppDialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="star-backup-panel-title" onClose={returnFromPreview} onCancel={event => { if (lock.current || preview) { event.preventDefault(); if (!lock.current) returnFromPreview() } }}>
       {preview ? <>
         <header className="backup-panel-header">
           <div><h2 ref={titleRef} id="star-backup-panel-title" tabIndex={-1}>星星罐备份预览</h2><p>仅查看备份，不会修改当前星星罐</p></div>
@@ -108,6 +109,6 @@ export function StarJarBackupCard({ store, account }: { store: StarJarStore; acc
       {feedback && <p className={failed ? 'backup-message error' : 'backup-message'} role={failed ? 'alert' : 'status'}>{feedback}</p>}
       </div>
       </>}
-    </dialog>
+    </AppDialog>
   </>
 }

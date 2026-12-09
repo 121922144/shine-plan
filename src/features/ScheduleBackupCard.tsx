@@ -1,4 +1,5 @@
 'use client'
+import { AppDialog } from '../components/common/AppDialog'
 
 import { useEffect, useRef, useState } from 'react'
 import { Archive, ChevronDown, ChevronRight, Cloud, Copy, Eye, EyeOff, History, X } from 'lucide-react'
@@ -185,7 +186,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
   </>
   const createDisabled = !available || !actions.courseCount || Boolean(info && !code)
 
-  const backupDialog = <dialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="backup-panel-title" onClose={closeDetails} onCancel={event => {
+  const backupDialog = <AppDialog ref={dialogRef} className={preview ? 'backup-panel backup-preview-panel' : 'backup-panel'} aria-labelledby="backup-panel-title" onClose={closeDetails} onCancel={event => {
     if (lock.current || preview) {
       event.preventDefault()
       if (!lock.current) returnFromPreview()
@@ -233,7 +234,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
         </div>}
       </div>
     </> : null}
-  </dialog>
+  </AppDialog>
 
   if (isAccount) return <>
     <article className="settings-card schedule-backup-card">

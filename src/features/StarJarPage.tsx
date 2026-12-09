@@ -1,4 +1,5 @@
 'use client'
+import { AppDialog } from '../components/common/AppDialog'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { STAR_JAR_LIMITS, completedStarJars, earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
@@ -31,19 +32,21 @@ type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { ty
 
 function Modal({ title, onClose, children, collection = false }: { title: string; onClose: () => void; children: ReactNode; collection?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
+    titleRef.current?.focus({ preventScroll: true })
     return () => { if (dialog?.open) dialog.close() }
   }, [])
-  return <dialog ref={ref} className={collection ? 'star-dialog star-collection-dialog' : 'star-dialog'} aria-label={title}
+  return <AppDialog ref={ref} className={collection ? 'star-dialog star-collection-dialog' : 'star-dialog'} aria-label={title}
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className="star-dialog-body">
-      <header className="star-dialog-heading"><h2>{title}</h2><button type="button" aria-label="关闭" onClick={onClose}><X size={21} /></button></header>
-      {children}
+      <header className="star-dialog-heading"><h2 ref={titleRef} tabIndex={-1} autoFocus>{title}</h2><button type="button" aria-label="关闭" onClick={onClose}><X size={20} /></button></header>
+      {collection ? children : <div className="star-dialog-scroll">{children}</div>}
     </div>
-  </dialog>
+  </AppDialog>
 }
 
 function JarForm({ jar, onSave, onCancel }: { jar?: StarJar; onSave: (values: Pick<StarJar, 'name' | 'target' | 'reward'>) => string | null; onCancel: () => void }) {
