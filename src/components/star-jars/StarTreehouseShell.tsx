@@ -10,9 +10,10 @@ export function StarTreehouseScene({ shelves }: { shelves: number }) {
   const clip = (name: string) => `url(#${uid}-${name})`
   const rows = Math.max(1, shelves)
   const source = ASSETS + 'treehouse-stage-continuous.webp'
-  // Extend only the wooden cavity, not the shelf lip, header or floor.
+  // Keep the wooden cavity close to the original concept, without
+  // changing the shelf lip, header or floor.
   // The 34px overlap matches the previous continuous scene's join.
-  const extension = 64
+  const extension = 40
   const stride = 312 + extension
   const height = 1842 + rows * extension + (rows - 1) * 312
   return <svg className="star-stage-art" viewBox={`0 0 854 ${height}`} width="854" height={height} aria-hidden="true" focusable="false">

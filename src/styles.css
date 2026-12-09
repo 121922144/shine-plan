@@ -5024,7 +5024,7 @@ input:focus-visible {
   user-select: none;
 }
 .star-treehouse-header { aspect-ratio: 854 / 510; }
-.star-shelf-row, .star-empty-row, .star-status { aspect-ratio: 854 / 410; }
+.star-shelf-row, .star-empty-row, .star-status { aspect-ratio: 854 / 386; }
 .star-footer-scene { aspect-ratio: 854 / 604; }
 .star-treehouse-header h1 { position: absolute; top: 7.3%; left: 50%; transform: translateX(-50%); margin: 0; color: #74310e; text-align: center; font-size: clamp(18px, 5.3cqw, 26px); font-weight: 850; white-space: nowrap; text-shadow: 0 1px #fff4d9; }
 .star-back, .star-new-top { position: absolute; top: 6%; display: flex; justify-content: center; align-items: center; height: clamp(34px, 9cqw, 44px); border: 1px solid #ffefca; box-shadow: 0 3px 5px #5f2e1b40, inset 0 1px 1px #fff9; font-weight: 750; }
@@ -5050,12 +5050,12 @@ input:focus-visible {
 .star-jar-open:focus-visible, .star-new-chest:focus-visible { outline: 3px solid #fff39a; outline-offset: -4px; }
 /* The seven matching illustrated jars share the same shelf and detail layout. */
 .star-jar-visual { position: relative; display: block; aspect-ratio: 384 / 432; flex-shrink: 0; pointer-events: none; filter: drop-shadow(0 4px 3px #713b2050); }
-.star-jar-art { position: absolute; left: 10.5%; bottom: 6%; width: 38%; }
+.star-jar-art { position: absolute; left: 10.5%; bottom: 2.88cqw; width: 38%; }
 .star-jar-contents { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .star-pile-token { filter: saturate(1.18) contrast(1.03) drop-shadow(0 3px 2px #98521170); }
 .star-jar-filled { filter: drop-shadow(0 0 5px #ffce53b5); }
 .star-jar-sparkles { opacity: .95; }
-.star-plaque { position: absolute; width: 64%; left: 36%; top: 54.85%; aspect-ratio: 960 / 515; transform: translateY(-50%); }
+.star-plaque { position: absolute; width: 64%; left: 36%; top: 52.04%; aspect-ratio: 960 / 515; transform: translateY(-50%); }
 .star-plaque > img { display: block; width: 100%; height: 100%; }
 /* Larger, more generous type and a rounded, glossy progress track on the
    wooden plaque. Keep the detail dialog's compact progress treatment. */
@@ -5063,7 +5063,7 @@ input:focus-visible {
 .star-plaque-copy h2 { font-size: clamp(16px, 5cqw, 24px); line-height: 1.12; font-weight: 850; margin: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .star-plaque-copy p { font-size: clamp(14px, 4.4cqw, 21px); color: #80664e; font-weight: 650; line-height: 1.15; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .star-plaque-copy p.star-plaque-count-long { font-size: clamp(11px, 3.1cqw, 15px); }
-.star-shelf-full .star-plaque { top: 50.2%; }
+.star-shelf-full .star-plaque { top: 47.1%; }
 .star-shelf-full .star-plaque-copy { top: 23%; bottom: 22%; }
 .star-plaque-copy p strong { color: #74310e; font-weight: 850; }
 .star-plaque-copy progress, .star-detail-hero progress { -webkit-appearance: none; appearance: none; width: 100%; height: clamp(7px, 2.5cqw, 12px); background: #d4b98f; border: 1px solid #fff7db; border-radius: 99px; overflow: hidden; }
@@ -5074,7 +5074,7 @@ input:focus-visible {
 .star-plaque-copy progress::-webkit-progress-bar { background: #e1d8cc; box-shadow: inset 0 1px 3px #8c654940; }
 .star-plaque-copy progress::-webkit-progress-value { background: linear-gradient(#fff68d 0%, #ffdf25 42%, #ffcd12 75%, #f4b20b 100%); box-shadow: inset 0 1px 1px #fffad1; }
 .star-plaque-copy progress::-moz-progress-bar { background: linear-gradient(#fff68d 0%, #ffdf25 42%, #ffcd12 75%, #f4b20b 100%); box-shadow: inset 0 1px 1px #fffad1; }
-.star-redeem { position: absolute; left: 68.5%; bottom: 3%; transform: translateX(-50%); height: clamp(28px, 8cqw, 38px); min-width: 25%; display: flex; justify-content: center; align-items: center; gap: 4px; padding: 0 11px; border: 1px solid #fff1ab; color: #824008; background: linear-gradient(#fff57a, #ffd528 70%, #efb119); box-shadow: 0 2px 4px #5d2b0c50, inset 0 1px 1px #fffbe0; font-size: clamp(12px, 3.5cqw, 17px); font-weight: 820; white-space: nowrap; }
+.star-redeem { position: absolute; left: 68.5%; bottom: 1.44cqw; transform: translateX(-50%); height: clamp(28px, 8cqw, 38px); min-width: 25%; display: flex; justify-content: center; align-items: center; gap: 4px; padding: 0 11px; border: 1px solid #fff1ab; color: #824008; background: linear-gradient(#fff57a, #ffd528 70%, #efb119); box-shadow: 0 2px 4px #5d2b0c50, inset 0 1px 1px #fffbe0; font-size: clamp(12px, 3.5cqw, 17px); font-weight: 820; white-space: nowrap; }
 .star-empty-row > div { position: absolute; inset: 14% 14% 20%; display: grid; align-content: center; text-align: center; color: #fff2cf; text-shadow: 0 1px 3px #4f270a; }
 .star-empty-row h2 { margin: 0; font-size: clamp(17px, 5cqw, 24px); }
 .star-empty-row p { margin: 8px 0 0; font-size: clamp(11px, 3.2cqw, 15px); }
@@ -5156,8 +5156,8 @@ input:focus-visible {
   }
   @keyframes star-jar-glow { 0%, 100% { filter: drop-shadow(0 4px 3px #713b2050); } 50% { filter: drop-shadow(0 0 6px #ffdc4aa8); } }
 }
-/* The shelf cavity is taller so the complete bottle fits below the lip
-   above. Keep the original artwork aspect ratio and the aligned base. */
+/* The compact shelf uses the same source-pixel grid as the scene.
+   Anchor the jar and plaque at the original height above the shelf. */
 .star-treehouse-header, .star-treehouse-footer { overflow: clip; }
 .star-shelf-row { overflow: visible; }
 
@@ -5169,7 +5169,7 @@ input:focus-visible {
   margin-top: -3.98126464cqw;
 }
 .star-shelf-row:has(+ .star-shelf-row) .star-redeem {
-  bottom: 9.3%;
+  bottom: 4.46cqw;
 }
 
 /* iPhone/iPad Safari may automatically zoom the viewport when a focused
