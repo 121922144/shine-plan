@@ -6,6 +6,26 @@ import type { StarJarStore } from './useStarJars'
 import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
 const ASSETS = '/assets/star-jars/'
+const ART_LEVELS: JarArtLevel[] = [0, 1, 2, 25, 4, 50, 75, 100]
+const jarArtUrl = (level: JarArtLevel) => ASSETS + 'star-jar-' + level + '.webp'
+// Keep decoded images referenced for the lifetime of the module.
+let artPreload: Promise<HTMLImageElement[]> | undefined
+function preloadJarArt() {
+  if (!artPreload) {
+    artPreload = Promise.all([...ART_LEVELS.map(jarArtUrl), ASSETS + 'star-token.webp'].map(async url => {
+      const img = new Image()
+      img.src = url
+      if (typeof img.decode === 'function') await img.decode()
+      else if (!img.complete) await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve()
+        img.onerror = () => reject(new Error('图片加载失败'))
+      })
+      if (!img.naturalWidth) throw new Error('图片加载失败')
+      return img
+    })).catch(error => { artPreload = undefined; throw error })
+  }
+  return artPreload
+}
 const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
 type Panel = { type: 'new' } | { type: 'detail' | 'edit'; jarId: string } | { type: 'history' }
 
@@ -66,7 +86,7 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
   const token = ASSETS + 'star-token.webp'
   const sprite = (level: JarArtLevel, position: number) => <image key={level}
     className={changedStage ? (position === 0 ? 'star-jar-art-before' : 'star-jar-art-after') : undefined}
-    href={ASSETS + 'star-jar-' + level + '.webp'} width="384" height="432"
+    href={jarArtUrl(level)} width="384" height="432"
     mask={level < 100 ? `url(#${uid}-glass-mask-${level})` : undefined} />
   return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-art-stage={stage}>
     <svg className="star-jar-contents" viewBox="0 0 384 432" aria-hidden="true" focusable="false">
@@ -106,10 +126,11 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   const [amount, setAmount] = useState('1')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
+  const remaining = Math.max(0, jar.target - jar.points)
   const change = (kind: 'earn' | 'adjust') => {
     const result = onAction({ type: kind, id: jar.id, amount: Number(amount), note, recordId: id(), time: Date.now() })
     setError(result || '')
-    if (!result) { setNote(''); onNotify(kind === 'earn' ? '星星已放入罐子！' : '星星已调整') }
+    if (!result) { setNote(''); if (kind === 'adjust') onNotify('星星已调整') }
   }
   const redeem = () => {
     if (!window.confirm(`消耗 ${jar.target} 颗星星兑换「${jar.reward}」？剩余星星会保留。`)) return
@@ -124,8 +145,9 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
       <label>记录星星数量<input type="number" inputMode="numeric" min={1} max={1000000} step={1} value={amount} onChange={e => setAmount(e.target.value)} /></label>
       <div className="star-presets">{[1, 2, 5, 10].map(n => <button type="button" key={n} aria-pressed={Number(amount) === n} onClick={() => setAmount(String(n))}>+{n}</button>)}</div>
       <label>记录原因（选填）<input value={note} maxLength={80} onChange={e => setNote(e.target.value)} placeholder="例如：主动完成阅读" /></label>
+      {remaining === 0 ? <p className="star-capacity-note">{jar.points > jar.target ? '已集满，原有超额星星将在兑换后保留。' : '星星罐已集满，兑换后可以继续收集。'}</p> : Number(amount) > remaining ? <p className="star-capacity-note">本次最多增加 {remaining} 颗，超出部分不会计入。</p> : null}
       {error && <p className="star-form-error" role="alert">{error}</p>}
-      <div className="star-actions"><button type="button" className="star-secondary" onClick={() => change('adjust')}><Minus size={16} />扣除调整</button><button type="button" className="star-primary" onClick={() => change('earn')}><Plus size={16} />增加星星</button></div>
+      <div className="star-actions"><button type="button" className="star-secondary" onClick={() => change('adjust')}><Minus size={16} />扣除调整</button><button type="button" className="star-primary" disabled={remaining === 0} onClick={() => change('earn')}><Plus size={16} />增加星星</button></div>
     </div>
     <h3 className="star-record-heading">最近记录</h3><Records records={records.slice(0, 12)} />
     <div className="star-management"><button type="button" onClick={onEdit}><Pencil size={16} /> 编辑星星罐</button><button type="button" onClick={() => {
@@ -141,6 +163,14 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
   store: StarJarStore; day: string; onBack: () => void; onNotify: (message: string) => void
 }) {
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [artReady, setArtReady] = useState(false)
+  const [artError, setArtError] = useState(false)
+  const [artAttempt, setArtAttempt] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    preloadJarArt().then(() => { if (!cancelled) setArtReady(true) }, () => { if (!cancelled) setArtError(true) })
+    return () => { cancelled = true }
+  }, [artAttempt])
   // The modal and shelf have independent playback lifetimes. Accumulate
   // successfully saved rewards until the detail dialog is dismissed.
   const [drop, setDrop] = useState<StarDrop>()
@@ -168,12 +198,15 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
   const currentJar = panel && 'jarId' in panel ? state.jars.find(jar => jar.id === panel.jarId) : undefined
   const act = (action: StarJarAction) => {
     try {
-      dispatch(action)
+      const next = dispatch(action)
       if (action.type === 'earn') {
-        const added = { jarId: action.id, id: action.recordId, amount: action.amount }
+        const actual = next.records.find(record => record.id === action.recordId)?.delta ?? 0
+        if (actual <= 0) return null
+        const added = { jarId: action.id, id: action.recordId, amount: actual }
         setDrop(added)
         const pending = pendingDrop.current
         pendingDrop.current = { ...added, amount: added.amount + (pending?.jarId === action.id ? pending.amount : 0) }
+        onNotify(actual < action.amount ? `已增加 ${actual} 颗，星星罐集满啦！` : '星星已放入罐子！')
       } else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') {
         setDrop(undefined)
         setShelfDrop(undefined)
@@ -194,7 +227,8 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
     const err = act({ type: 'redeem', id: jar.id, recordId: id(), time: Date.now() })
     onNotify(err || '奖励兑换成功！')
   }
-  if (!ready && !error) return <StarJarSkeleton onBack={onBack} />
+  if (artError) return <section className="star-treehouse" aria-label="星星罐加载失败"><div className="star-status" role="alert"><p>星星罐图片加载失败，请重试。</p><button className="star-primary" onClick={() => { setArtError(false); setArtAttempt(n => n + 1) }}>重新加载</button><button className="star-secondary" onClick={onBack}>返回首页</button></div></section>
+  if (!artReady || (!ready && !error)) return <StarJarSkeleton onBack={onBack} />
   return <section className="star-treehouse" aria-label="我的星星罐">
     <StarTreehouseScene shelves={ready ? state.jars.length : 0} />
     <header className="star-treehouse-header">

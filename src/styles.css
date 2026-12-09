@@ -5109,6 +5109,8 @@ input:focus-visible {
 .star-primary { border-color: #e3a518; background: linear-gradient(#ffe475, #ffc733); box-shadow: inset 0 1px 1px #fff9d3; }
 .star-secondary { background: #fff5df; }
 .star-form-error { margin: 0; color: #a82d20; font-size: 13px; font-weight: 600; }
+.star-capacity-note { margin: 0; color: #986d45; font-size: 12px; line-height: 1.5; }
+.star-dialog button:disabled { opacity: .48; cursor: not-allowed; }
 .star-detail-hero { display: flex; align-items: center; gap: 8px; background: #fff2d5; border-radius: 17px; margin-bottom: 14px; padding: 9px 12px 9px 0; }
 .star-detail-hero > .star-jar-visual { width: 33%; }
 .star-detail-hero > div { flex: 1; min-width: 0; display: grid; gap: 5px; }
@@ -5139,7 +5141,7 @@ input:focus-visible {
   .star-token-drop-extra { animation: star-token-extra 680ms ease-in both; }
   .star-jar-art-before { animation: star-art-out 780ms linear both; }
   .star-jar-art-after { animation: star-art-in 780ms linear both; }
-  @keyframes star-art-out { 0%, 67% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes star-art-out { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes star-art-in { 0%, 67% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes star-token-fall {
     0% { transform: translateY(calc(-1 * var(--fall-distance))); opacity: 0; }

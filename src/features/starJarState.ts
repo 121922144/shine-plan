@@ -40,13 +40,15 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
   if (!jar) throw new Error('星星罐不存在，请重新打开')
   if (action.type === 'edit') {
     const fields = validatedJar(action.jar)
+    if (fields.target !== jar.target && fields.target < jar.points) throw new Error('目标不能低于现有星星数量，请先扣除调整或兑换奖励')
     return { ...state, jars: state.jars.map(item => item.id === jar.id ? { ...item, ...fields } : item) }
   }
   if (action.type === 'delete') return { ...state, jars: state.jars.filter(item => item.id !== jar.id) }
   if (state.records.some(record => record.id === action.recordId)) return state
   if (action.type === 'redeem' && jar.points < jar.target) throw new Error('还没有集满星星罐')
   if (action.type !== 'redeem' && !integer(action.amount, 1, STAR_JAR_LIMITS.points)) throw new Error('星星数量必须为正整数')
-  const delta = action.type === 'redeem' ? -jar.target : action.type === 'earn' ? action.amount : -action.amount
+  if (action.type === 'earn' && jar.points >= jar.target) throw new Error('星星罐已集满，请先兑换奖励')
+  const delta = action.type === 'redeem' ? -jar.target : action.type === 'earn' ? Math.min(action.amount, jar.target - jar.points) : -action.amount
   const nextPoints = jar.points + delta
   if (!integer(nextPoints, 0, STAR_JAR_LIMITS.points)) throw new Error(nextPoints < 0 ? '星星不够扣除' : '星星数量超出上限')
   const note = action.type === 'redeem' ? jar.reward : cleanText(action.note || '', STAR_JAR_LIMITS.note)
