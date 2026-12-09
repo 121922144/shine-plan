@@ -124,6 +124,8 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   jar: StarJar; records: StarRecord[]; drop?: StarDrop; onAction: (action: StarJarAction) => string | null; onEdit: () => void; onClose: () => void; onNotify: (text: string) => void
 }) {
   const [amount, setAmount] = useState('1')
+  const amountRef = useRef<HTMLInputElement>(null)
+  const presets = [1, 2, 5, 10]
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -161,8 +163,9 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
     <div className="star-detail-hero"><StarJarArt jar={jar} drop={drop} /><div><strong>{jar.points} <small>/ {jar.target} 颗</small></strong><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label="收集进度" /><p>集满奖励：{jar.reward}</p><span>{jar.points >= jar.target ? '星星罐已集满！' : `再收集 ${jar.target - jar.points} 颗就能兑换`}</span></div></div>
     {jar.points >= jar.target && <button type="button" className="star-primary star-redeem-wide" onClick={redeem}><Gift size={18} /> 兑换奖励</button>}
     <div className="star-form">
-      <label>本次增减星星数量<input type="number" inputMode="numeric" min={1} max={STAR_JAR_LIMITS.points} step={1} value={amount} onChange={e => { setAmount(e.target.value); setError(''); setFeedback('') }} /></label>
-      <div className="star-presets">{[1, 2, 5, 10].map(n => <button type="button" key={n} aria-pressed={selectedAmount === n} onClick={() => { setAmount(String(n)); setError(''); setFeedback('') }}>{n} 颗</button>)}</div>
+      <label>本次增减星星数量<input ref={amountRef} type="number" inputMode="numeric" min={1} max={STAR_JAR_LIMITS.points} step={1} value={amount} placeholder="请输入星星数量" onChange={e => { setAmount(e.target.value); setError(''); setFeedback('') }} /></label>
+      <div className="star-presets">{presets.map(n => <button type="button" key={n} aria-pressed={selectedAmount === n} onClick={() => { setAmount(String(n)); setError(''); setFeedback('') }}>{n} 颗</button>)}<button type="button" aria-pressed={!presets.includes(selectedAmount)} onClick={() => { if (presets.includes(selectedAmount)) setAmount(''); setError(''); setFeedback(''); amountRef.current?.focus() }}>自定义</button></div>
+      <p className="star-capacity-note">可选择快捷数量，或直接输入自定义数量。</p>
       <label>记录原因（选填）<input value={note} maxLength={80} onChange={e => setNote(e.target.value)} placeholder="例如：主动完成阅读" /></label>
       {remaining === 0 ? <p className="star-capacity-note">{jar.points > jar.target ? '已集满，原有超额星星将在兑换后保留。' : '星星罐已集满，兑换后可以继续收集。'}</p> : Number(amount) > remaining ? <p className="star-capacity-note">本次最多增加 {remaining} 颗，超出部分不会计入。</p> : null}
       {error && <p className="star-form-error" role="alert">{error}</p>}
