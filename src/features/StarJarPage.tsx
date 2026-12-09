@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
+import { STAR_JAR_LIMITS, earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
 import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
@@ -126,14 +126,33 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   const [amount, setAmount] = useState('1')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
   const remaining = Math.max(0, jar.target - jar.points)
+  const selectedAmount = Number(amount)
+  const validAmount = Number.isInteger(selectedAmount) && selectedAmount >= 1 && selectedAmount <= STAR_JAR_LIMITS.points
+  const earnAmount = validAmount ? Math.min(selectedAmount, remaining) : 0
   const change = (kind: 'earn' | 'adjust') => {
-    const result = onAction({ type: kind, id: jar.id, amount: Number(amount), note, recordId: id(), time: Date.now() })
+    setError('')
+    setFeedback('')
+    if (!validAmount) { setError('星星数量必须为正整数，且不能超过 1000000'); return }
+    if (kind === 'adjust') {
+      if (selectedAmount > jar.points) { setError(`当前只有 ${jar.points} 颗星星，不足以扣除 ${selectedAmount} 颗。`); return }
+      if (!window.confirm(`确定从「${jar.name}」扣除 ${selectedAmount} 颗星星吗？`)) return
+    }
+    const result = onAction({ type: kind, id: jar.id, amount: selectedAmount, note, recordId: id(), time: Date.now() })
     setError(result || '')
-    if (!result) { setNote(''); if (kind === 'adjust') onNotify('星星已调整') }
+    if (!result) {
+      setNote('')
+      if (kind === 'adjust') {
+        const message = `已扣除 ${selectedAmount} 颗星星`
+        setFeedback(message)
+        onNotify(message)
+      }
+    }
   }
   const redeem = () => {
     if (!window.confirm(`消耗 ${jar.target} 颗星星兑换「${jar.reward}」？剩余星星会保留。`)) return
+    setFeedback('')
     const result = onAction({ type: 'redeem', id: jar.id, recordId: id(), time: Date.now() })
     setError(result || '')
     if (!result) onNotify('奖励兑换成功！')
@@ -142,12 +161,13 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
     <div className="star-detail-hero"><StarJarArt jar={jar} drop={drop} /><div><strong>{jar.points} <small>/ {jar.target} 颗</small></strong><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label="收集进度" /><p>集满奖励：{jar.reward}</p><span>{jar.points >= jar.target ? '星星罐已集满！' : `再收集 ${jar.target - jar.points} 颗就能兑换`}</span></div></div>
     {jar.points >= jar.target && <button type="button" className="star-primary star-redeem-wide" onClick={redeem}><Gift size={18} /> 兑换奖励</button>}
     <div className="star-form">
-      <label>记录星星数量<input type="number" inputMode="numeric" min={1} max={1000000} step={1} value={amount} onChange={e => setAmount(e.target.value)} /></label>
-      <div className="star-presets">{[1, 2, 5, 10].map(n => <button type="button" key={n} aria-pressed={Number(amount) === n} onClick={() => setAmount(String(n))}>+{n}</button>)}</div>
+      <label>本次增减星星数量<input type="number" inputMode="numeric" min={1} max={STAR_JAR_LIMITS.points} step={1} value={amount} onChange={e => { setAmount(e.target.value); setError(''); setFeedback('') }} /></label>
+      <div className="star-presets">{[1, 2, 5, 10].map(n => <button type="button" key={n} aria-pressed={selectedAmount === n} onClick={() => { setAmount(String(n)); setError(''); setFeedback('') }}>{n} 颗</button>)}</div>
       <label>记录原因（选填）<input value={note} maxLength={80} onChange={e => setNote(e.target.value)} placeholder="例如：主动完成阅读" /></label>
       {remaining === 0 ? <p className="star-capacity-note">{jar.points > jar.target ? '已集满，原有超额星星将在兑换后保留。' : '星星罐已集满，兑换后可以继续收集。'}</p> : Number(amount) > remaining ? <p className="star-capacity-note">本次最多增加 {remaining} 颗，超出部分不会计入。</p> : null}
       {error && <p className="star-form-error" role="alert">{error}</p>}
-      <div className="star-actions"><button type="button" className="star-secondary" onClick={() => change('adjust')}><Minus size={16} />扣除调整</button><button type="button" className="star-primary" disabled={remaining === 0} onClick={() => change('earn')}><Plus size={16} />增加星星</button></div>
+      <div className="star-actions star-count-actions"><button type="button" className="star-secondary" onClick={() => change('adjust')}><Minus size={16} /><span>{validAmount ? `扣除 ${selectedAmount} 颗` : '扣除星星'}</span></button><button type="button" className="star-primary" disabled={remaining === 0} onClick={() => change('earn')}><Plus size={16} /><span>{earnAmount > 0 ? `增加 ${earnAmount} 颗` : '增加星星'}</span></button></div>
+      {feedback && <p className="star-action-feedback" role="status">{feedback}</p>}
     </div>
     <h3 className="star-record-heading">最近记录</h3><Records records={records.slice(0, 12)} />
     <div className="star-management"><button type="button" onClick={onEdit}><Pencil size={16} /> 编辑星星罐</button><button type="button" onClick={() => {
