@@ -70,7 +70,7 @@ function JarForm({ jar, onSave, onCancel }: { jar?: StarJar; onSave: (values: Pi
 
 function Records({ records, showJar = false }: { records: StarRecord[]; showJar?: boolean }) {
   return records.length === 0 ? <p className="star-record-empty">还没有记录</p> : <ul className="star-records">
-    {records.map(record => <li key={record.id}><div><strong>{showJar ? record.jarName + ' · ' : ''}{record.kind === 'redeem' ? '兑换奖励' : record.kind === 'adjust' ? '星星调整' : '获得星星'}</strong><small>{new Date(record.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{record.note ? ' · ' + record.note : ''}</small></div><b className={record.delta > 0 ? 'star-positive' : ''}>{record.delta > 0 ? '+' : ''}{record.delta}</b></li>)}
+    {records.map(record => <li key={record.id}><div><strong>{showJar ? record.jarName + ' · ' : ''}{record.kind === 'redeem' ? '兑换奖励' : record.kind === 'adjust' ? '扣除星星' : '获得星星'}</strong><small>{new Date(record.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{record.note ? ' · ' + record.note : ''}</small></div><b className={record.delta > 0 ? 'star-positive' : ''}>{record.delta > 0 ? '+' : ''}{record.delta}</b></li>)}
   </ul>
 }
 const COLLECTION_SWIPE_WIDTH = 80
