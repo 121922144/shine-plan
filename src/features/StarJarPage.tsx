@@ -79,7 +79,7 @@ function CompletedCard({ jar, onDelete }: { jar: CompletedJar; onDelete: () => v
   return <article className="star-completed-card">
     <img src={ASSETS + 'star-jar-100.webp'} alt="" loading="lazy" draggable={false} />
     <div>
-      <div className="star-completed-heading"><h3>{jar.name}</h3><button type="button" className="star-completed-delete" aria-label={'删除收藏：' + jar.name} onClick={onDelete}><Trash2 size={17} /></button></div>
+      <div className="star-completed-heading"><h3>{jar.name}</h3><button type="button" className="star-completed-delete" aria-label={'删除收藏：' + jar.name} onClick={onDelete}><Trash2 size={13} strokeWidth={1.9} /><span>删除</span></button></div>
       <strong>{jar.target} / {jar.target} 颗</strong><span className="star-completed-badge"><Gift size={13} /> 已兑换</span><p>奖励：{jar.reward || '未记录'}</p><small>{new Date(jar.time).toLocaleString('zh-CN', {year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>
     </div>
   </article>
