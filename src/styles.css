@@ -5413,14 +5413,9 @@ input:focus-visible {
 }
 
 /* A completed collection can be removed without changing the reward ledger. */
-.star-completed-swipe { position: relative; min-width: 0; overflow: hidden; border-radius: 16px; background: #c56b50; isolation: isolate; }
-.star-completed-swipe-actions { position: absolute; inset: 0 0 0 auto; width: var(--star-swipe-width); display: flex; align-items: stretch; }
-.star-completed-delete { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 0; padding: 8px; background: #c56b50; color: #fffaf2; font-size: 13px; font-weight: 700; cursor: pointer; }
-.star-completed-delete:disabled { opacity: 1; cursor: default; }
-.star-completed-delete:focus-visible { outline: 2px solid #fff3d6; outline-offset: -4px; }
-.star-completed-swipe-card { position: relative; z-index: 1; width: 100%; min-width: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .2s cubic-bezier(.2,.7,.2,1); }
-.star-completed-swipe-card[data-dragging="true"] { transition: none; cursor: grabbing; }
-.star-completed-swipe-card:focus-visible { outline: 2px solid #b88947; outline-offset: -3px; }
-.star-collection-swipe-hint { margin: -4px 0 10px; color: #a07847; font-size: 12px; text-align: right; }
-@media (prefers-reduced-motion: reduce) { .star-completed-swipe-card { transition: none; } }
+.star-completed-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+.star-completed-heading h3 { min-width: 0; }
+.star-completed-delete { display: inline-flex; flex: 0 0 44px; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 0; background: transparent; color: #b54c35; cursor: pointer; }
+.star-completed-delete:hover, .star-completed-delete:active { background: #f9e8de; }
+.star-completed-delete:focus-visible { outline: 2px solid #b54c35; outline-offset: -3px; }
 .star-completed-notice { margin: 0 0 10px; color: #69853d; font-size: 13px; }
