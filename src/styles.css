@@ -5118,14 +5118,17 @@ input:focus-visible {
 .star-secondary { background: #fff5df; }
 .star-form-error { margin: 0; color: #a82d20; font-size: 13px; font-weight: 600; }
 .star-capacity-note { margin: 0; color: #986d45; font-size: 12px; line-height: 1.5; }
-.star-action-feedback { margin: 0; text-align: center; color: #617b37; font-size: 13px; font-weight: 650; line-height: 1.5; }
 .star-count-actions > button { min-width: 0; overflow-wrap: anywhere; }
 .star-count-actions > button > svg { flex-shrink: 0; }
 .star-dialog .star-count-actions > button:disabled { opacity: 1; cursor: not-allowed; background: #eee9df; border-color: #ddd4c4; color: #a49a89; box-shadow: none; }
-.star-change-feedback:empty { display: none; }
-.star-undo-row { display: flex; align-items: center; justify-content: center; gap: 10px; color: #617b37; font-size: 13px; line-height: 1.5; font-weight: 650; }
-.star-undo-button { border: 1px solid #e9c27b; border-radius: 9px; background: #fff5df; color: #804417; padding: 5px 12px; min-height: 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
-.star-undo-button:active { background: #f5e7c7; }
+.star-dialog-toast { position: absolute; z-index: 2; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 28px); width: max-content; box-sizing: border-box; padding: 8px 12px 8px 14px; border-radius: 16px; background: #70431f; color: #fff9e9; box-shadow: 0 5px 20px #48260d33; font-size: 13px; line-height: 1.5; animation: toast-in .2s ease-out; }
+.star-dialog-toast-message { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.star-dialog-toast-message svg { flex: none; color: #ffdf83; }
+.star-dialog-toast[data-failed="true"] { background: #9e4534; }
+.star-dialog-toast-undo { flex: none; min-height: 34px; padding: 5px 11px; border: 0; border-radius: 9px; background: #fff1cb; color: #74451f; font-size: 13px; font-weight: 700; cursor: pointer; }
+.star-dialog-toast-undo:active { background: #f9dea2; }
+.star-dialog-toast-undo:focus-visible { outline: 2px solid #ffdf83; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .star-dialog-toast { animation: none; } }
 .star-dialog button:disabled { opacity: .48; cursor: not-allowed; }
 .star-detail-hero { display: flex; align-items: center; gap: 8px; background: #fff2d5; border-radius: 17px; margin-bottom: 14px; padding: 9px 12px 9px 0; }
 .star-detail-hero > .star-jar-visual { width: 33%; }
