@@ -5121,6 +5121,12 @@ input:focus-visible {
 .star-action-feedback { margin: 0; text-align: center; color: #617b37; font-size: 13px; font-weight: 650; line-height: 1.5; }
 .star-count-actions > button { min-width: 0; overflow-wrap: anywhere; }
 .star-count-actions > button > svg { flex-shrink: 0; }
+.star-count-actions > button:disabled { opacity: .65; cursor: default; }
+.star-count-actions > button[data-success="true"]:disabled { opacity: 1; background: #f1f5db; border-color: #cddaa1; color: #617b37; box-shadow: none; }
+.star-change-feedback:empty { display: none; }
+.star-undo-row { display: flex; align-items: center; justify-content: center; gap: 10px; color: #617b37; font-size: 13px; line-height: 1.5; font-weight: 650; }
+.star-undo-button { border: 1px solid #e9c27b; border-radius: 9px; background: #fff5df; color: #804417; padding: 5px 12px; min-height: 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.star-undo-button:active { background: #f5e7c7; }
 .star-dialog button:disabled { opacity: .48; cursor: not-allowed; }
 .star-detail-hero { display: flex; align-items: center; gap: 8px; background: #fff2d5; border-radius: 17px; margin-bottom: 14px; padding: 9px 12px 9px 0; }
 .star-detail-hero > .star-jar-visual { width: 33%; }

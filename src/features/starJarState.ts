@@ -4,6 +4,8 @@ export type StarRecord = { id: string; jarId: string; jarName: string; kind: 'ea
 export type DailyTask = 'viewed' | 'packed' | 'prepared'
 export type StarJarState = { version: 1; jars: StarJar[]; records: StarRecord[]; tasks: Record<string, DailyTask[]>; deletedCompletedIds?: string[] }
 type JarDefinition = Pick<StarJar, 'name' | 'target' | 'reward'>
+export const STAR_EARN_UNDO_MS = 5000
+export const STAR_CHANGE_LOCK_MS = 2000
 export type StarJarAction =
   | { type: 'create'; id: string; jar: JarDefinition }
   | { type: 'edit'; id: string; jar: JarDefinition }
@@ -11,6 +13,7 @@ export type StarJarAction =
   | { type: 'delete-completed'; id: string }
   | { type: 'earn' | 'adjust'; id: string; amount: number; note?: string; recordId: string; time: number }
   | { type: 'redeem'; id: string; recordId: string; time: number }
+  | { type: 'undo-earn'; id: string; earnRecordId: string; time: number }
   | { type: 'task'; day: string; task: DailyTask; completed: boolean }
 
 export const emptyStarJarState = (): StarJarState => ({ version: 1, jars: [], records: [], tasks: {} })
@@ -52,6 +55,13 @@ export function applyStarJarAction(state: StarJarState, action: StarJarAction): 
     return { ...state, jars: state.jars.map(item => item.id === jar.id ? { ...item, ...fields } : item) }
   }
   if (action.type === 'delete') return { ...state, jars: state.jars.filter(item => item.id !== jar.id) }
+  if (action.type === 'undo-earn') {
+    const record = state.records.find(item => item.jarId === jar.id)
+    if (!record || record.id !== action.earnRecordId || record.kind !== 'earn' || !integer(record.delta, 1, jar.points)) throw new Error('星星记录已变更，无法撤销')
+    const elapsed = action.time - record.time
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= STAR_EARN_UNDO_MS) throw new Error('已超过撤销时间')
+    return { ...state, jars: state.jars.map(item => item.id === jar.id ? { ...item, points: item.points - record.delta } : item), records: state.records.filter(item => item.id !== record.id) }
+  }
   if (action.type === 'redeem' && jar.points < jar.target) throw new Error('还没有集满星星罐')
   if (action.type !== 'redeem' && !integer(action.amount, 1, STAR_JAR_LIMITS.points)) throw new Error('星星数量必须为正整数')
   if (action.type === 'earn' && jar.points >= jar.target) throw new Error('星星罐已集满，请先兑换奖励')

@@ -1,8 +1,8 @@
 'use client'
 import { AppDialog } from '../components/common/AppDialog'
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { STAR_JAR_LIMITS, completedStarJars, earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
+import { ArrowLeft, Check, Gift, History, Minus, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { STAR_JAR_LIMITS, STAR_CHANGE_LOCK_MS, STAR_EARN_UNDO_MS, completedStarJars, earnedToday, jarArtLevel, type JarArtLevel, type StarJar, type StarJarAction, type StarRecord } from './starJarState'
 import type { StarJarStore } from './useStarJars'
 import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/StarTreehouseShell'
 
@@ -168,7 +168,7 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
 
 const redeemNotice = (jar: StarJar) => `兑换「${jar.reward}」？集满的星星罐将收藏到「已集满」。${jar.points > jar.target ? '原有超额星星会保留在树屋。' : '兑换后从树屋移除。'}`
 function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: {
-  jar: StarJar; records: StarRecord[]; drop?: StarDrop; onAction: (action: StarJarAction) => string | null; onEdit: () => void; onClose: () => void; onNotify: (text: string) => void
+  jar: StarJar; records: StarRecord[]; drop?: StarDrop; onAction: (action: StarJarAction, onEarn?: (record: StarRecord) => void) => string | null; onEdit: () => void; onClose: () => void; onNotify: (text: string) => void
 }) {
   const [amount, setAmount] = useState('1')
   const amountRef = useRef<HTMLInputElement>(null)
@@ -176,11 +176,38 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
+  const lockUntil = useRef(0)
+  const lockTimer = useRef<number | undefined>(undefined)
+  const undoTimer = useRef<number | undefined>(undefined)
+  const [locked, setLocked] = useState(false)
+  const [successAmount, setSuccessAmount] = useState<number | null>(null)
+  const [undoRecord, setUndoRecord] = useState<StarRecord | null>(null)
+  const undoRef = useRef<StarRecord | null>(null)
+  const clearUndo = () => {
+    window.clearTimeout(undoTimer.current)
+    undoRef.current = null
+    setUndoRecord(null)
+  }
+  const lockChange = () => {
+    lockUntil.current = Date.now() + STAR_CHANGE_LOCK_MS
+    setLocked(true)
+    window.clearTimeout(lockTimer.current)
+    lockTimer.current = window.setTimeout(() => {
+      lockUntil.current = 0
+      setLocked(false)
+      setSuccessAmount(null)
+    }, STAR_CHANGE_LOCK_MS)
+  }
+  useEffect(() => () => {
+    window.clearTimeout(lockTimer.current)
+    window.clearTimeout(undoTimer.current)
+  }, [])
   const remaining = Math.max(0, jar.target - jar.points)
   const selectedAmount = Number(amount)
   const validAmount = Number.isInteger(selectedAmount) && selectedAmount >= 1 && selectedAmount <= STAR_JAR_LIMITS.points
   const earnAmount = validAmount ? Math.min(selectedAmount, remaining) : 0
   const change = (kind: 'earn' | 'adjust') => {
+    if (Date.now() < lockUntil.current || (kind === 'earn' && remaining === 0)) return
     setError('')
     setFeedback('')
     if (!validAmount) { setError('星星数量必须为正整数，且不能超过 1000000'); return }
@@ -188,19 +215,40 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
       if (selectedAmount > jar.points) { setError(`当前只有 ${jar.points} 颗星星，不足以扣除 ${selectedAmount} 颗。`); return }
       if (!window.confirm(`确定从「${jar.name}」扣除 ${selectedAmount} 颗星星吗？`)) return
     }
-    const result = onAction({ type: kind, id: jar.id, amount: selectedAmount, note, recordId: id(), time: Date.now() })
+    lockChange()
+    const result = onAction({ type: kind, id: jar.id, amount: selectedAmount, note, recordId: id(), time: Date.now() }, record => {
+      clearUndo()
+      setSuccessAmount(record.delta)
+      undoRef.current = record
+      setUndoRecord(record)
+      undoTimer.current = window.setTimeout(clearUndo, Math.max(0, record.time + STAR_EARN_UNDO_MS - Date.now()))
+    })
     setError(result || '')
     if (!result) {
       setNote('')
       if (kind === 'adjust') {
+        clearUndo()
         const message = `已扣除 ${selectedAmount} 颗星星`
         setFeedback(message)
         onNotify(message)
       }
     }
   }
+  const undoEarn = () => {
+    const record = undoRef.current
+    if (!record) return
+    clearUndo()
+    const result = onAction({ type: 'undo-earn', id: jar.id, earnRecordId: record.id, time: Date.now() })
+    setError(result || '')
+    if (!result) {
+      setSuccessAmount(null)
+      const message = `已撤销增加 ${record.delta} 颗星星`
+      setFeedback(message)
+      onNotify(message)
+    }
+  }
   const redeem = () => {
-    if (!window.confirm(redeemNotice(jar))) return
+    if (Date.now() < lockUntil.current || !window.confirm(redeemNotice(jar))) return
     setFeedback('')
     const result = onAction({ type: 'redeem', id: jar.id, recordId: id(), time: Date.now() })
     setError(result || '')
@@ -208,7 +256,7 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   }
   return <>
     <div className="star-detail-hero"><StarJarArt jar={jar} drop={drop} /><div><strong>{jar.points} <small>/ {jar.target} 颗</small></strong><progress max={jar.target} value={Math.min(jar.points, jar.target)} aria-label="收集进度" /><p>集满奖励：{jar.reward}</p><span>{jar.points >= jar.target ? '星星罐已集满！' : `再收集 ${jar.target - jar.points} 颗就能兑换`}</span></div></div>
-    {jar.points >= jar.target && <button type="button" className="star-primary star-redeem-wide" onClick={redeem}><Gift size={18} /> 兑换奖励</button>}
+    {jar.points >= jar.target && <button type="button" className="star-primary star-redeem-wide" disabled={locked} onClick={redeem}><Gift size={18} /> 兑换奖励</button>}
     <div className="star-form">
       <label>本次增减星星数量<input ref={amountRef} type="number" inputMode="numeric" min={1} max={STAR_JAR_LIMITS.points} step={1} value={amount} placeholder="请输入星星数量" onChange={e => { setAmount(e.target.value); setError(''); setFeedback('') }} /></label>
       <div className="star-presets">{presets.map(n => <button type="button" key={n} aria-pressed={selectedAmount === n} onClick={() => { setAmount(String(n)); setError(''); setFeedback('') }}>{n} 颗</button>)}<button type="button" aria-pressed={!presets.includes(selectedAmount)} onClick={() => { if (presets.includes(selectedAmount)) setAmount(''); setError(''); setFeedback(''); amountRef.current?.focus() }}>自定义</button></div>
@@ -216,8 +264,10 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
       <label>记录原因（选填）<input value={note} maxLength={80} onChange={e => setNote(e.target.value)} placeholder="例如：主动完成阅读" /></label>
       {remaining === 0 ? <p className="star-capacity-note">{jar.points > jar.target ? '已集满，原有超额星星将在兑换后保留。' : '星星罐已集满，兑换后将收藏到已集满。'}</p> : Number(amount) > remaining ? <p className="star-capacity-note">本次最多增加 {remaining} 颗，超出部分不会计入。</p> : null}
       {error && <p className="star-form-error" role="alert">{error}</p>}
-      <div className="star-actions star-count-actions"><button type="button" className="star-secondary" onClick={() => change('adjust')}><Minus size={16} /><span>{validAmount ? `扣除 ${selectedAmount} 颗` : '扣除星星'}</span></button><button type="button" className="star-primary" disabled={remaining === 0} onClick={() => change('earn')}><Plus size={16} /><span>{earnAmount > 0 ? `增加 ${earnAmount} 颗` : '增加星星'}</span></button></div>
-      {feedback && <p className="star-action-feedback" role="status">{feedback}</p>}
+      <div className="star-actions star-count-actions"><button type="button" className="star-secondary" disabled={locked} onClick={() => change('adjust')}><Minus size={16} /><span>{validAmount ? `扣除 ${selectedAmount} 颗` : '扣除星星'}</span></button><button type="button" className="star-primary" data-success={locked && successAmount !== null ? 'true' : undefined} disabled={locked || remaining === 0} onClick={() => change('earn')}>{locked && successAmount !== null ? <Check size={16} /> : <Plus size={16} />}<span>{locked && successAmount !== null ? `已增加 ${successAmount} 颗` : earnAmount > 0 ? `增加 ${earnAmount} 颗` : '增加星星'}</span></button></div>
+      <div className="star-change-feedback" aria-live="polite">
+        {undoRecord ? <div className="star-undo-row"><span>已增加 {undoRecord.delta} 颗星星</span><button type="button" className="star-undo-button" onClick={undoEarn}>撤销</button></div> : feedback ? <p className="star-action-feedback">{feedback}</p> : null}
+      </div>
     </div>
     <h3 className="star-record-heading">最近记录</h3><Records records={records.slice(0, 12)} />
     <div className="star-management"><button type="button" onClick={onEdit}><Pencil size={16} /> 编辑星星罐</button><button type="button" onClick={() => {
@@ -267,17 +317,28 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
   const today = earnedToday(state, day)
   const completedCount = completedStarJars(state).length
   const currentJar = panel && 'jarId' in panel ? state.jars.find(jar => jar.id === panel.jarId) : undefined
-  const act = (action: StarJarAction) => {
+  const act = (action: StarJarAction, onEarn?: (record: StarRecord) => void) => {
     try {
       const next = dispatch(action)
       if (action.type === 'earn') {
-        const actual = next.records.find(record => record.id === action.recordId)?.delta ?? 0
-        if (actual <= 0) return null
+        const record = next.records.find(record => record.id === action.recordId)
+        if (!record || record.delta <= 0) return null
+        const actual = record.delta
+        onEarn?.(record)
         const added = { jarId: action.id, id: action.recordId, amount: actual }
         setDrop(added)
         const pending = pendingDrop.current
         pendingDrop.current = { ...added, amount: added.amount + (pending?.jarId === action.id ? pending.amount : 0) }
         onNotify(actual < action.amount ? `已增加 ${actual} 颗，星星罐集满啦！` : '星星已放入罐子！')
+      } else if (action.type === 'undo-earn') {
+        setDrop(undefined)
+        setShelfDrop(undefined)
+        const pending = pendingDrop.current
+        const record = state.records.find(item => item.id === action.earnRecordId)
+        if (pending?.jarId === action.id) {
+          const remaining = Math.max(0, pending.amount - (record?.delta ?? pending.amount))
+          pendingDrop.current = remaining ? { ...pending, amount: remaining } : undefined
+        }
       } else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') {
         setDrop(undefined)
         setShelfDrop(undefined)

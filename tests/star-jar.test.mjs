@@ -167,3 +167,27 @@ test('delete one completed collection by redemption id without changing the ledg
   assert.throws(() => parseStarJarState(JSON.stringify({...next,deletedCompletedIds:['r1']})))
   assert.throws(() => parseStarJarState(JSON.stringify({...next,deletedCompletedIds:['r2','r2']})))
 })
+
+test('undo removes exactly the actual award and its record, including a capped award', () => {
+  const before = award(create(emptyStarJarState()), 198)
+  const state = award(before, 10, 'a', 'r2')
+  const next = apply(state, {type:'undo-earn', id:'a', earnRecordId:'r2', time:time+4999})
+  assert.deepEqual(next, before)
+  assert.equal(earnedToday(next, day),198)
+  assert.deepEqual(parseStarJarState(JSON.stringify(next)), next)
+  assert.throws(() => apply(next, {type:'undo-earn', id:'a', earnRecordId:'r2', time:time+4999}))
+})
+test('undo expires and rejects changed, redeemed, or unrelated records', () => {
+  const state = award(create(create(emptyStarJarState()), 'b'), 5)
+  const undo = {type:'undo-earn', id:'a', earnRecordId:'r1', time:time+100}
+  assert.throws(() => apply(state, {...undo,time:time+5000}), /超过撤销时间/)
+  assert.throws(() => apply(state, {...undo,time:time-1}))
+  assert.throws(() => apply(state, {...undo,id:'b'}))
+  const adjusted = apply(state,{type:'adjust',id:'a',amount:1,recordId:'r2',time:time+50})
+  assert.throws(() => apply(adjusted, undo), /记录已变更/)
+  const other = award(state, 7, 'b', 'r3')
+  assert.deepEqual(apply(other,undo).jars.map(j=>j.points),[0,7])
+  const full = award(state,200,'a','r4')
+  const redeemed = apply(full,{type:'redeem',id:'a',recordId:'r5',time:time+50})
+  assert.throws(() => apply(redeemed,{...undo,earnRecordId:'r4'}))
+})
