@@ -207,10 +207,9 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   const validAmount = Number.isInteger(selectedAmount) && selectedAmount >= 1 && selectedAmount <= STAR_JAR_LIMITS.points
   const earnAmount = validAmount ? Math.min(selectedAmount, remaining) : 0
   const change = (kind: 'earn' | 'adjust') => {
-    if (Date.now() < lockUntil.current || (kind === 'earn' && remaining === 0)) return
+    if (!validAmount || Date.now() < lockUntil.current || (kind === 'earn' && remaining === 0)) return
     setError('')
     setFeedback('')
-    if (!validAmount) { setError('星星数量必须为正整数，且不能超过 1000000'); return }
     if (kind === 'adjust') {
       if (selectedAmount > jar.points) { setError(`当前只有 ${jar.points} 颗星星，不足以扣除 ${selectedAmount} 颗。`); return }
       if (!window.confirm(`确定从「${jar.name}」扣除 ${selectedAmount} 颗星星吗？`)) return
@@ -260,7 +259,6 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
     <div className="star-form">
       <label>本次增减星星数量<input ref={amountRef} type="number" inputMode="numeric" min={1} max={STAR_JAR_LIMITS.points} step={1} value={amount} placeholder="请输入星星数量" onChange={e => { setAmount(e.target.value); setError(''); setFeedback('') }} /></label>
       <div className="star-presets">{presets.map(n => <button type="button" key={n} aria-pressed={selectedAmount === n} onClick={() => { setAmount(String(n)); setError(''); setFeedback('') }}>{n} 颗</button>)}<button type="button" aria-pressed={!presets.includes(selectedAmount)} onClick={() => { if (presets.includes(selectedAmount)) setAmount(''); setError(''); setFeedback(''); amountRef.current?.focus() }}>自定义</button></div>
-      <p className="star-capacity-note">可选择快捷数量，或直接输入自定义数量。</p>
       <label>记录原因（选填）<input value={note} maxLength={80} onChange={e => setNote(e.target.value)} placeholder="例如：主动完成阅读" /></label>
       {remaining === 0 ? <p className="star-capacity-note">{jar.points > jar.target ? '已集满，原有超额星星将在兑换后保留。' : '星星罐已集满，兑换后将收藏到已集满。'}</p> : Number(amount) > remaining ? <p className="star-capacity-note">本次最多增加 {remaining} 颗，超出部分不会计入。</p> : null}
       {error && <p className="star-form-error" role="alert">{error}</p>}
