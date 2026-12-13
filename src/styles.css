@@ -5153,11 +5153,23 @@ input:focus-visible {
 .star-task-checklist { margin-bottom: 14px; }
 .star-task-checklist button { background: #fff2d8; color: #85491b; box-shadow: inset 0 0 0 1px #efdbad; }
 .star-task-checklist button[aria-pressed=true] { background: #eff5df; color: #55752b; box-shadow: inset 0 0 0 1px #dce4bd; }
-.star-token-drop-extra, .star-jar-art-before { opacity: 0; }
+.star-token-drop-extra, .star-token-rise, .star-jar-art-before { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .star-jar-filled { animation: star-jar-glow 2.8s ease-in-out infinite; }
   .star-token-drop { animation: star-token-fall 680ms cubic-bezier(.4, .02, .5, 1) both; }
   .star-token-drop-extra { animation: star-token-extra 680ms ease-in both; }
+  .star-token-rise { transform-box: fill-box; transform-origin: center; animation: star-token-rise 840ms cubic-bezier(.22,.65,.32,1) both; }
+  .star-jar-art-before.star-jar-art-removing { animation: star-art-remove-out 680ms ease-out both; }
+  .star-jar-art-after.star-jar-art-removing { animation: star-art-remove-in 680ms ease-out both; }
+  @keyframes star-token-rise {
+    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
+    12% { opacity: 1; }
+    38% { transform: translate(0, -55px) scale(1); opacity: 1; }
+    72% { transform: translate(5px, -145px) scale(.86); opacity: .9; }
+    100% { transform: translate(12px, -205px) scale(.42); opacity: 0; }
+  }
+  @keyframes star-art-remove-out { 0%, 18% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes star-art-remove-in { 0%, 18% { opacity: 0; } 100% { opacity: 1; } }
   .star-jar-art-before { animation: star-art-out 780ms linear both; }
   .star-jar-art-after { animation: star-art-in 780ms linear both; }
   @keyframes star-art-out { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
