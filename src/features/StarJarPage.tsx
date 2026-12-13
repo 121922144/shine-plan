@@ -158,14 +158,18 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
         </g>)}
       </defs>
       {stages.map(sprite)}
-      {activeDrop && <g clipPath={removing ? undefined : `url(#${uid}-interior)`}>
-        {Array.from({ length: Math.min(2, Math.abs(activeDrop.amount)) }, (_, i) => <g key={activeDrop.id + '-' + i}
-          className={removing ? 'star-token-rise' : 'star-token-drop-extra'}
+      {activeDrop && !removing && <g clipPath={`url(#${uid}-interior)`}>
+        {Array.from({ length: Math.min(2, activeDrop.amount) }, (_, i) => <g key={activeDrop.id + '-' + i}
+          className="star-token-drop-extra"
           style={{ '--fall-distance': '-200px', animationDelay: `${i * 95}ms` } as CSSProperties}>
           <image className="star-pile-token" href={token} x={i === 0 ? 130 : 171} y={i === 0 ? 248 : 220} width="124" height="124" />
         </g>)}
       </g>}
     </svg>
+    {activeDrop && removing && <span className="star-removal-effect" key={activeDrop.id}>
+      {Array.from({ length: Math.min(2, Math.abs(activeDrop.amount)) }, (_, i) => <img key={i} className="star-removal-token" src={token} alt="" draggable={false} />)}
+      <span className="star-removal-count">−{Math.abs(activeDrop.amount)}</span>
+    </span>}
   </span>
 }
 
@@ -295,12 +299,12 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
   const pendingDrop = useRef<StarDrop | undefined>(undefined)
   useEffect(() => {
     if (!drop) return
-    const timer = window.setTimeout(() => setDrop(undefined), 1150)
+    const timer = window.setTimeout(() => setDrop(undefined), drop.amount < 0 ? 1650 : 1150)
     return () => window.clearTimeout(timer)
   }, [drop])
   useEffect(() => {
     if (!shelfDrop) return
-    const timer = window.setTimeout(() => setShelfDrop(undefined), 1150)
+    const timer = window.setTimeout(() => setShelfDrop(undefined), shelfDrop.amount < 0 ? 1650 : 1150)
     return () => window.clearTimeout(timer)
   }, [shelfDrop])
   const closePanel = () => {
