@@ -1150,6 +1150,10 @@ input:focus-visible {
   color: #3fa7dd;
   background: #ecf8ff;
 }
+.setting-icon.schedule-backup-icon {
+  color: #389b88;
+  background: #e8f6ef;
+}
 
 .toggle {
   width: 48px;
@@ -4699,6 +4703,9 @@ input:focus-visible {
 
 .settings-skeleton .settings-skeleton-icon.yellow {
   background-image: linear-gradient(100deg, #fff3dc 25%, #fffaf0 42%, #fff3dc 60%);
+}
+.settings-skeleton .settings-skeleton-icon.schedule-backup-icon {
+  background-image: linear-gradient(100deg, #e1f2e9 25%, #f4fbf7 42%, #e1f2e9 60%);
 }
 
 .settings-skeleton-copy {

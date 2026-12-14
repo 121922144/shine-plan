@@ -1,5 +1,5 @@
 type Control = 'toggle' | 'time' | 'test' | 'backup' | 'link' | 'sync'
-type SettingTone = 'blue' | 'yellow'
+type SettingTone = 'blue' | 'yellow' | 'schedule-backup-icon'
 
 function SettingSkeletonRow({ control, tone = 'blue', subtitle = true }: {
   control: Control
@@ -55,8 +55,8 @@ export function SettingsSkeleton() {
           <SettingSkeletonRow control="link" />
           <h2 className="settings-group-title">数据</h2>
           <SettingSkeletonRow control="sync" />
-          <SettingSkeletonRow control="link" />
-          <SettingSkeletonRow control="link" />
+          <SettingSkeletonRow control="link" tone="schedule-backup-icon" />
+          <SettingSkeletonRow control="link" tone="yellow" />
         </div>
 
         <div className="danger-action settings-skeleton-danger">

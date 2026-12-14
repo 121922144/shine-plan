@@ -2,7 +2,7 @@
 import { AppDialog } from '../components/common/AppDialog'
 
 import { useEffect, useRef, useState } from 'react'
-import { Archive, ChevronDown, ChevronRight, Cloud, Copy, Eye, EyeOff, History, X } from 'lucide-react'
+import { Archive, CalendarDays, ChevronDown, ChevronRight, Copy, Eye, EyeOff, History, X } from 'lucide-react'
 import { DAY_NAMES, type Slot } from '../domain'
 import { courseTimeLabel } from '../coursePresentation'
 
@@ -239,7 +239,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
   if (isAccount) return <>
     <article className="settings-card schedule-backup-card">
       <button type="button" className="setting-row backup-panel-trigger" aria-haspopup="dialog" onClick={() => { setRefresh(value => value + 1); dialogRef.current?.showModal(); dialogRef.current?.querySelector<HTMLElement>('#backup-panel-title')?.focus({ preventScroll: true }) }}>
-        <span className="setting-icon blue"><Cloud /></span>
+        <span className="setting-icon schedule-backup-icon"><CalendarDays /></span>
         <div><h3>课表备份与恢复</h3><p>{status}</p></div>
         <ChevronRight aria-hidden="true" />
       </button>
@@ -249,7 +249,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
 
   return <><article className="settings-card schedule-backup-card">
     <div className="setting-row">
-      <span className="setting-icon blue"><Cloud /></span>
+      <span className="setting-icon schedule-backup-icon"><CalendarDays /></span>
       <div><h3>课表备份与恢复</h3><p>{status}</p></div>
       <button type="button" className="backup-action-button" disabled={createDisabled} onClick={create}>{busy ? '处理中…' : info ? '更新备份' : '备份课表'}</button>
     </div>

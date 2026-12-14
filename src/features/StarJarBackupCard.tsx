@@ -1,7 +1,7 @@
 'use client'
 import { AppDialog } from '../components/common/AppDialog'
 import { useEffect, useRef, useState } from 'react'
-import { Archive, ChevronRight, Cloud, History, X } from 'lucide-react'
+import { Archive, ChevronRight, History, Star, X } from 'lucide-react'
 import type { StarJarStore, StarJarBackupPreview } from './useStarJars'
 import { jarArtLevel, type StarJarState } from './starJarState'
 
@@ -56,7 +56,7 @@ export function StarJarBackupCard({ store, account }: { store: StarJarStore; acc
       <button type="button" className="setting-row backup-panel-trigger" aria-haspopup="dialog" onClick={() => {
         setFeedback(''); setFailed(false); dialogRef.current?.showModal(); titleRef.current?.focus({ preventScroll: true })
       }}>
-        <span className="setting-icon blue"><Cloud /></span>
+        <span className="setting-icon yellow"><Star /></span>
         <div><h3>星星罐备份与同步</h3><p role="status">{syncLabel}</p></div>
         <ChevronRight aria-hidden="true" />
       </button>
