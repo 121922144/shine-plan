@@ -50,7 +50,6 @@ export function SettingsSkeleton() {
         </div>
 
         <div className="settings-actions">
-          <SettingSkeletonRow control="link" subtitle={false} />
           <h2 className="settings-group-title">在手机上使用</h2>
           <SettingSkeletonRow control="link" />
           <h2 className="settings-group-title">数据</h2>

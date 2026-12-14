@@ -370,7 +370,7 @@ export default function HomeApp() {
       // Request permission directly from the user gesture (required by iOS Home Screen apps).
       if (await Notification.requestPermission() !== 'granted') throw new Error('需要允许通知才能提醒你')
       const config = await apiRequest<{ pushAvailable: boolean; vapidPublicKey: string }>('/api/config')
-      if (!config.pushAvailable || !config.vapidPublicKey) throw new Error('后台推送密钥尚未配置，可先使用「添加到系统日历」')
+      if (!config.pushAvailable || !config.vapidPublicKey) throw new Error('后台推送服务尚未配置，请稍后重试')
       const token = await ensureDeviceToken()
       const registration = await navigator.serviceWorker.ready
       const existing = await registration.pushManager.getSubscription()
@@ -478,14 +478,6 @@ export default function HomeApp() {
     showToast('请在浏览器菜单中选择“添加到主屏幕”')
   }
 
-  const downloadCalendar = () => {
-    const [hour, minute] = reminder.time.split(':').map(Number)
-    const start = new Date(); start.setDate(start.getDate() + 1); start.setHours(hour, minute, 0, 0)
-    const stamp = start.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-    const end = new Date(start.getTime() + 600000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Shine Plan//CN', 'BEGIN:VEVENT', `UID:${uid()}@bag-plan`, `DTSTART:${stamp}`, `DTEND:${end}`, 'RRULE:FREQ=DAILY', 'SUMMARY:查看明天课程', 'DESCRIPTION:打开“闪闪计划”查看明天的课程和临时提醒。', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:该查看明天的课程啦', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); link.download = '闪闪计划-每日课程提醒.ics'; link.click(); URL.revokeObjectURL(link.href); showToast('日历提醒已生成')
-  }
 
   return (
     <div className={`app-shell${starOpen ? ' star-treehouse-active' : tab === 'home' ? ' shine-home-active' : ''}`}>
@@ -494,7 +486,7 @@ export default function HomeApp() {
           {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
-              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onCalendar={downloadCalendar} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} starStore={starStore} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
+              {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} starStore={starStore} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} onReset={() => { if (!window.confirm(accountId ? '确定清空当前课程和日期提醒吗？账号的其他设备也将同步清空课表，已创建的备份不受影响。' : '确定清空当前课程和日期提醒吗？此操作不会删除已创建的课表备份。')) return; setSlots([]); setNotes([]); showToast('数据已清空') }} />}
             </Suspense>
           )}
         </div>

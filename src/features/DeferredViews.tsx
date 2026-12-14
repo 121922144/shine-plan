@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   BellRing,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -295,7 +294,6 @@ export function SettingsPage({
   onDisable,
   onTestReminder,
   testSending,
-  onCalendar,
   onInstall,
   onReset,
   backupActions,
@@ -313,7 +311,6 @@ export function SettingsPage({
   onDisable: () => void;
   onTestReminder: () => void;
   testSending: boolean;
-  onCalendar: () => void;
   onInstall: () => void;
   onReset: () => void;
   backupActions: BackupActions;
@@ -407,21 +404,12 @@ export function SettingsPage({
             {reminder.enabled
               ? `通知订阅已开启${reminder.lastSent ? `，最近发送于 ${reminder.lastSent}` : ""}。每日定时发送需完成调度配置。`
               : reminderNeedsSetup
-                ? "当前预览版还没有连接独立的后台提醒服务。可以先使用下方「添加到系统日历」，或等待后端配置完成。"
+                ? "当前尚未连接后台提醒服务，请在服务配置完成后重试。"
                 : "后台推送尚未开启，开启每日提醒后可收到课程通知。"}
           </span>
         </div>
 
         <div className="settings-actions">
-          <button className="setting-action" onClick={onCalendar}>
-            <span className="setting-icon calendar">
-              <CalendarDays />
-            </span>
-            <div>
-              <h3>添加到系统日历</h3>
-            </div>
-            <ChevronRight />
-          </button>
           <h2 className="settings-group-title">在手机上使用</h2>
           <button className="setting-action" onClick={onInstall}>
             <span className="setting-icon mint">
