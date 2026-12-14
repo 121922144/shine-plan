@@ -378,23 +378,25 @@ export function SettingsPage({
                   }
                 />
               </label>
-              <div className="setting-row">
-                <span className="setting-icon blue"><BellRing /></span>
-                <div>
-                  <h3>测试通知</h3>
-                  <p>立即推送明天的课程与放学时间</p>
+              {import.meta.env.VITE_SHOW_TEST_NOTIFICATION === true && (
+                <div className="setting-row">
+                  <span className="setting-icon blue"><BellRing /></span>
+                  <div>
+                    <h3>测试通知</h3>
+                    <p>立即推送明天的课程与放学时间</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="reminder-test-button"
+                    data-action="send-test-notification"
+                    disabled={testSending}
+                    aria-busy={testSending}
+                    onClick={event => { event.stopPropagation(); onTestReminder() }}
+                  >
+                    {testSending ? '发送中…' : '发送测试通知'}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="reminder-test-button"
-                  data-action="send-test-notification"
-                  disabled={testSending}
-                  aria-busy={testSending}
-                  onClick={event => { event.stopPropagation(); onTestReminder() }}
-                >
-                  {testSending ? '发送中…' : '发送测试通知'}
-                </button>
-              </div>
+              )}
             </div>
           </article>
         </div>

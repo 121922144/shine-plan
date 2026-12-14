@@ -36,7 +36,7 @@ export function SettingsSkeleton() {
             <div className="settings-list">
               <SettingSkeletonRow control="toggle" />
               <SettingSkeletonRow control="time" tone="yellow" />
-              <SettingSkeletonRow control="test" />
+              {import.meta.env.VITE_SHOW_TEST_NOTIFICATION === true && <SettingSkeletonRow control="test" />}
             </div>
           </article>
         </div>
