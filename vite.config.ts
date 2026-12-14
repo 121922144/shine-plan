@@ -34,8 +34,16 @@ export default defineConfig(async ({ command, mode }) => {
     }))
   }
 
+  // Keep the test-push entry available in preview/development, not production.
+  // If Vercel environment metadata is unavailable, default to hiding it on hosted builds.
+  const showTestNotification = !isVercelBuild || process.env.VERCEL_ENV === 'preview'
+    || (!process.env.VERCEL_ENV && process.env.VERCEL_GIT_COMMIT_REF === 'feat/dismissal-reminders')
+
   return {
     plugins,
+    define: {
+      'import.meta.env.VITE_SHOW_TEST_NOTIFICATION': JSON.stringify(showTestNotification),
+    },
     resolve: useCloudflareRuntime ? undefined : {
       alias: {
         'cloudflare:workers': fileURLToPath(new URL('./db/cloudflare-workers.dev.ts', import.meta.url)),
