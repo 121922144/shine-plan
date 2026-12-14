@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
-import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt, courseTimeLabel } from "../coursePresentation";
+import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt } from "../coursePresentation";
 import { ScheduleBackupCard, type BackupActions } from "./ScheduleBackupCard";
 import { StarJarBackupCard } from "./StarJarBackupCard";
 import type { StarJarStore } from "./useStarJars";
@@ -155,7 +155,6 @@ export function SchedulePage({
   const selectedSlots = slots.filter(
     (slot) => slot.day === day && slot.name.trim().length > 0,
   );
-  const savedTimeCount = selectedSlots.filter((slot) => Boolean(courseTimeLabel(slot))).length;
   const isToday = sameDate(selectedDate, today);
   const selectedLabel = isToday ? "今天" : DAYS[day];
 
@@ -220,9 +219,7 @@ export function SchedulePage({
               {selectedLabel} · {selectedDate.getMonth() + 1}月
               {selectedDate.getDate()}日
             </h2>
-            <p>{isSchoolDay
-              ? `课程和时间均可修改 · 本日已设时间 ${savedTimeCount}/${selectedSlots.length} 节`
-              : "周末休息一下吧"}</p>
+            {!isSchoolDay && <p>周末休息一下吧</p>}
           </div>
           <div className="schedule-section-actions">
             <span className="schedule-section-count">
@@ -241,7 +238,6 @@ export function SchedulePage({
 
         {isSchoolDay && selectedSlots.length > 0 && (
           <div className="schedule-time-batch">
-            <span>只同步时间，课程名称不变</span>
             <button
               className="schedule-time-batch-button"
               type="button"

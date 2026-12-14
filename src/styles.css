@@ -4522,20 +4522,10 @@ input:focus-visible {
 .schedule-time-batch {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 2px 12px;
-  padding: 8px 12px;
-  border: 1px solid #e4eff6;
-  border-radius: 14px;
-  background: #f4faff;
-}
-
-.schedule-time-batch > span {
-  color: #7794a8;
-  font-size: 11px;
-  line-height: 1.5;
+  margin: 0 5px 12px;
 }
 
 .schedule-time-batch-button {
@@ -4579,14 +4569,6 @@ input:focus-visible {
 }
 
 @media (max-width: 380px) {
-  .schedule-time-batch {
-    justify-content: flex-end;
-  }
-
-  .schedule-time-batch > span {
-    flex: 1 1 100%;
-  }
-
   .schedule-time-editor-actions button {
     padding-inline: 10px;
   }
