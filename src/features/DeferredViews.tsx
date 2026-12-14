@@ -11,7 +11,6 @@ import {
   Download,
   RefreshCw,
   Sparkles,
-  Trash2,
 } from "lucide-react";
 import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
@@ -295,7 +294,6 @@ export function SettingsPage({
   onTestReminder,
   testSending,
   onInstall,
-  onReset,
   backupActions,
   accountCard,
   accountScope,
@@ -312,7 +310,6 @@ export function SettingsPage({
   onTestReminder: () => void;
   testSending: boolean;
   onInstall: () => void;
-  onReset: () => void;
   backupActions: BackupActions;
   accountCard: React.ReactNode;
   accountScope: string;
@@ -323,7 +320,6 @@ export function SettingsPage({
   isStandalone: boolean;
 }) {
   const cloudOnline = cloudStatus.includes("已同步");
-  const reminderNeedsSetup = pushStatus.includes("未配置提醒服务");
 
   return (
     <section className="settings-page">
@@ -398,17 +394,6 @@ export function SettingsPage({
           </article>
         </div>
 
-        <div className="settings-push-status" role="status">
-          <BellRing />
-          <span>
-            {reminder.enabled
-              ? `通知订阅已开启${reminder.lastSent ? `，最近发送于 ${reminder.lastSent}` : ""}。每日定时发送需完成调度配置。`
-              : reminderNeedsSetup
-                ? "当前尚未连接后台提醒服务，请在服务配置完成后重试。"
-                : "后台推送尚未开启，开启每日提醒后可收到课程通知。"}
-          </span>
-        </div>
-
         <div className="settings-actions">
           <h2 className="settings-group-title">在手机上使用</h2>
           <button className="setting-action" onClick={onInstall}>
@@ -446,10 +431,6 @@ export function SettingsPage({
           <StarJarBackupCard key={'star-' + accountScope} store={starStore} account={accountScope !== 'anonymous'} />
         </div>
 
-        <button className="danger-action" onClick={onReset}>
-          <Trash2 size={18} />
-          清空课程与日期提醒
-        </button>
         <p className="local-note">
           {accountScope !== "anonymous"
             ? "课程表图片不会上传；登录后课表通过账号同步，日期提醒及推送设置仍按设备保存。"

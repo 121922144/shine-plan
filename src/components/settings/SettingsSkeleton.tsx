@@ -41,14 +41,6 @@ export function SettingsSkeleton() {
           </article>
         </div>
 
-        <div className="settings-push-status">
-          <span className="settings-skeleton-fill settings-skeleton-status-icon" />
-          <div className="settings-skeleton-copy">
-            <span className="settings-skeleton-fill settings-skeleton-status-line" />
-            <span className="settings-skeleton-fill settings-skeleton-status-line short" />
-          </div>
-        </div>
-
         <div className="settings-actions">
           <h2 className="settings-group-title">在手机上使用</h2>
           <SettingSkeletonRow control="link" />
@@ -58,9 +50,6 @@ export function SettingsSkeleton() {
           <SettingSkeletonRow control="link" tone="yellow" />
         </div>
 
-        <div className="danger-action settings-skeleton-danger">
-          <span className="settings-skeleton-fill settings-skeleton-danger-line" />
-        </div>
         <div className="settings-skeleton-copy settings-skeleton-note">
           <span className="settings-skeleton-fill settings-skeleton-status-line" />
           <span className="settings-skeleton-fill settings-skeleton-status-line short" />
