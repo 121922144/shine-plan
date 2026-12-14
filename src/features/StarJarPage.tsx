@@ -117,6 +117,7 @@ function StarCollection({ state, onAction }: { state: StarJarStore['state']; onA
     </div>
   </>
 }
+// Signed amount: positive stars fall in, negative stars float out.
 type StarDrop = { jarId: string; id: string; amount: number }
 
 // These eight illustrated sprites share the same 384 × 432 artboard. The
@@ -128,11 +129,12 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
   const full = jar.points >= jar.target
   const activeDrop = drop?.jarId === jar.id ? drop : undefined
   const beforeStage = activeDrop ? jarArtLevel({ ...jar, points: Math.max(0, jar.points - activeDrop.amount) }) : stage
+  const removing = (activeDrop?.amount ?? 0) < 0
   const changedStage = activeDrop && beforeStage !== stage
   const stages = changedStage ? [beforeStage, stage] : [stage]
   const token = ASSETS + 'star-token.webp'
   const sprite = (level: JarArtLevel, position: number) => <image key={level}
-    className={changedStage ? (position === 0 ? 'star-jar-art-before' : 'star-jar-art-after') : undefined}
+    className={changedStage ? (position === 0 ? 'star-jar-art-before' : 'star-jar-art-after') + (removing ? ' star-jar-art-removing' : '') : undefined}
     href={jarArtUrl(level)} width="384" height="432"
     mask={level < 100 ? `url(#${uid}-glass-mask-${level})` : undefined} />
   return <span className={`star-jar-visual ${className}${full ? ' star-jar-filled' : ''}`} aria-hidden="true" data-art-stage={stage}>
@@ -156,7 +158,7 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
         </g>)}
       </defs>
       {stages.map(sprite)}
-      {activeDrop && <g clipPath={`url(#${uid}-interior)`}>
+      {activeDrop && !removing && <g clipPath={`url(#${uid}-interior)`}>
         {Array.from({ length: Math.min(2, activeDrop.amount) }, (_, i) => <g key={activeDrop.id + '-' + i}
           className="star-token-drop-extra"
           style={{ '--fall-distance': '-200px', animationDelay: `${i * 95}ms` } as CSSProperties}>
@@ -164,6 +166,10 @@ function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDr
         </g>)}
       </g>}
     </svg>
+    {activeDrop && removing && <span className="star-removal-effect" key={activeDrop.id}>
+      {Array.from({ length: Math.min(2, Math.abs(activeDrop.amount)) }, (_, i) => <img key={i} className="star-removal-token" src={token} alt="" draggable={false} />)}
+      <span className="star-removal-count">−{Math.abs(activeDrop.amount)}</span>
+    </span>}
   </span>
 }
 
@@ -287,18 +293,18 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
     return () => { cancelled = true }
   }, [artAttempt])
   // The modal and shelf have independent playback lifetimes. Accumulate
-  // successfully saved rewards until the detail dialog is dismissed.
+  // successfully saved signed changes until the detail dialog is dismissed.
   const [drop, setDrop] = useState<StarDrop>()
   const [shelfDrop, setShelfDrop] = useState<StarDrop>()
   const pendingDrop = useRef<StarDrop | undefined>(undefined)
   useEffect(() => {
     if (!drop) return
-    const timer = window.setTimeout(() => setDrop(undefined), 1150)
+    const timer = window.setTimeout(() => setDrop(undefined), drop.amount < 0 ? 1650 : 1150)
     return () => window.clearTimeout(timer)
   }, [drop])
   useEffect(() => {
     if (!shelfDrop) return
-    const timer = window.setTimeout(() => setShelfDrop(undefined), 1150)
+    const timer = window.setTimeout(() => setShelfDrop(undefined), shelfDrop.amount < 0 ? 1650 : 1150)
     return () => window.clearTimeout(timer)
   }, [shelfDrop])
   const closePanel = () => {
@@ -306,44 +312,38 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
     pendingDrop.current = undefined
     setPanel(null)
     setDrop(undefined)
-    if (pending && pending.amount > 0) setShelfDrop(pending)
+    if (pending && pending.amount !== 0) setShelfDrop(pending)
   }
   const { state, ready, error, dispatch } = store
   const today = earnedToday(state, day)
   const completedCount = completedStarJars(state).length
   const currentJar = panel && 'jarId' in panel ? state.jars.find(jar => jar.id === panel.jarId) : undefined
+  const animateChange = (change: StarDrop) => {
+    setDrop(change)
+    setShelfDrop(undefined)
+    const pending = pendingDrop.current
+    const amount = change.amount + (pending?.jarId === change.jarId ? pending.amount : 0)
+    pendingDrop.current = amount ? { ...change, amount } : undefined
+  }
   const act = (action: StarJarAction, onEarn?: (record: StarRecord) => void) => {
     try {
       const next = dispatch(action)
-      if (action.type === 'earn') {
+      if (action.type === 'earn' || action.type === 'adjust') {
         const record = next.records.find(record => record.id === action.recordId)
-        if (!record || record.delta <= 0) return null
-        const actual = record.delta
-        onEarn?.(record)
-        const added = { jarId: action.id, id: action.recordId, amount: actual }
-        setDrop(added)
-        const pending = pendingDrop.current
-        pendingDrop.current = { ...added, amount: added.amount + (pending?.jarId === action.id ? pending.amount : 0) }
-        if (!onEarn) onNotify(actual < action.amount ? `已增加 ${actual} 颗，星星罐集满啦！` : '星星已放入罐子！')
+        if (!record || !record.delta) return null
+        animateChange({ jarId: action.id, id: action.recordId, amount: record.delta })
+        if (action.type === 'earn') {
+          onEarn?.(record)
+          if (!onEarn) onNotify(record.delta < action.amount ? `已增加 ${record.delta} 颗，星星罐集满啦！` : '星星已放入罐子！')
+        }
       } else if (action.type === 'undo-earn') {
-        setDrop(undefined)
-        setShelfDrop(undefined)
-        const pending = pendingDrop.current
         const record = state.records.find(item => item.id === action.earnRecordId)
-        if (pending?.jarId === action.id) {
-          const remaining = Math.max(0, pending.amount - (record?.delta ?? pending.amount))
-          pendingDrop.current = remaining ? { ...pending, amount: remaining } : undefined
-        }
-      } else if (action.type === 'adjust' || action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') {
+        if (record && record.delta > 0) animateChange({ jarId: action.id, id: 'undo-' + record.id, amount: -record.delta })
+        else { setDrop(undefined); setShelfDrop(undefined) }
+      } else if (action.type === 'redeem' || action.type === 'edit' || action.type === 'delete') {
         setDrop(undefined)
         setShelfDrop(undefined)
-        const pending = pendingDrop.current
-        if (pending?.jarId === action.id) {
-          if (action.type === 'adjust') {
-            const remaining = Math.max(0, pending.amount - action.amount)
-            pendingDrop.current = remaining ? { ...pending, amount: remaining } : undefined
-          } else if (action.type === 'redeem' || action.type === 'delete') pendingDrop.current = undefined
-        }
+        if (pendingDrop.current?.jarId === action.id && action.type !== 'edit') pendingDrop.current = undefined
       }
       return null
     }
