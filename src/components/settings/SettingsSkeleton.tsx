@@ -44,6 +44,7 @@ export function SettingsSkeleton() {
         <div className="settings-actions">
           <h2 className="settings-group-title">在手机上使用</h2>
           <SettingSkeletonRow control="link" />
+          <SettingSkeletonRow control="link" tone="yellow" />
           <h2 className="settings-group-title">数据</h2>
           <SettingSkeletonRow control="sync" />
           <SettingSkeletonRow control="link" tone="schedule-backup-icon" />

@@ -17,6 +17,7 @@ import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
 import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt } from "../coursePresentation";
 import { ScheduleBackupCard, type BackupActions } from "./ScheduleBackupCard";
 import { StarJarBackupCard } from "./StarJarBackupCard";
+import { WidgetSetupCard } from "./WidgetSetupCard";
 import type { StarJarStore } from "./useStarJars";
 import { useCourseClock } from "../useCourseClock";
 import type { ReminderSettings, Slot } from "../domain";
@@ -406,6 +407,7 @@ export function SettingsPage({
             </div>
             <ChevronRight />
           </button>
+          <WidgetSetupCard key={accountScope} account={accountScope !== "anonymous"} />
           <h2 className="settings-group-title">数据</h2>
           <div className="setting-action static">
             <span className="setting-icon blue">
