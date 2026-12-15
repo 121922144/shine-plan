@@ -8,12 +8,19 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const lock = useRef(false)
   const codeRef = useRef<HTMLInputElement>(null)
+  const scriptRef = useRef<HTMLTextAreaElement>(null)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status | null>(null)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
   const [failed, setFailed] = useState(false)
+  const [script, setScript] = useState('')
+  const [scriptError, setScriptError] = useState(false)
+  const [scriptNotice, setScriptNotice] = useState('')
+  const [showScript, setShowScript] = useState(false)
+  const [scriptRetry, setScriptRetry] = useState(0)
+  const [sharing, setSharing] = useState(false)
   async function call(method: string) {
     const response = await fetch('/api/account/widget', { method, credentials: 'same-origin', cache: 'no-store' })
     const data = await response.json().catch(() => ({}))
@@ -29,6 +36,43 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
     })
     return () => { cancelled = true }
   }, [open, account])
+  // Fetch as text without navigating the standalone iOS web app to a file preview.
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    setScript(''); setScriptError(false); setScriptNotice(''); setShowScript(false)
+    fetch('/widgets/shine-timetable.js?v=52', { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('无法读取脚本')
+        const source = await response.text()
+        if (!source.includes('Script.setWidget(') || !source.includes('shine.timetable.widget.v1')) throw new Error('脚本格式不正确')
+        if (!controller.signal.aborted) setScript(source)
+      })
+      .catch(() => { if (!controller.signal.aborted) setScriptError(true) })
+    return () => controller.abort()
+  }, [open, scriptRetry])
+  const revealScript = () => {
+    setShowScript(true)
+    setScriptNotice('请长按脚本内容，选择全选并复制。')
+    requestAnimationFrame(() => { scriptRef.current?.focus(); scriptRef.current?.select() })
+  }
+  const copyScript = async () => {
+    if (!script) return
+    try {
+      await navigator.clipboard.writeText(script)
+      setScriptNotice('脚本已复制，可前往 Scriptable 粘贴到原脚本。')
+    } catch { revealScript() }
+  }
+  const scriptFile = script ? new File([script], '闪闪课表.js', { type: 'text/javascript' }) : null
+  const shareSupported = Boolean(scriptFile && typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [scriptFile] }))
+  const shareScript = async () => {
+    if (!scriptFile || !shareSupported || sharing) return
+    setSharing(true); setScriptNotice('')
+    try { await navigator.share({ files: [scriptFile] }) }
+    catch (error) {
+      if (!(error instanceof Error && error.name === 'AbortError')) setScriptNotice('无法分享文件，请使用复制脚本。')
+    } finally { setSharing(false) }
+  }
   const run = async (method: 'POST' | 'DELETE') => {
     if (lock.current || !account) return
     if (method === 'POST' && status?.active && !window.confirm('重新生成会使之前的连接码失效，是否继续？')) return
@@ -60,10 +104,19 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
       <div className="schedule-backup-details widget-setup-details">
         <ol>
           <li>从 App Store 安装 <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noreferrer">Scriptable</a>。</li>
-          <li><a href="/widgets/shine-timetable.js" download="闪闪课表.js">下载小组件脚本</a>，保存到「文件」中的 Scriptable 文件夹，或将脚本内容复制到新建脚本。</li>
+          <li>复制下方小组件脚本，打开 Scriptable，将原脚本内容全选后替换；首次安装可新建脚本。也可通过分享文件导入。</li>
           <li>生成并复制连接码，在 Scriptable 中运行脚本，选择「连接课表」，粘贴连接码。</li>
           <li>长按 iPhone 桌面，添加 Scriptable 小号组件，编辑组件并选择「闪闪课表」脚本。</li>
         </ol>
+        <div className="widget-script-actions">
+          <div className="backup-panel-actions">
+            <button type="button" className="backup-action-button backup-primary" disabled={!script} onClick={() => void copyScript()}><Copy size={16} /> {script ? '复制小组件脚本' : scriptError ? '脚本加载失败' : '正在读取脚本…'}</button>
+            {shareSupported && <button type="button" className="backup-action-button" disabled={sharing} onClick={() => void shareScript()}>分享脚本文件</button>}
+            {scriptError && <button type="button" className="backup-action-button" onClick={() => setScriptRetry(value => value + 1)}>重新读取</button>}
+          </div>
+          {scriptNotice && <p role="status">{scriptNotice}</p>}
+          {showScript && <textarea ref={scriptRef} aria-label="小组件脚本内容" readOnly value={script} onFocus={event => event.target.select()} spellCheck={false} autoCapitalize="none" rows={5} />}
+        </div>
         <p>需登录并同步账号课表。连接码仅能读取每日课程与时间，有效期 180 天；请勿分享。重新生成或停用会使旧码失效。</p>
         {account ? <>
           <p role="status">{status ? status.active ? '已启用 · 有效至 ' + new Date(status.expiresAt!).toLocaleDateString('zh-CN') : '未启用' : '正在读取连接状态…'}</p>
