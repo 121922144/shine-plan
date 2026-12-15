@@ -1,4 +1,4 @@
-const CACHE = 'bag-plan-v50'
+const CACHE = 'bag-plan-v51'
 const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-192x192.png', '/apple-touch-icon-180x180.png', '/backpack-mascot.png', '/home-hero-decorations.png?v=20260904-2']
 const IS_LOCAL_DEVELOPMENT = ['localhost', '127.0.0.1', '::1'].includes(self.location.hostname) && self.location.port === '5190'
 
@@ -36,7 +36,7 @@ async function updateCache(cache, request, preloadResponse) {
 self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/widgets/') || url.pathname === '/sw.js') return
 
   // RSC responses depend on the current app build and cannot be safely mixed
   // with an older document. Always let the browser fetch these directly.

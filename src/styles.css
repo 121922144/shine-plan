@@ -5451,3 +5451,7 @@ input:focus-visible {
 .widget-code { display: grid; gap: 8px; min-width: 0; }
 .widget-code label { font-size: 12px; color: #617c91; }
 .widget-code input { min-width: 0; width: 100%; padding: 10px; border: 1px solid #cde4f1; border-radius: 10px; background: #fff; font-size: 16px; color: #315979; }
+
+/* Scriptable export stays inside the existing setup dialog. */
+.widget-script-actions { display: grid; gap: 8px; min-width: 0; }
+.widget-script-actions textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #cde4f1; border-radius: 10px; background: #fff; font: 16px/1.4 monospace; color: #315979; resize: vertical; }
