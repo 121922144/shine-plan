@@ -130,14 +130,12 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
   const returnFromPreview = () => {
     setPreview(null)
     setMessage(''); setError(false)
-    if (!isAccount) dialogRef.current?.close()
   }
   const confirmRestore = () => perform(async () => {
     if (!preview || !mounted.current) return
     if (!readyRef.current) throw new Error('云端连接状态已改变，请重新同步后再恢复')
     actions.apply(preview.slots)
     setPreview(null); setRestoreCode('')
-    if (!isAccount) dialogRef.current?.close()
     setMessage(isAccount ? '课表已恢复，正在同步账号中的课表。' : '课表已恢复到本机，正在同步云端。')
   })
   const remove = () => perform(async () => {
@@ -151,7 +149,7 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
   }
   const closeDetails = () => {
     setPreview(null)
-    if (isAccount) { setAdvanced(false); setShowCode(false); setLegacyCode(''); setRestoreCode('') }
+    setAdvanced(false); setShowCode(false); setLegacyCode(''); setRestoreCode('')
   }
 
   const codeDetails = <>
@@ -207,24 +205,25 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
           <button type="button" className="backup-action-button backup-primary" disabled={busy || !actions.ready} onClick={() => void confirmRestore()}>确认恢复此备份</button>
         </div>
       </footer>
-    </> : isAccount ? <>
+    </> : <>
       <header className="backup-panel-header">
-        <div><h2 id="backup-panel-title" tabIndex={-1} autoFocus>课表备份与恢复</h2><p>备份跟随邮箱账号，换设备也能找回</p></div>
+        <div><h2 id="backup-panel-title" tabIndex={-1} autoFocus>课表备份与恢复</h2><p>{isAccount ? '备份跟随邮箱账号，换设备也能找回' : '匿名备份 · 使用恢复码找回课表'}</p></div>
         <button type="button" className="backup-panel-close" aria-label="关闭备份与恢复" disabled={busy} onClick={() => dialogRef.current?.close()}><X size={20} /></button>
       </header>
       <div className="schedule-backup-details">
         <div className="backup-snapshot">
           <span className="setting-icon blue"><Archive /></span>
-          <div><h3>{info && loaded ? `账号手动备份 · ${info.courseCount} 节课程` : loaded ? '还没有账号备份' : '账号备份'}</h3><p>{status}</p></div>
+          <div><h3>{info && loaded ? `${isAccount ? '账号' : '本设备'}手动备份 · ${info.courseCount} 节课程` : loaded ? '还没有备份' : isAccount ? '账号备份' : '本设备备份'}</h3><p>{status}</p></div>
         </div>
-        <p>备份保留课程名称、星期、节次及上下课时间。即使清空当前课表，仍可恢复已保存的备份。</p>
+        <p>备份保留课程名称、星期、节次及上下课时间。{!isAccount && '更新备份不会更换恢复码。'}</p>
         <div className="backup-panel-actions">
           <button type="button" className="backup-action-button" disabled={createDisabled} onClick={create}>{info ? '更新备份' : '备份当前课表'}</button>
-          <button type="button" className="backup-action-button backup-primary" disabled={!available || !info} onClick={() => void viewBackup(true)}><History size={16} /> 查看并恢复备份</button>
+          {isAccount && <button type="button" className="backup-action-button backup-primary" disabled={!available || !info} onClick={() => void viewBackup(true)}><History size={16} /> 查看并恢复备份</button>}
         </div>
-        {loaded && !info && <p className="backup-code-hint">{actions.courseCount ? '首次手动备份后即可通过账号查看和恢复，无需记住恢复码。' : '导入课表后即可创建备份。已有旧恢复码？可在下方找回历史课表。'}</p>}
-        {loaded && info && !code && <p className="backup-code-hint">可查看并恢复此账号备份。如需更新备份，请先在下方维护旧恢复码。</p>}
+        {isAccount && loaded && !info && <p className="backup-code-hint">{actions.courseCount ? '首次手动备份后即可通过账号查看和恢复，无需记住恢复码。' : '导入课表后即可创建备份。已有旧恢复码？可在下方找回历史课表。'}</p>}
+        {isAccount && loaded && info && !code && <p className="backup-code-hint">可查看并恢复此账号备份。如需更新备份，请先在下方维护旧恢复码。</p>}
         {feedback}
+        {isAccount ? <>
         <button type="button" className="backup-advanced-trigger" aria-expanded={advanced} aria-controls="backup-advanced-content" onClick={() => { setAdvanced(value => !value); setShowCode(false) }}>
           <span>恢复码与高级选项</span><ChevronDown size={17} aria-hidden="true" className={advanced ? 'expanded' : ''} />
         </button>
@@ -232,11 +231,16 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
           {codeDetails}
           {loaded && info && <button type="button" className="backup-delete-button" disabled={!available} onClick={remove}>删除账号备份</button>}
         </div>}
+        </> : <>
+          <p>也可登录邮箱账号，让课表在不同设备间自动同步。</p>
+          {codeDetails}
+          {loaded && info && <button type="button" className="backup-delete-button" disabled={!available} onClick={remove}>删除本设备的备份</button>}
+        </>}
       </div>
-    </> : null}
+    </>}
   </AppDialog>
 
-  if (isAccount) return <>
+  return <>
     <article className="settings-card schedule-backup-card">
       <button type="button" className="setting-row backup-panel-trigger" aria-haspopup="dialog" onClick={() => { setRefresh(value => value + 1); dialogRef.current?.showModal(); dialogRef.current?.querySelector<HTMLElement>('#backup-panel-title')?.focus({ preventScroll: true }) }}>
         <span className="setting-icon schedule-backup-icon"><CalendarDays /></span>
@@ -247,18 +251,4 @@ export function ScheduleBackupCard({ actions, scope = 'device' }: { actions: Bac
     {backupDialog}
   </>
 
-  return <><article className="settings-card schedule-backup-card">
-    <div className="setting-row">
-      <span className="setting-icon schedule-backup-icon"><CalendarDays /></span>
-      <div><h3>课表备份与恢复</h3><p>{status}</p></div>
-      <button type="button" className="backup-action-button" disabled={createDisabled} onClick={create}>{busy ? '处理中…' : info ? '更新备份' : '备份课表'}</button>
-    </div>
-    <div className="schedule-backup-details">
-      <p>保存课程名称、星期、节次及上下课时间。更新备份不会更换恢复码，清空当前课表不会删除备份。</p>
-      <p>也可在上方登录邮箱账号，让课表在不同设备间自动同步。</p>
-      {codeDetails}
-      {loaded && info && <button type="button" className="backup-delete-button" disabled={!available} onClick={remove}>删除本设备的备份</button>}
-      {feedback}
-    </div>
-  </article>{backupDialog}</>
 }

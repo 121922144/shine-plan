@@ -48,34 +48,34 @@ function text(stack, value, size, color, bold = false) {
   t.lineLimit = 1; t.minimumScaleFactor = .68;
   return t;
 }
-function shortened(name) {
-  const map = { "英语口语":"口语", "心理健康":"心理", "道德与法治":"道法", "信息技术":"信息", "班主任活动":"班会" };
-  return map[name] || name;
-}
+// Give the full subject name its own line instead of competing with HH:mm.
 function cell(row, course, active, nowText) {
   const box = row.addStack();
-  box.layoutHorizontally(); box.centerAlignContent();
-  box.size = new Size(0, 20); box.cornerRadius = 5; box.setPadding(2,3,2,3);
-  const ended = course && course.endTime && course.endTime <= nowText;
-  if (course && course.period === active) box.backgroundColor = new Color(C.accent);
-  if (course) {
-    const color = ended ? C.done : C.ink;
-    text(box, course.startTime || "--:--", 9, ended ? C.done : C.muted);
-    box.addSpacer(3);
-    text(box, shortened(course.name), 11, color, course.period === active);
-  }
-  box.addSpacer();
+  box.layoutVertically(); box.topAlignContent();
+  box.size = new Size(0, 23); box.cornerRadius = 5; box.setPadding(1,3,1,3); box.spacing = 0;
+  const timeRow = box.addStack(); timeRow.layoutHorizontally();
+  if (!course) { timeRow.addSpacer(); return box; }
+  const ended = course.endTime && course.endTime <= nowText;
+  if (course.period === active) box.backgroundColor = new Color(C.accent);
+  text(timeRow, course.startTime || "--:--", 8, ended ? C.done : C.muted);
+  timeRow.addSpacer(0);
+  const name = String(course.name).trim();
+  const length = Array.from(name).length;
+  const nameRow = box.addStack(); nameRow.layoutHorizontally();
+  const label = text(nameRow, name, length <= 6 ? 10 : length <= 9 ? 9 : 8, ended ? C.done : C.ink, course.period === active);
+  label.minimumScaleFactor = .55;
+  nameRow.addSpacer(0);
   return box;
 }
 function build(data, now, origin, demo = false) {
   const widget = new ListWidget();
-  widget.backgroundColor = new Color(C.bg); widget.setPadding(10,9,10,9); widget.spacing = 0;
+  widget.backgroundColor = new Color(C.bg); widget.setPadding(8,9,8,9); widget.spacing = 0;
   widget.url = origin || ORIGINS[0];
   widget.refreshAfterDate = new Date(now.getTime() + 15 * 60 * 1000);
   const head = widget.addStack(); head.centerAlignContent();
-  text(head,"今日课表",13,C.ink,true); head.addSpacer();
+  text(head,"今日课表",12,C.ink,true); head.addSpacer();
   text(head, (now.getMonth()+1)+"."+now.getDate()+" "+weekdays[now.getDay()],9,C.muted,true);
-  widget.addSpacer(6);
+  widget.addSpacer(3);
   if (data.error || !data.courses || !data.courses.length) {
     widget.addSpacer();
     const empty = widget.addStack(); empty.layoutVertically(); empty.centerAlignContent();
@@ -101,17 +101,17 @@ function build(data, now, origin, demo = false) {
   widget.addSpacer();
   const footer = widget.addStack(); footer.centerAlignContent();
   text(footer,demo?"示例 · 放学":data.stale?"离线 · 放学":"今日放学",10,C.muted);
-  footer.addSpacer(); text(footer,data.dismissal||"未设置",14,C.gold,true);
+  footer.addSpacer(); text(footer,data.dismissal||"未设置",13,C.gold,true);
   return widget;
 }
 function example(now) {
-  const values = [["08:20","09:00","语文"],["09:10","09:50","数学"],["10:10","10:50","英语"],["11:00","11:40","美术"],["14:00","14:40","体育"],["14:50","15:30","音乐"],["15:40","16:20","班会"]];
+  const values = [["08:20","09:00","语文"],["09:10","09:50","数学"],["10:10","10:50","英语"],["11:00","11:40","美术"],["14:00","14:40","体育"],["14:50","15:30","基本活动课程"],["15:40","16:20","创意美术活动"]];
   return { day:now.getDay(), courses:values.map((c,i)=>({period:i+1,startTime:c[0],endTime:c[1],name:c[2]})), dismissal:"16:20" };
 }
 async function main() {
   let c = read(KEY);
   if (config.runsInApp) {
-    const menu = new Alert(); menu.title="闪闪课表"; menu.message="连接账号课表，或先查看小号组件示例。";
+    const menu = new Alert(); menu.title="闪闪课表 v2"; menu.message="连接账号课表，或先查看小号组件示例。";
     menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addCancelAction("取消");
     const action = await menu.presentSheet();
     if (action < 0) return;
