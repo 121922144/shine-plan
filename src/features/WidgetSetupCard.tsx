@@ -41,7 +41,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
     if (!open) return
     const controller = new AbortController()
     setScript(''); setScriptError(false); setScriptNotice(''); setShowScript(false)
-    fetch('/widgets/shine-timetable.js?v=52', { cache: 'no-store', signal: controller.signal })
+    fetch('/widgets/shine-timetable.js?v=53', { cache: 'no-store', signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('无法读取脚本')
         const source = await response.text()
@@ -134,7 +134,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
           </div>}
         </> : <p>请先在设置页登录邮箱账号并同步课表。</p>}
         {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'backup-preview-warning' : 'backup-code-hint'}>{message}</p>}
-        <p>系统决定实际刷新频率，不能保证实时更新。测试站若有访问保护，Scriptable 无法直接读取，需要正式版开放该功能后使用。</p>
+        <p>系统决定实际刷新频率，不能保证实时更新。点击小组件不再主动打开网页，但 iOS 可能打开 Scriptable；可长按组件检查交互设置。测试站若有访问保护，Scriptable 无法直接读取，需要正式版开放该功能后使用。</p>
       </div>
     </AppDialog>
   </>

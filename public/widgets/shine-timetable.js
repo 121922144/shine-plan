@@ -81,7 +81,7 @@ function cell(row, course, active, nowText, columnWidth, rowHeight) {
 function build(data, now, origin, demo = false) {
   const widget = new ListWidget();
   widget.backgroundColor = new Color(C.bg); widget.setPadding(8,9,8,9); widget.spacing = 0;
-  widget.url = origin || ORIGINS[0];
+  // Do not launch a browser on tap; leave interaction to Scriptable/iOS.
   widget.refreshAfterDate = new Date(now.getTime() + 15 * 60 * 1000);
   const head = widget.addStack(); head.centerAlignContent();
   text(head,"今日课表",12,C.ink,true); head.addSpacer();
@@ -127,7 +127,7 @@ function example(now) {
 async function main() {
   let c = read(KEY);
   if (config.runsInApp) {
-    const menu = new Alert(); menu.title="闪闪课表 v3"; menu.message="连接账号课表，或先查看小号组件示例。";
+    const menu = new Alert(); menu.title="闪闪课表 v4"; menu.message="连接账号课表，或先查看小号组件示例。";
     menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addCancelAction("取消");
     const action = await menu.presentSheet();
     if (action < 0) return;
