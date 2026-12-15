@@ -1,5 +1,5 @@
 type Control = 'toggle' | 'time' | 'test' | 'backup' | 'link' | 'sync'
-type SettingTone = 'blue' | 'yellow'
+type SettingTone = 'blue' | 'yellow' | 'schedule-backup-icon'
 
 function SettingSkeletonRow({ control, tone = 'blue', subtitle = true }: {
   control: Control
@@ -41,27 +41,16 @@ export function SettingsSkeleton() {
           </article>
         </div>
 
-        <div className="settings-push-status">
-          <span className="settings-skeleton-fill settings-skeleton-status-icon" />
-          <div className="settings-skeleton-copy">
-            <span className="settings-skeleton-fill settings-skeleton-status-line" />
-            <span className="settings-skeleton-fill settings-skeleton-status-line short" />
-          </div>
-        </div>
-
         <div className="settings-actions">
-          <SettingSkeletonRow control="link" subtitle={false} />
           <h2 className="settings-group-title">在手机上使用</h2>
           <SettingSkeletonRow control="link" />
+          <SettingSkeletonRow control="link" tone="yellow" />
           <h2 className="settings-group-title">数据</h2>
           <SettingSkeletonRow control="sync" />
-          <SettingSkeletonRow control="link" />
-          <SettingSkeletonRow control="link" />
+          <SettingSkeletonRow control="link" tone="schedule-backup-icon" />
+          <SettingSkeletonRow control="link" tone="yellow" />
         </div>
 
-        <div className="danger-action settings-skeleton-danger">
-          <span className="settings-skeleton-fill settings-skeleton-danger-line" />
-        </div>
         <div className="settings-skeleton-copy settings-skeleton-note">
           <span className="settings-skeleton-fill settings-skeleton-status-line" />
           <span className="settings-skeleton-fill settings-skeleton-status-line short" />

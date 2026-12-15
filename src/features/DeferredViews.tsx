@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   BellRing,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -12,13 +11,13 @@ import {
   Download,
   RefreshCw,
   Sparkles,
-  Trash2,
 } from "lucide-react";
 import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
-import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt, courseTimeLabel } from "../coursePresentation";
+import { applyDayTimesToWeek, applyPeriodTimeToWeek, courseStatusAt } from "../coursePresentation";
 import { ScheduleBackupCard, type BackupActions } from "./ScheduleBackupCard";
 import { StarJarBackupCard } from "./StarJarBackupCard";
+import { WidgetSetupCard } from "./WidgetSetupCard";
 import type { StarJarStore } from "./useStarJars";
 import { useCourseClock } from "../useCourseClock";
 import type { ReminderSettings, Slot } from "../domain";
@@ -157,7 +156,6 @@ export function SchedulePage({
   const selectedSlots = slots.filter(
     (slot) => slot.day === day && slot.name.trim().length > 0,
   );
-  const savedTimeCount = selectedSlots.filter((slot) => Boolean(courseTimeLabel(slot))).length;
   const isToday = sameDate(selectedDate, today);
   const selectedLabel = isToday ? "今天" : DAYS[day];
 
@@ -222,9 +220,7 @@ export function SchedulePage({
               {selectedLabel} · {selectedDate.getMonth() + 1}月
               {selectedDate.getDate()}日
             </h2>
-            <p>{isSchoolDay
-              ? `课程和时间均可修改 · 本日已设时间 ${savedTimeCount}/${selectedSlots.length} 节`
-              : "周末休息一下吧"}</p>
+            {!isSchoolDay && <p>周末休息一下吧</p>}
           </div>
           <div className="schedule-section-actions">
             <span className="schedule-section-count">
@@ -243,7 +239,6 @@ export function SchedulePage({
 
         {isSchoolDay && selectedSlots.length > 0 && (
           <div className="schedule-time-batch">
-            <span>只同步时间，课程名称不变</span>
             <button
               className="schedule-time-batch-button"
               type="button"
@@ -295,9 +290,7 @@ export function SettingsPage({
   onDisable,
   onTestReminder,
   testSending,
-  onCalendar,
   onInstall,
-  onReset,
   backupActions,
   accountCard,
   accountScope,
@@ -313,9 +306,7 @@ export function SettingsPage({
   onDisable: () => void;
   onTestReminder: () => void;
   testSending: boolean;
-  onCalendar: () => void;
   onInstall: () => void;
-  onReset: () => void;
   backupActions: BackupActions;
   accountCard: React.ReactNode;
   accountScope: string;
@@ -326,7 +317,6 @@ export function SettingsPage({
   isStandalone: boolean;
 }) {
   const cloudOnline = cloudStatus.includes("已同步");
-  const reminderNeedsSetup = pushStatus.includes("未配置提醒服务");
 
   return (
     <section className="settings-page">
@@ -401,27 +391,7 @@ export function SettingsPage({
           </article>
         </div>
 
-        <div className="settings-push-status" role="status">
-          <BellRing />
-          <span>
-            {reminder.enabled
-              ? `通知订阅已开启${reminder.lastSent ? `，最近发送于 ${reminder.lastSent}` : ""}。每日定时发送需完成调度配置。`
-              : reminderNeedsSetup
-                ? "当前预览版还没有连接独立的后台提醒服务。可以先使用下方「添加到系统日历」，或等待后端配置完成。"
-                : "后台推送尚未开启，开启每日提醒后可收到课程通知。"}
-          </span>
-        </div>
-
         <div className="settings-actions">
-          <button className="setting-action" onClick={onCalendar}>
-            <span className="setting-icon calendar">
-              <CalendarDays />
-            </span>
-            <div>
-              <h3>添加到系统日历</h3>
-            </div>
-            <ChevronRight />
-          </button>
           <h2 className="settings-group-title">在手机上使用</h2>
           <button className="setting-action" onClick={onInstall}>
             <span className="setting-icon mint">
@@ -437,6 +407,7 @@ export function SettingsPage({
             </div>
             <ChevronRight />
           </button>
+          <WidgetSetupCard key={accountScope} account={accountScope !== "anonymous"} />
           <h2 className="settings-group-title">数据</h2>
           <div className="setting-action static">
             <span className="setting-icon blue">
@@ -458,10 +429,6 @@ export function SettingsPage({
           <StarJarBackupCard key={'star-' + accountScope} store={starStore} account={accountScope !== 'anonymous'} />
         </div>
 
-        <button className="danger-action" onClick={onReset}>
-          <Trash2 size={18} />
-          清空课程与日期提醒
-        </button>
         <p className="local-note">
           {accountScope !== "anonymous"
             ? "课程表图片不会上传；登录后课表通过账号同步，日期提醒及推送设置仍按设备保存。"

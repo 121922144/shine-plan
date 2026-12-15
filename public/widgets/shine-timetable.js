@@ -1,0 +1,134 @@
+// 闪闪课表 · Scriptable 小号桌面组件
+// 连接码从闪闪计划设置页生成。仅存入本机 Keychain，不写入脚本。
+// icon-color: deep-green; icon-glyph: calendar-alt;
+const KEY = "shine.timetable.widget.v1";
+const CACHE_KEY = KEY + ".cache";
+const ORIGINS = ["https://shine-plan.vercel.app", "https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app"];
+const C = { bg: "#FFF5DF", ink: "#6A4927", muted: "#977C54", done: "#AC9D85", line: "#E9D6B1", accent: "#F8E5AB", gold: "#99651C" };
+const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
+const weekdays = ["周日","周一","周二","周三","周四","周五","周六"];
+function read(key) { try { return Keychain.contains(key) ? JSON.parse(Keychain.get(key)) : null; } catch (_) { return null; } }
+function save(key, value) { try { Keychain.set(key, JSON.stringify(value)); } catch (_) {} }
+function remove(key) { if (Keychain.contains(key)) Keychain.remove(key); }
+function validConnection(c) { return c && ORIGINS.includes(c.origin) && /^[A-Za-z0-9_-]{43}$/.test(c.token); }
+function localKey(now) { return now.getFullYear() + "-" + (now.getMonth()+1) + "-" + now.getDate(); }
+function hhmm(now) { return String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0"); }
+function validPayload(p, day) {
+  return p && p.day === day && Array.isArray(p.courses) && p.courses.length <= 8 &&
+    p.courses.every(c => Number.isInteger(c.period) && c.period >= 1 && c.period <= 8 && typeof c.name === "string" &&
+      ((c.startTime === null && c.endTime === null) || (clock.test(c.startTime) && clock.test(c.endTime) && c.startTime < c.endTime))) &&
+    (p.dismissal === null || clock.test(p.dismissal));
+}
+async function load(c, now) {
+  if (!validConnection(c)) return { error: "请先连接课表" };
+  const day = now.getDay(), date = localKey(now);
+  let rejected = false;
+  try {
+    const req = new Request(c.origin + "/api/widget/schedule?day=" + day);
+    req.headers = { "Authorization": "Bearer " + c.token, "Accept": "application/json" };
+    req.timeoutInterval = 10;
+    const p = await req.loadJSON();
+    const status = req.response.statusCode;
+    if (status === 401 || status === 403) { rejected = true; remove(CACHE_KEY); return { error: "连接失效或站点受保护" }; }
+    if (status !== 200 || !validPayload(p, day)) throw new Error("invalid");
+    const result = { ...p, date };
+    save(CACHE_KEY, result);
+    return result;
+  } catch (_) {
+    if (rejected) return { error: "请重新连接" };
+    const cache = read(CACHE_KEY);
+    if (cache && cache.date === date && validPayload(cache, day)) return { ...cache, stale: true };
+    return { error: "暂时无法读取课表" };
+  }
+}
+function text(stack, value, size, color, bold = false) {
+  const t = stack.addText(String(value));
+  t.font = bold ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+  t.textColor = new Color(color);
+  t.lineLimit = 1; t.minimumScaleFactor = .68;
+  return t;
+}
+function shortened(name) {
+  const map = { "英语口语":"口语", "心理健康":"心理", "道德与法治":"道法", "信息技术":"信息", "班主任活动":"班会" };
+  return map[name] || name;
+}
+function cell(row, course, active, nowText) {
+  const box = row.addStack();
+  box.layoutHorizontally(); box.centerAlignContent();
+  box.size = new Size(0, 20); box.cornerRadius = 5; box.setPadding(2,3,2,3);
+  const ended = course && course.endTime && course.endTime <= nowText;
+  if (course && course.period === active) box.backgroundColor = new Color(C.accent);
+  if (course) {
+    const color = ended ? C.done : C.ink;
+    text(box, course.startTime || "--:--", 9, ended ? C.done : C.muted);
+    box.addSpacer(3);
+    text(box, shortened(course.name), 11, color, course.period === active);
+  }
+  box.addSpacer();
+  return box;
+}
+function build(data, now, origin, demo = false) {
+  const widget = new ListWidget();
+  widget.backgroundColor = new Color(C.bg); widget.setPadding(10,9,10,9); widget.spacing = 0;
+  widget.url = origin || ORIGINS[0];
+  widget.refreshAfterDate = new Date(now.getTime() + 15 * 60 * 1000);
+  const head = widget.addStack(); head.centerAlignContent();
+  text(head,"今日课表",13,C.ink,true); head.addSpacer();
+  text(head, (now.getMonth()+1)+"."+now.getDate()+" "+weekdays[now.getDay()],9,C.muted,true);
+  widget.addSpacer(6);
+  if (data.error || !data.courses || !data.courses.length) {
+    widget.addSpacer();
+    const empty = widget.addStack(); empty.layoutVertically(); empty.centerAlignContent();
+    text(empty,data.error ? "闪闪计划" : "✦",16,C.gold,true);
+    empty.addSpacer(6);
+    text(empty,data.error || "今天没有课程",11,C.ink,true);
+    empty.addSpacer(4);
+    text(empty,data.error ? "打开 Scriptable 检查连接" : "好好休息一下吧",10,C.muted);
+    widget.addSpacer();
+    return widget;
+  }
+  const courses = data.courses.slice().sort((a,b) => a.period-b.period);
+  const nowText = hhmm(now);
+  const current = courses.find(c => c.startTime && c.endTime && c.startTime <= nowText && c.endTime > nowText);
+  const next = courses.find(c => c.startTime && c.startTime > nowText);
+  const active = (current || next || {}).period;
+  for (let i=0;i<8;i+=2) {
+    const row = widget.addStack(); row.layoutHorizontally(); row.spacing = 2;
+    cell(row,courses[i],active,nowText);
+    cell(row,courses[i+1],active,nowText);
+    if (i<6) widget.addSpacer(1);
+  }
+  widget.addSpacer();
+  const footer = widget.addStack(); footer.centerAlignContent();
+  text(footer,demo?"示例 · 放学":data.stale?"离线 · 放学":"今日放学",10,C.muted);
+  footer.addSpacer(); text(footer,data.dismissal||"未设置",14,C.gold,true);
+  return widget;
+}
+function example(now) {
+  const values = [["08:20","09:00","语文"],["09:10","09:50","数学"],["10:10","10:50","英语"],["11:00","11:40","美术"],["14:00","14:40","体育"],["14:50","15:30","音乐"],["15:40","16:20","班会"]];
+  return { day:now.getDay(), courses:values.map((c,i)=>({period:i+1,startTime:c[0],endTime:c[1],name:c[2]})), dismissal:"16:20" };
+}
+async function main() {
+  let c = read(KEY);
+  if (config.runsInApp) {
+    const menu = new Alert(); menu.title="闪闪课表"; menu.message="连接账号课表，或先查看小号组件示例。";
+    menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addCancelAction("取消");
+    const action = await menu.presentSheet();
+    if (action < 0) return;
+    if (action === 2) { const now=new Date(); await build(example(now),now,ORIGINS[0],true).presentSmall(); return; }
+    if (action === 0) {
+      const input = new Alert(); input.title="连接课表"; input.message="粘贴闪闪计划设置页生成的完整连接码。";
+      input.addTextField("连接码"); input.addAction("连接"); input.addCancelAction("取消");
+      if (await input.presentAlert() < 0) return;
+      let value; try { value = JSON.parse(input.textFieldValue(0).trim()); } catch (_) {}
+      if (!validConnection(value)) { const a=new Alert(); a.title="连接码格式不正确"; a.addAction("好"); await a.presentAlert(); return; }
+      remove(CACHE_KEY); c=value; save(KEY,c);
+    }
+    const now=new Date(), data=await load(c,now); await build(data,now,c&&c.origin).presentSmall();
+    return;
+  }
+  const now=new Date(), data=await load(c,now);
+  Script.setWidget(build(data,now,c&&c.origin));
+}
+await main();
+Script.complete();

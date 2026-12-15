@@ -1150,6 +1150,10 @@ input:focus-visible {
   color: #3fa7dd;
   background: #ecf8ff;
 }
+.setting-icon.schedule-backup-icon {
+  color: #389b88;
+  background: #e8f6ef;
+}
 
 .toggle {
   width: 48px;
@@ -4518,20 +4522,10 @@ input:focus-visible {
 .schedule-time-batch {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 2px 12px;
-  padding: 8px 12px;
-  border: 1px solid #e4eff6;
-  border-radius: 14px;
-  background: #f4faff;
-}
-
-.schedule-time-batch > span {
-  color: #7794a8;
-  font-size: 11px;
-  line-height: 1.5;
+  margin: 0 5px 12px;
 }
 
 .schedule-time-batch-button {
@@ -4575,14 +4569,6 @@ input:focus-visible {
 }
 
 @media (max-width: 380px) {
-  .schedule-time-batch {
-    justify-content: flex-end;
-  }
-
-  .schedule-time-batch > span {
-    flex: 1 1 100%;
-  }
-
   .schedule-time-editor-actions button {
     padding-inline: 10px;
   }
@@ -4699,6 +4685,9 @@ input:focus-visible {
 
 .settings-skeleton .settings-skeleton-icon.yellow {
   background-image: linear-gradient(100deg, #fff3dc 25%, #fffaf0 42%, #fff3dc 60%);
+}
+.settings-skeleton .settings-skeleton-icon.schedule-backup-icon {
+  background-image: linear-gradient(100deg, #e1f2e9 25%, #f4fbf7 42%, #e1f2e9 60%);
 }
 
 .settings-skeleton-copy {
@@ -5454,3 +5443,11 @@ input:focus-visible {
 .star-completed-delete:active { background: #f5d9cc; box-shadow: inset 0 1px 2px #9f50301a; }
 .star-completed-delete:focus-visible { outline: 2px solid #b54c35; outline-offset: 2px; }
 .star-completed-notice { margin: 0 0 10px; color: #69853d; font-size: 13px; }
+
+/* Desktop widget setup stays within the shared backup dialog style. */
+.widget-setup-details ol { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 13px; color: #617c91; }
+.widget-setup-details li { margin: 0 0 8px; }
+.widget-setup-details a { color: #2485bc; text-decoration: underline; }
+.widget-code { display: grid; gap: 8px; min-width: 0; }
+.widget-code label { font-size: 12px; color: #617c91; }
+.widget-code input { min-width: 0; width: 100%; padding: 10px; border: 1px solid #cde4f1; border-radius: 10px; background: #fff; font-size: 16px; color: #315979; }
