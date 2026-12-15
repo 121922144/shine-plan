@@ -41,7 +41,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
     if (!open) return
     const controller = new AbortController()
     setScript(''); setScriptError(false); setScriptNotice(''); setShowScript(false)
-    fetch('/widgets/shine-timetable.js?v=51', { cache: 'no-store', signal: controller.signal })
+    fetch('/widgets/shine-timetable.js?v=52', { cache: 'no-store', signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('无法读取脚本')
         const source = await response.text()

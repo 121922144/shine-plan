@@ -48,23 +48,34 @@ function text(stack, value, size, color, bold = false) {
   t.lineLimit = 1; t.minimumScaleFactor = .68;
   return t;
 }
-// Give the full subject name its own line instead of competing with HH:mm.
-function cell(row, course, active, nowText) {
+// Use a fixed grid calculated from the iPhone's portrait screen dimensions.
+// Unknown display modes fall back to a conservative width.
+function smallWidgetWidth() {
+  const screen = Device.screenSize();
+  const width = Math.round(Math.min(screen.width, screen.height));
+  const height = Math.round(Math.max(screen.width, screen.height));
+  const sizes = { "320x568":141, "375x667":148, "414x736":159, "375x812":155,
+    "360x780":155, "390x844":158, "393x852":158, "402x874":162,
+    "414x896":169, "428x926":170, "430x932":170, "440x956":174,
+    "414x900":169, "420x912":170 };
+  return sizes[width+"x"+height] || (width >= 428 ? 170 : width >= 414 ? 169 : width >= 390 ? 158 : width >= 375 ? 148 : 141);
+}
+function cell(row, course, active, nowText, columnWidth, rowHeight) {
   const box = row.addStack();
   box.layoutVertically(); box.topAlignContent();
-  box.size = new Size(0, 23); box.cornerRadius = 5; box.setPadding(1,3,1,3); box.spacing = 0;
-  const timeRow = box.addStack(); timeRow.layoutHorizontally();
+  box.size = new Size(columnWidth, rowHeight); box.cornerRadius = 5; box.setPadding(1,3,1,3); box.spacing = 0;
+  const timeRow = box.addStack(); timeRow.layoutHorizontally(); timeRow.size = new Size(columnWidth - 6, 0);
   if (!course) { timeRow.addSpacer(); return box; }
   const ended = course.endTime && course.endTime <= nowText;
   if (course.period === active) box.backgroundColor = new Color(C.accent);
   text(timeRow, course.startTime || "--:--", 8, ended ? C.done : C.muted);
-  timeRow.addSpacer(0);
+  timeRow.addSpacer();
   const name = String(course.name).trim();
   const length = Array.from(name).length;
-  const nameRow = box.addStack(); nameRow.layoutHorizontally();
+  const nameRow = box.addStack(); nameRow.layoutHorizontally(); nameRow.size = new Size(columnWidth - 6, 0);
   const label = text(nameRow, name, length <= 6 ? 10 : length <= 9 ? 9 : 8, ended ? C.done : C.ink, course.period === active);
   label.minimumScaleFactor = .55;
-  nameRow.addSpacer(0);
+  nameRow.addSpacer();
   return box;
 }
 function build(data, now, origin, demo = false) {
@@ -92,10 +103,15 @@ function build(data, now, origin, demo = false) {
   const current = courses.find(c => c.startTime && c.endTime && c.startTime <= nowText && c.endTime > nowText);
   const next = courses.find(c => c.startTime && c.startTime > nowText);
   const active = (current || next || {}).period;
+  const width = smallWidgetWidth();
+  const gap = 6;
+  const columnWidth = Math.floor((width - 18 - gap) / 2);
+  const rowHeight = width < 150 ? 21 : 23;
   for (let i=0;i<8;i+=2) {
-    const row = widget.addStack(); row.layoutHorizontally(); row.spacing = 2;
-    cell(row,courses[i],active,nowText);
-    cell(row,courses[i+1],active,nowText);
+    const row = widget.addStack(); row.layoutHorizontally(); row.spacing = gap;
+    row.size = new Size(2 * columnWidth + gap, rowHeight);
+    cell(row,courses[i],active,nowText,columnWidth,rowHeight);
+    cell(row,courses[i+1],active,nowText,columnWidth,rowHeight);
     if (i<6) widget.addSpacer(1);
   }
   widget.addSpacer();
@@ -111,7 +127,7 @@ function example(now) {
 async function main() {
   let c = read(KEY);
   if (config.runsInApp) {
-    const menu = new Alert(); menu.title="闪闪课表 v2"; menu.message="连接账号课表，或先查看小号组件示例。";
+    const menu = new Alert(); menu.title="闪闪课表 v3"; menu.message="连接账号课表，或先查看小号组件示例。";
     menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addCancelAction("取消");
     const action = await menu.presentSheet();
     if (action < 0) return;
