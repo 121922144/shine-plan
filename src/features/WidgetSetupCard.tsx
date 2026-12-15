@@ -41,7 +41,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
     if (!open) return
     const controller = new AbortController()
     setScript(''); setScriptError(false); setScriptNotice(''); setShowScript(false)
-    fetch('/widgets/shine-timetable.js?v=53', { cache: 'no-store', signal: controller.signal })
+    fetch('/widgets/shine-timetable.js?v=54', { cache: 'no-store', signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('无法读取脚本')
         const source = await response.text()
@@ -93,7 +93,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
         setMessage(''); setFailed(false); setCode(''); setOpen(true); dialog.current?.showModal()
       }}>
         <span className="setting-icon yellow"><LayoutGrid /></span>
-        <div><h3>桌面课表小组件</h3><p>在 iPhone 桌面查看今日课表</p></div><ChevronRight aria-hidden="true" />
+        <div><h3>桌面课表小组件</h3><p>在 iPhone 桌面查看今日或明日课表</p></div><ChevronRight aria-hidden="true" />
       </button>
     </article>
     <AppDialog ref={dialog} className="backup-panel" aria-labelledby="widget-setup-title" onClose={() => { setOpen(false); setCode(''); setMessage('') }} onCancel={e => { if (busy) e.preventDefault() }}>
@@ -134,7 +134,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
           </div>}
         </> : <p>请先在设置页登录邮箱账号并同步课表。</p>}
         {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'backup-preview-warning' : 'backup-code-hint'}>{message}</p>}
-        <p>系统决定实际刷新频率，不能保证实时更新。点击小组件不再主动打开网页，但 iOS 可能打开 Scriptable；可长按组件检查交互设置。测试站若有访问保护，Scriptable 无法直接读取，需要正式版开放该功能后使用。</p>
+        <p>每日正式推送成功后，小组件下次刷新会显示明日课表，次日自动恢复今日课表。测试通知不触发切换。系统决定实际刷新频率，不能保证实时更新。点击小组件不再主动打开网页，但 iOS 可能打开 Scriptable；可长按组件检查交互设置。测试站若有访问保护，Scriptable 无法直接读取，需要正式版开放该功能后使用。</p>
       </div>
     </AppDialog>
   </>
