@@ -52,15 +52,19 @@ function text(stack, value, size, color, bold = false) {
 function cell(row, course, active, nowText) {
   const box = row.addStack();
   box.layoutVertically(); box.topAlignContent();
-  box.size = new Size(0, 24); box.cornerRadius = 5; box.setPadding(1,3,1,3); box.spacing = 0;
-  if (!course) { box.addSpacer(); return box; }
+  box.size = new Size(0, 23); box.cornerRadius = 5; box.setPadding(1,3,1,3); box.spacing = 0;
+  const timeRow = box.addStack(); timeRow.layoutHorizontally();
+  if (!course) { timeRow.addSpacer(); return box; }
   const ended = course.endTime && course.endTime <= nowText;
   if (course.period === active) box.backgroundColor = new Color(C.accent);
-  text(box, course.startTime || "--:--", 8, ended ? C.done : C.muted);
+  text(timeRow, course.startTime || "--:--", 8, ended ? C.done : C.muted);
+  timeRow.addSpacer(0);
   const name = String(course.name).trim();
   const length = Array.from(name).length;
-  const label = text(box, name, length <= 6 ? 10 : length <= 9 ? 9 : 8, ended ? C.done : C.ink, course.period === active);
+  const nameRow = box.addStack(); nameRow.layoutHorizontally();
+  const label = text(nameRow, name, length <= 6 ? 10 : length <= 9 ? 9 : 8, ended ? C.done : C.ink, course.period === active);
   label.minimumScaleFactor = .55;
+  nameRow.addSpacer(0);
   return box;
 }
 function build(data, now, origin, demo = false) {
