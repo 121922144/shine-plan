@@ -407,7 +407,7 @@ export function SettingsPage({
             </div>
             <ChevronRight />
           </button>
-          <WidgetSetupCard key={accountScope} account={accountScope !== "anonymous"} />
+          <WidgetSetupCard key={'widget-' + accountScope} account={accountScope !== "anonymous"} />
           <h2 className="settings-group-title">数据</h2>
           <div className="setting-action static">
             <span className="setting-icon blue">
@@ -425,7 +425,7 @@ export function SettingsPage({
             />
             <ChevronRight aria-hidden="true" />
           </div>
-          <ScheduleBackupCard key={accountScope} actions={backupActions} scope={accountScope === 'anonymous' ? 'device' : 'account'} />
+          <ScheduleBackupCard key={'schedule-' + accountScope} actions={backupActions} scope={accountScope === 'anonymous' ? 'device' : 'account'} />
           <StarJarBackupCard key={'star-' + accountScope} store={starStore} account={accountScope !== 'anonymous'} />
         </div>
 
