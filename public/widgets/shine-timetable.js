@@ -92,9 +92,104 @@ function cell(row, course, active, nowText, columnWidth, rowHeight) {
   nameRow.addSpacer();
   return box;
 }
+// A small, locally drawn storybook illustration: no extra network request,
+// no large embedded image, and a quiet cream area behind the course text.
+function forestBackground() {
+  const d = new DrawContext();
+  d.size = new Size(320,320);
+  d.opaque = true;
+  d.respectScreenScale = false;
+  const fill = (color,alpha=1) => d.setFillColor(new Color(color,alpha));
+  const rect = (x,y,w,h,color,alpha=1) => {
+    fill(color,alpha); d.fillRect(new Rect(x,y,w,h));
+  };
+  const oval = (x,y,w,h,color,alpha=1) => {
+    fill(color,alpha); d.fillEllipse(new Rect(x,y,w,h));
+  };
+  const polygon = (points,color,alpha=1) => {
+    const path = new Path();
+    path.move(new Point(points[0][0],points[0][1]));
+    for (const p of points.slice(1)) path.addLine(new Point(p[0],p[1]));
+    path.closeSubpath();
+    fill(color,alpha); d.addPath(path); d.fillPath();
+  };
+  // Pastel blue sky gradually dissolves into the original warm ivory.
+  const sky=[226,240,241], cream=[255,245,223];
+  for(let y=0;y<320;y+=2) {
+    const t=Math.min(1,y/108), mix=t*t*(3-2*t);
+    const rgb=sky.map((v,i)=>Math.round(v+(cream[i]-v)*mix));
+    rect(0,y,320,2,rgb.map(v=>v.toString(16).padStart(2,"0")).join(""));
+  }
+  const cloud=(x,y,k)=>{
+    oval(x,y+5*k,36*k,13*k,"#FFFFFF",.64);
+    oval(x+8*k,y,17*k,18*k,"#FFFFFF",.64);
+    oval(x+20*k,y+3*k,19*k,14*k,"#FFFFFF",.64);
+  };
+  const star=(x,y,r,color,alpha=1)=>{
+    const points=[];
+    for(let i=0;i<8;i++){
+      const a=-Math.PI/2+i*Math.PI/4, l=i%2?r*.34:r;
+      points.push([x+Math.cos(a)*l,y+Math.sin(a)*l]);
+    }
+    polygon(points,color,alpha);
+  };
+  cloud(-11,6,.95); cloud(265,29,1.15); cloud(144,1,.68);
+  star(135,30,4,"#C6A464",.38);
+  star(304,10,5,"#D5B16A",.6);
+  star(15,83,3,"#D5B16A",.30);
+  // Very pale distant hills; the central schedule area stays almost plain.
+  oval(-94,260,275,112,"#C9DABB",.32);
+  oval(147,269,256,107,"#BDD4BC",.30);
+  oval(-66,285,280,88,"#B6CFA9",.23);
+  oval(188,295,202,76,"#AFC6A1",.20);
+  const pine=(x,y,h,color,alpha)=>{
+    rect(x-h*.035,y-h*.14,h*.07,h*.17,"#AE9A77",alpha*.7);
+    for(let i=0;i<3;i++){
+      const top=y-h+i*h*.20, bottom=top+h*.58, w=h*(.21+i*.075);
+      polygon([[x,top],[x-w,bottom],[x+w,bottom]],color,alpha);
+    }
+  };
+  pine(4,289,62,"#A6C2A5",.22);
+  pine(22,296,40,"#B3CAA4",.24);
+  pine(312,286,68,"#A6C2A5",.22);
+  pine(292,293,40,"#B3CAA4",.24);
+  // Tiny squirrel holding a star. Place it in the gap above the footer,
+  // between the columns, not over a course or the dismissal time.
+  const x=167,y=262,k=.82;
+  const e=(a,b,w,h,color,alpha=1)=>oval(x+a*k,y+b*k,w*k,h*k,color,alpha);
+  const p=(points,color,alpha=1)=>polygon(points.map(([a,b])=>[x+a*k,y+b*k]),color,alpha);
+  e(-13,12,30,6,"#B6C7A5",.27);
+  e(3,-17,23,28,"#CDAA7E",.82);
+  e(8,-12,12,16,"#E8CAA1",.86);
+  e(-9,-4,17,20,"#D4AD7E",.95);
+  e(-6,1,12,13,"#F5DEB5",.95);
+  p([[-12,-15],[-10,-24],[-3,-17]],"#C89D73",.94);
+  p([[1,-17],[7,-23],[8,-13]],"#C89D73",.94);
+  p([[-10,-17],[-9,-21],[-6,-17]],"#F5D8AD",.95);
+  e(-13,-18,23,19,"#D9B68B",.98);
+  e(-10,-9,17,10,"#F7E3C1",.98);
+  e(-7,-11,2.5,3,"#795A3B",.95);
+  e(3,-11,2.5,3,"#795A3B",.95);
+  e(-2,-7,3.4,2.5,"#8A6544",.95);
+  e(-12,1,7,6,"#D5AE80",.98);
+  e(5,1,7,6,"#D5AE80",.98);
+  const points=[];
+  for(let i=0;i<10;i++){
+    const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.3:7.4;
+    points.push([Math.cos(a)*r,4+Math.sin(a)*r]);
+  }
+  p(points,"#E5B95D",.98);
+  star(193,248,3,"#D3B16F",.55);
+  star(145,269,2.5,"#D3B16F",.42);
+  return d.getImage();
+}
+
 function build(data, now, origin, demo = false) {
   const widget = new ListWidget();
-  widget.backgroundColor = new Color(C.bg); widget.setPadding(8,9,8,9); widget.spacing = 0;
+  widget.backgroundColor = new Color(C.bg);
+  // A rendering failure must never prevent the timetable from displaying.
+  try { widget.backgroundImage = forestBackground(); } catch (_) {}
+  widget.setPadding(8,9,8,9); widget.spacing = 0;
   // Do not launch a browser on tap; leave interaction to Scriptable/iOS.
   widget.refreshAfterDate = new Date(now.getTime() + 15 * 60 * 1000);
   const tomorrow = data.view === "tomorrow";
@@ -143,7 +238,7 @@ function example(now) {
 async function main() {
   let c = read(KEY);
   if (config.runsInApp) {
-    const menu = new Alert(); menu.title="闪闪课表 v5"; menu.message="连接账号课表，或先查看小号组件示例。";
+    const menu = new Alert(); menu.title="闪闪课表 v6"; menu.message="连接账号课表，或先查看小号组件示例。";
     menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addAction("明日课表示例"); menu.addCancelAction("取消");
     const action = await menu.presentSheet();
     if (action < 0) return;
