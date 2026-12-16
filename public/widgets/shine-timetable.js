@@ -4,7 +4,7 @@
 const KEY = "shine.timetable.widget.v1";
 const CACHE_KEY = KEY + ".auto-cache";
 const ORIGINS = ["https://shine-plan.vercel.app", "https://shine-plan-git-feat-dismissal-1f9542-121922144-qqcoms-projects.vercel.app"];
-const C = { bg: "#FFF5DF", ink: "#6A4927", muted: "#977C54", done: "#AC9D85", line: "#E9D6B1", accent: "#F8E5AB", gold: "#99651C" };
+const C = { bg: "#FCF3E1", ink: "#6A4927", muted: "#977C54", done: "#AC9D85", line: "#E9D6B1", accent: "#F8E5AB", gold: "#99651C" };
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const weekdays = ["周日","周一","周二","周三","周四","周五","周六"];
 function read(key) { try { return Keychain.contains(key) ? JSON.parse(Keychain.get(key)) : null; } catch (_) { return null; } }
@@ -92,110 +92,39 @@ function cell(row, course, active, nowText, columnWidth, rowHeight) {
   nameRow.addSpacer();
   return box;
 }
-// A small, locally drawn storybook illustration: no extra network request,
-// no large embedded image, and a quiet cream area behind the course text.
-function forestBackground() {
-  const d = new DrawContext();
-  d.size = new Size(320,320);
-  d.opaque = true;
-  d.respectScreenScale = false;
-  const fill = (color,alpha=1) => d.setFillColor(new Color(color,alpha));
-  const rect = (x,y,w,h,color,alpha=1) => {
-    fill(color,alpha); d.fillRect(new Rect(x,y,w,h));
-  };
-  const oval = (x,y,w,h,color,alpha=1) => {
-    fill(color,alpha); d.fillEllipse(new Rect(x,y,w,h));
-  };
-  const polygon = (points,color,alpha=1) => {
-    const path = new Path();
-    path.move(new Point(points[0][0],points[0][1]));
-    for (const p of points.slice(1)) path.addLine(new Point(p[0],p[1]));
-    path.closeSubpath();
-    fill(color,alpha); d.addPath(path); d.fillPath();
-  };
-  // Pastel blue sky gradually dissolves into the original warm ivory.
-  const sky=[226,240,241], cream=[255,245,223];
-  for(let y=0;y<320;y+=2) {
-    const t=Math.min(1,y/108), mix=t*t*(3-2*t);
-    const rgb=sky.map((v,i)=>Math.round(v+(cream[i]-v)*mix));
-    rect(0,y,320,2,rgb.map(v=>v.toString(16).padStart(2,"0")).join(""));
-  }
-  const cloud=(x,y,k)=>{
-    oval(x,y+5*k,36*k,13*k,"#FFFFFF",.64);
-    oval(x+8*k,y,17*k,18*k,"#FFFFFF",.64);
-    oval(x+20*k,y+3*k,19*k,14*k,"#FFFFFF",.64);
-  };
-  const star=(x,y,r,color,alpha=1)=>{
-    const points=[];
-    for(let i=0;i<8;i++){
-      const a=-Math.PI/2+i*Math.PI/4, l=i%2?r*.34:r;
-      points.push([x+Math.cos(a)*l,y+Math.sin(a)*l]);
-    }
-    polygon(points,color,alpha);
-  };
-  cloud(-11,6,.95); cloud(265,29,1.15); cloud(144,1,.68);
-  star(135,30,4,"#C6A464",.38);
-  star(304,10,5,"#D5B16A",.6);
-  star(15,83,3,"#D5B16A",.30);
-  // Very pale distant hills; the central schedule area stays almost plain.
-  oval(-94,260,275,112,"#C9DABB",.32);
-  oval(147,269,256,107,"#BDD4BC",.30);
-  oval(-66,285,280,88,"#B6CFA9",.23);
-  oval(188,295,202,76,"#AFC6A1",.20);
-  const pine=(x,y,h,color,alpha)=>{
-    rect(x-h*.035,y-h*.14,h*.07,h*.17,"#AE9A77",alpha*.7);
-    for(let i=0;i<3;i++){
-      const top=y-h+i*h*.20, bottom=top+h*.58, w=h*(.21+i*.075);
-      polygon([[x,top],[x-w,bottom],[x+w,bottom]],color,alpha);
-    }
-  };
-  pine(4,289,62,"#A6C2A5",.22);
-  pine(22,296,40,"#B3CAA4",.24);
-  pine(312,286,68,"#A6C2A5",.22);
-  pine(292,293,40,"#B3CAA4",.24);
-  // Tiny squirrel holding a star. Place it in the gap above the footer,
-  // between the columns, not over a course or the dismissal time.
-  const x=167,y=262,k=.82;
-  const e=(a,b,w,h,color,alpha=1)=>oval(x+a*k,y+b*k,w*k,h*k,color,alpha);
-  const p=(points,color,alpha=1)=>polygon(points.map(([a,b])=>[x+a*k,y+b*k]),color,alpha);
-  e(-13,12,30,6,"#B6C7A5",.27);
-  e(3,-17,23,28,"#CDAA7E",.82);
-  e(8,-12,12,16,"#E8CAA1",.86);
-  e(-9,-4,17,20,"#D4AD7E",.95);
-  e(-6,1,12,13,"#F5DEB5",.95);
-  p([[-12,-15],[-10,-24],[-3,-17]],"#C89D73",.94);
-  p([[1,-17],[7,-23],[8,-13]],"#C89D73",.94);
-  p([[-10,-17],[-9,-21],[-6,-17]],"#F5D8AD",.95);
-  e(-13,-18,23,19,"#D9B68B",.98);
-  e(-10,-9,17,10,"#F7E3C1",.98);
-  e(-7,-11,2.5,3,"#795A3B",.95);
-  e(3,-11,2.5,3,"#795A3B",.95);
-  e(-2,-7,3.4,2.5,"#8A6544",.95);
-  e(-12,1,7,6,"#D5AE80",.98);
-  e(5,1,7,6,"#D5AE80",.98);
-  const points=[];
-  for(let i=0;i<10;i++){
-    const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.3:7.4;
-    points.push([Math.cos(a)*r,4+Math.sin(a)*r]);
-  }
-  p(points,"#E5B95D",.98);
-  star(193,248,3,"#D3B16F",.55);
-  star(145,269,2.5,"#D3B16F",.42);
-  return d.getImage();
+// The approved star-hugging mascot, cropped from the confirmed cream design.
+// Inline JPEG (120×92, 3 KB) avoids any external asset request.
+const MASCOT_JPEG = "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";
+function addMascot(stack, width) {
+  try {
+    const source = Image.fromData(Data.fromBase64String(MASCOT_JPEG));
+    if (!source) return false;
+    const art = stack.addImage(source);
+    art.imageSize = new Size(width, width * 92 / 120);
+    return true;
+  } catch (_) { return false; }
 }
-
+function footerPill(parent,value,size,color,bold=false) {
+  const pill = parent.addStack();
+  pill.centerAlignContent();
+  pill.setPadding(3,4,3,4);
+  pill.cornerRadius = 10;
+  pill.backgroundColor = new Color("#FFEAB9");
+  text(pill,value,size,color,bold);
+}
 function build(data, now, origin, demo = false) {
   const widget = new ListWidget();
   widget.backgroundColor = new Color(C.bg);
-  // A rendering failure must never prevent the timetable from displaying.
-  try { widget.backgroundImage = forestBackground(); } catch (_) {}
   widget.setPadding(8,9,8,9); widget.spacing = 0;
   // Do not launch a browser on tap; leave interaction to Scriptable/iOS.
   widget.refreshAfterDate = new Date(now.getTime() + 15 * 60 * 1000);
   const tomorrow = data.view === "tomorrow";
   const target = targetFor(now, tomorrow ? "tomorrow" : "today");
   const head = widget.addStack(); head.centerAlignContent();
-  text(head,tomorrow ? "明日课表" : "今日课表",12,C.ink,true); head.addSpacer();
+  text(head,tomorrow ? "明日课表" : "今日课表",12,C.ink,true);
+  head.addSpacer(3);
+  text(head,"✦",9,"#E5B54D",true);
+  head.addSpacer();
   text(head, (target.getMonth()+1)+"."+target.getDate()+" "+weekdays[target.getDay()],9,C.muted,true);
   widget.addSpacer(3);
   if (data.error || !data.courses || !data.courses.length) {
@@ -217,7 +146,7 @@ function build(data, now, origin, demo = false) {
   const width = smallWidgetWidth();
   const gap = 6;
   const columnWidth = Math.floor((width - 18 - gap) / 2);
-  const rowHeight = width < 150 ? 21 : 23;
+  const rowHeight = width < 150 ? 20 : 23;
   for (let i=0;i<8;i+=2) {
     const row = widget.addStack(); row.layoutHorizontally(); row.spacing = gap;
     row.size = new Size(2 * columnWidth + gap, rowHeight);
@@ -227,8 +156,16 @@ function build(data, now, origin, demo = false) {
   }
   widget.addSpacer();
   const footer = widget.addStack(); footer.centerAlignContent();
-  text(footer,(demo?"示例 · ":data.stale?"离线 · ":"")+(tomorrow?"明日放学":"今日放学"),10,C.muted);
-  footer.addSpacer(); text(footer,data.dismissal||"未设置",13,C.gold,true);
+  // Keep the art in its own footer column, never behind the eighth course.
+  // Reserve extra label space when displaying an offline/demo notice.
+  const prefix = demo ? "示例 · " : data.stale ? "离线 · " : "";
+  const label = prefix + (tomorrow ? "明日放学" : "今日放学");
+  footerPill(footer,label,prefix ? 8 : 9,C.ink);
+  footer.addSpacer();
+  const artWidth = Math.min(36, Math.max(22,width-18-(prefix ? 112 : 93)));
+  addMascot(footer,artWidth);
+  footer.addSpacer();
+  footerPill(footer,data.dismissal||"未设置",width<150?12:13,C.gold,true);
   return widget;
 }
 function example(now) {
@@ -238,7 +175,7 @@ function example(now) {
 async function main() {
   let c = read(KEY);
   if (config.runsInApp) {
-    const menu = new Alert(); menu.title="闪闪课表 v6"; menu.message="连接账号课表，或先查看小号组件示例。";
+    const menu = new Alert(); menu.title="闪闪课表 v7"; menu.message="连接账号课表，或先查看小号组件示例。";
     menu.addAction("连接课表"); menu.addAction("预览已连接课表"); menu.addAction("查看示例"); menu.addAction("明日课表示例"); menu.addCancelAction("取消");
     const action = await menu.presentSheet();
     if (action < 0) return;
