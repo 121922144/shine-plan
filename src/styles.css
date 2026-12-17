@@ -68,7 +68,7 @@ input:focus-visible {
    Paint focus inside the field, preserving its rounded corners and dimensions.
    Native checkboxes, radios, sliders, file inputs and buttons keep their
    keyboard focus styles; text fields show focus for touch and keyboard. */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="color"]):focus,
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="color"])):focus,
 textarea:focus,
 select:focus {
   outline: 2px solid transparent;
