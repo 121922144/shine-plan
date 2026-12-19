@@ -180,7 +180,7 @@ function JarDetail({ jar, records, drop, onAction, onEdit, onClose, onNotify }: 
   const [amount, setAmount] = useState('')
   const [customSelected, setCustomSelected] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
-  const presets = [1, 2, 5, 10]
+  const presets = [1, 5, 10, 20]
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const lockUntil = useRef(0)
