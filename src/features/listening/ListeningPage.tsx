@@ -95,7 +95,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   }
   const heading = filter==='today'?'今日推荐':filter==='all'?'全部练习':filter==='unit'?'单元练习':filter==='revision'?'综合练习':filter==='history'?'历史记录':'错题复习'
   return <section className="schedule-page listening-page">
-    <div className="schedule-banner listening-banner"><img src="/assets/listening/banner.webp" alt="英语听力小屋，每天听一听，轻松学英语" /></div>
+    <div className="schedule-banner listening-banner"><img src="/assets/listening/banner-v2.webp" alt="英语听力小屋" width={716} height={232} /></div>
     <div className="listening-content">
       <div className="listening-toolbar"><h1>{heading}</h1><div className="listening-segment" aria-label="练习范围"><button type="button" aria-pressed={filter==='today'} onClick={()=>select('today')}>今天</button><button type="button" aria-pressed={filter==='all'} onClick={()=>select('all')}>全部</button></div></div>
       <div className="listening-shortcuts">
