@@ -1,7 +1,7 @@
 'use client'
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarDays, Camera, Check, Home, Settings, Sparkles } from 'lucide-react'
+import { CalendarDays, Camera, Check, Headphones, Home, Settings, Sparkles } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
 import { AccountCard } from './components/settings/AccountCard'
@@ -22,9 +22,10 @@ const loadDeferredViews = () => import('./features/DeferredViews')
 const SchedulePage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SchedulePage })))
 const SettingsPage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SettingsPage })))
 const StarJarPage = lazy(() => import('./features/StarJarPage'))
+const ListeningPage = lazy(() => import('./features/listening/ListeningPage'))
 const ImportSheet = lazy(() => import('./features/ImportSheet').then((module) => ({ default: module.ImportSheet })))
 
-type Tab = 'home' | 'schedule' | 'settings'
+type Tab = 'home' | 'schedule' | 'english' | 'settings'
 type CloudState = { hasState: boolean; slots: Slot[]; notes: DateNote[]; reminder: ReminderSettings; timezone: string; updatedAt: number }
 
 const STORAGE = { slots: 'bag-plan.slots', notes: 'bag-plan.notes', reminder: 'bag-plan.reminder', pendingImport: 'bag-plan.pending-import' }
@@ -484,13 +485,14 @@ export default function HomeApp() {
       <main className="phone-frame">
         <div className="page-content" ref={pageContentRef}>
           {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
-            <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
+            <Suspense fallback={tab === 'schedule' || tab === 'english' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
+              {tab === 'english' && (account.loading ? <ScheduleSkeleton /> : <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} />)}
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
               {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} starStore={starStore} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} />}
             </Suspense>
           )}
         </div>
-        {!starOpen && <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>}
+        {!starOpen && <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'english'} label="英语" icon={<Headphones />} onClick={() => selectTab('english')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>}
       </main>
       {importOpen && <Suspense fallback={<div className="sheet-backdrop"><div className="sheet sheet-loading"><PanelSkeleton /></div></div>}><ImportSheet currentSlots={slots} onClose={() => setImportOpen(false)} onSave={async (nextSlots, mode, editedDay) => {
         const savedSlots = mode === 'replace' ? nextSlots : [...slots, ...nextSlots]

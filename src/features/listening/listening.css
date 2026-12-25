@@ -1,0 +1,94 @@
+/* English module follows the existing schedule page's blue/cream visual system. */
+.listening-page { color: #183f70; }
+.listening-banner { aspect-ratio: 360 / 105; border-radius: 24px; }
+.listening-banner::after { display: none; }
+.listening-banner > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.listening-content { padding: 14px 0 20px; }
+.listening-toolbar { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin: 0 4px 10px; }
+.listening-toolbar h1,.listening-heading { margin:0; color:#0b4d94; font-size:21px; line-height:1.35; font-weight:800; }
+.listening-segment { display:flex; width:116px; flex:0 0 auto; overflow:hidden; border:1px solid #d6e4ef; border-radius:999px; background:#fafcfe; }
+.listening-segment button { flex:1; height:32px; border:0; background:transparent; color:#607e9f; font-size:14px; font-weight:650; }
+.listening-segment button[aria-pressed=true] { background:#d8effc; color:#087cb8; }
+.listening-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0 2px 12px; }
+.listening-shortcuts button { min-width:0; min-height:34px; display:flex; align-items:center; justify-content:center; gap:4px; padding:3px; border:1px solid #cbdfee; border-radius:999px; color:#197eae; background:linear-gradient(145deg,#fffefa,#fbfdff); font-size:13px; font-weight:650; white-space:nowrap; }
+.listening-shortcuts svg { width:17px; height:17px; flex-shrink:0; stroke-width:2; }
+.listening-shortcuts button[aria-pressed=true] { background:#dff2fd; border-color:#a7d8f1; }
+.listening-list { display:grid; gap:6px; }
+.listening-card { width:100%; min-width:0; min-height:76px; display:grid; grid-template-columns:55px 42px minmax(0,1fr) auto; align-items:center; gap:9px; padding:10px 11px; border:1px solid #dce8f0; border-radius:20px; background:linear-gradient(145deg,#fffefa,#fbfdff); color:#183f70; box-shadow:0 5px 16px rgba(85,126,145,.055); text-align:left; }
+.listening-card:active { background:#eaf6fc; }
+.listening-unit { display:grid; place-items:center; min-height:26px; padding:3px 4px; border-radius:999px; background:linear-gradient(145deg,#e5f5fe,#d6eef9); color:#197eae; font-size:13px; font-weight:700; white-space:nowrap; }
+.listening-art { display:block; flex:0 0 auto; width:42px; height:42px; background-image:url('/assets/listening/icons.webp'); background-repeat:no-repeat; background-size:500% 100%; mix-blend-mode:multiply; }
+.listening-card-copy { display:flex; min-width:0; flex-direction:column; gap:4px; }
+.listening-card-copy strong { font-size:16px; line-height:1.23; font-weight:750; color:#184c80; overflow-wrap:anywhere; }
+.listening-card-copy small { display:flex; align-items:center; gap:3px; color:#6987a4; font-size:11px; line-height:1.35; font-weight:500; }
+.listening-card-copy small svg { width:13px; height:13px; flex:0 0 auto; }
+.listening-status,.listening-review { display:flex; justify-content:center; align-items:center; gap:2px; border-radius:999px; white-space:nowrap; padding:4px 6px; color:#72869f; font-size:11px; font-weight:650; background:#eef1f5; }
+.listening-status.in-progress { background:#dff2fd; color:#087bb9; }
+.listening-status.done { background:#e2f5e9; color:#26955c; }
+.listening-status svg,.listening-review svg { width:12px; height:12px; }
+.listening-review { background:#effaff; color:#1683bc; border:1px solid #a9d9ef; }
+.listening-unit-filter { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:3px 2px 12px; }
+.listening-unit-filter::-webkit-scrollbar { display:none; }
+.listening-unit-filter button { flex:0 0 auto; min-height:32px; padding:3px 10px; border:1px solid #d7e7ef; color:#386d9a; background:#fff; font-size:13px; }
+.listening-unit-filter button[aria-pressed=true] { background:#dff2fd; color:#087bb9; border-color:#b6dff2; }
+.listening-progress { margin:0 4px 10px; color:#6b8aa5; font-size:13px; }
+.listening-empty { text-align:center; padding:28px 16px; border-radius:22px; background:#fff; border:1px solid #e3edf3; color:#537a9a; }
+.listening-empty .listening-art { margin:0 auto 12px; width:62px; height:62px; }
+.listening-empty strong { color:#184c80; }
+.listening-empty p { font-size:13px; line-height:1.5; }
+.listening-subhead { display:grid; grid-template-columns:42px 1fr 42px; align-items:center; gap:5px; margin:0 0 12px; text-align:center; }
+.listening-subhead h1 { margin:0; font-size:20px; color:#184c80; }
+.listening-subhead > span { font-size:12px; color:#6d8da4; }
+.listening-subhead button,.listening-icon-button { width:40px; height:40px; padding:0; border:1px solid #e1eaf1; background:#fff; color:#248fc6; display:grid; place-items:center; border-radius:999px; }
+.listening-icon-button svg,.listening-subhead button svg { width:20px; height:20px; }
+.listening-sticky-player { position:sticky; top:0; z-index:3; padding:6px 0 10px; background:var(--app-page-bg); }
+.listening-practice-title { margin:0 4px 8px; }
+.listening-practice-title h2 { margin:4px 0; font-size:20px; color:#184c80; }
+.listening-practice-title small { color:#6987a4; font-size:12px; }
+.listening-player { display:grid; grid-template-columns:42px minmax(0,1fr) 46px 38px; gap:8px; align-items:center; padding:12px; border:1px solid #dcebf3; border-radius:20px; background:#f3faff; }
+.listening-player-copy { display:grid; gap:3px; min-width:0; }
+.listening-player-copy strong { font-size:14px; color:#184c80; }
+.listening-player-copy small { font-size:11px; color:#6b8aa5; }
+.listening-play { display:grid; place-items:center; width:46px; height:46px; border:0; border-radius:50%; background:#38a9e2; color:#fff; }
+.listening-play svg { width:22px; height:22px; fill:currentColor; }
+.listening-audio-options { grid-column:1/-1; display:flex; align-items:center; gap:5px; }
+.listening-audio-options button { flex:0 0 auto; min-height:32px; padding:0 10px; border:1px solid #cfe5f3; color:#417ea7; background:#fff; font-size:12px; }
+.listening-audio-options button[aria-pressed=true] { background:#d5effc; border-color:#9ed3ed; }
+.listening-audio-options select { flex:1; width:0; min-width:0; min-height:32px; border:1px solid #cfe5f3; background:#fff; border-radius:10px; color:#417ea7; font-size:16px; }
+.listening-error { grid-column:1/-1; margin:3px 0; font-size:12px; color:#a44d3b; }
+.listening-question-nav { display:flex; justify-content:center; gap:10px; margin-top:9px; }
+.listening-question-nav button { width:36px; height:36px; border:1px solid #e0e9ef; color:#7191aa; background:#fff; font-weight:650; }
+.listening-question-nav .answered { background:#d7effc; border-color:#b9e2f5; color:#087bb9; }
+.listening-question-list { display:grid; gap:9px; }
+.listening-question { padding:14px; border:1px solid #e0eaf0; border-radius:20px; background:#fff; margin-bottom:8px; scroll-margin-top:235px; }
+.listening-question header { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#4383ac; font-size:14px; font-weight:700; }
+.listening-question header h2,.listening-question h2 { margin:0; font-size:16px; color:#184c80; }
+.listening-question > p { font-size:19px; line-height:1.55; margin:8px 0; color:#254c73; overflow-wrap:anywhere; }
+.listening-question > small { display:block; margin:0 0 10px; color:#6987a4; font-size:12px; }
+.listening-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.listening-options button { min-height:88px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; border:2px solid #e3edf3; border-radius:18px; background:#fffefa; color:#23557c; }
+.listening-options button[aria-pressed=true] { border-color:#60bce8; background:#e2f4fd; }
+.listening-options svg { color:#edb448; width:29px; height:29px; stroke-width:3; }
+.listening-options strong { font-size:16px; }
+.listening-options span { font-size:12px; }
+.listening-primary,.listening-secondary { display:flex; justify-content:center; align-items:center; min-height:46px; border:1px solid #2e9ed4; border-radius:999px; padding:8px 16px; color:#fff; background:#38a8df; font-size:16px; font-weight:650; }
+.listening-primary:disabled { color:#8296a9; background:#e5edf1; border-color:#dce6ec; }
+.listening-practice > .listening-primary { width:100%; margin:12px 0; }
+.listening-secondary { background:#fff; color:#2386bb; border-color:#c5dfef; }
+.listening-empty .listening-secondary { margin:auto; font-size:14px; }
+.listening-result-hero { text-align:center; padding:16px; background:linear-gradient(145deg,#e7f6ff,#fff9e6); border:1px solid #dfedf1; border-radius:24px; margin-bottom:16px; }
+.listening-result-hero .listening-art { width:64px; height:64px; margin:auto; }
+.listening-result-hero h2 { font-size:19px; margin:7px 0; }
+.listening-result-hero > strong { font-size:34px; color:#184c80; }
+.listening-result-hero p { font-size:13px; margin:5px 0; color:#6b8aa5; }
+.listening-heading { margin:10px 0; font-size:18px; }
+.listening-question summary { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:600; line-height:1.4; cursor:pointer; }
+.listening-question summary::-webkit-details-marker { display:none; }
+.listening-question summary > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.listening-question summary .correct { color:#29985e; display:flex; }
+.listening-question summary .incorrect { flex-shrink:0; color:#b9874a; font-size:12px; }
+.listening-question .listening-explanation { font-size:14px; color:#58738c; line-height:1.7; }
+.listening-question .listening-evidence { display:flex; align-items:center; gap:7px; font-size:16px; color:#23557c; }
+.listening-evidence .listening-icon-button { flex-shrink:0; }
+.listening-result-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+@media (max-width:365px) { .listening-shortcuts { gap:5px; } .listening-shortcuts button { font-size:12px; } .listening-card { grid-template-columns:48px 36px minmax(0,1fr) auto; gap:6px; padding:10px 8px; } .listening-art { width:36px;height:36px; } .listening-card-copy strong { font-size:14px; } .listening-card-copy small,.listening-status,.listening-review { font-size:10px; } .listening-unit { font-size:12px; } }
