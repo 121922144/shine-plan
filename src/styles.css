@@ -5468,3 +5468,14 @@ select:focus {
 /* Scriptable export stays inside the existing setup dialog. */
 .widget-script-actions { display: grid; gap: 8px; min-width: 0; }
 .widget-script-actions textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #cde4f1; border-radius: 10px; background: #fff; font: 16px/1.4 monospace; color: #315979; resize: vertical; }
+
+/* Shared listening banner and loading state, available before the lazy page loads. */
+.listening-banner-mascot {
+  -webkit-mask-image: linear-gradient(to right, transparent 48%, #000 58%);
+  mask-image: linear-gradient(to right, transparent 48%, #000 58%);
+}
+.listening-banner .schedule-banner-copy { max-width: 62%; }
+.listening-banner .schedule-banner-copy h1 { white-space: nowrap; }
+.listening-loading-content { padding:14px 0 20px; }
+.listening-loading-card { min-height:76px; display:grid; grid-template-columns:55px 42px minmax(0,1fr); align-items:center; gap:9px; padding:10px 11px; border:1px solid #dce8f0; border-radius:20px; background:linear-gradient(145deg,#fffefa,#fbfdff); box-shadow:0 5px 16px rgba(85,126,145,.055); }
+@media (max-width:365px) { .listening-loading-card { grid-template-columns:48px 36px minmax(0,1fr); gap:6px; padding:10px 8px; } }

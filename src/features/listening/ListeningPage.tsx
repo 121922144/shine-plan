@@ -5,6 +5,7 @@ import { exercises, unitFor, isRevision, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
+import { ListeningBanner } from './ListeningBanner'
 
 const activeExercises = exercises.filter(e => e.id === 'u5-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
@@ -75,11 +76,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     </section>
   }
   return <section className="schedule-page listening-page">
-    <section className="schedule-banner listening-banner">
-      <img className="schedule-banner-art" src="/assets/banners/schedule-banner.png" alt="" />
-      <img className="schedule-banner-art listening-banner-mascot" src="/assets/listening/banner-v2.webp" alt="" />
-      <div className="schedule-banner-copy"><h1>英语听力小屋</h1></div>
-    </section>
+    <ListeningBanner />
     <div className="listening-content">
       <div className="listening-list">
         {visible.map(e=>{

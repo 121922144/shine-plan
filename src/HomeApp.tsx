@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Camera, Check, Headphones, Home, Settings, Sparkles } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
+import { ListeningBanner } from './features/listening/ListeningBanner'
 import { AccountCard } from './components/settings/AccountCard'
 import { useAccountSchedule } from './features/accountSync'
 import { DailyGoalsCard } from './components/home/DailyGoalsCard'
@@ -130,6 +131,15 @@ function ScheduleSkeleton() {
       </div>
       <div className="schedule-skeleton-heading"><div><i /><i /></div><span /></div>
       <div className="schedule-course-list">{Array.from({ length: 3 }, (_, index) => <div className="schedule-course-card schedule-skeleton-course" key={index}><span className="schedule-skeleton-badge" /><span className="schedule-skeleton-icon" /><span className="schedule-skeleton-lines"><i /><i /></span><span className="schedule-skeleton-status" /></div>)}</div>
+    </div>
+  </section>
+}
+
+function ListeningSkeleton() {
+  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语听力小屋" aria-busy="true">
+    <ListeningBanner />
+    <div className="listening-loading-content" aria-hidden="true">
+      <div className="listening-loading-card schedule-skeleton-course"><span className="schedule-skeleton-badge" /><span className="schedule-skeleton-icon" /><span className="schedule-skeleton-lines"><i /><i /></span></div>
     </div>
   </section>
 }
@@ -484,9 +494,9 @@ export default function HomeApp() {
     <div className={`app-shell${starOpen ? ' star-treehouse-active' : tab === 'home' ? ' shine-home-active' : ''}`}>
       <main className="phone-frame">
         <div className="page-content" ref={pageContentRef}>
-          {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
-            <Suspense fallback={tab === 'schedule' || tab === 'english' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
-              {tab === 'english' && (account.loading ? <ScheduleSkeleton /> : <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} />)}
+          {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : tab === 'english' ? <ListeningSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
+            <Suspense fallback={tab === 'english' ? <ListeningSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
+              {tab === 'english' && (account.loading ? <ListeningSkeleton /> : <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} />)}
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
               {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} starStore={starStore} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} />}
             </Suspense>
