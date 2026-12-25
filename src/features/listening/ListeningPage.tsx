@@ -1,12 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Clock3, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { Check, ChevronLeft, Clock3, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, unitFor, isRevision, type Exercise } from './bank'
-import { completed, wrongExercises, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
+import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
 
-type Filter = 'all' | 'wrong'
+const activeExercises = exercises.filter(e => e.id === 'u5-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 function Art({ index }: { index: number }) {
   return <span aria-hidden="true" className="listening-art" style={{ backgroundPosition: `${index * 25}% center` }} />
@@ -17,7 +17,6 @@ function label(value: boolean | undefined) { return value === true ? 'True · �
 export default function ListeningPage({ accountId, day, onNotify }: { accountId: string; day: string; onNotify: (s: string) => void }) {
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
-  const [filter,setFilter] = useState<Filter>('all')
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
   const save = (next: ListeningState) => { setState(next); try { localStorage.setItem(key, JSON.stringify(next)) } catch { onNotify('本机存储不足，本次学习记录可能无法保存') } }
@@ -27,9 +26,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   },[key])
   const open = (e:Exercise) => { player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
   const back = () => { player.stop(); setScreen({kind:'list'}); scrollTop() }
-  const wrong = wrongExercises(state)
-  const wrongTotal = wrong.reduce((n,x)=>n+x.wrongCount,0)
-  const visible = filter==='wrong' ? wrong.map(x=>x.exercise) : exercises
+  const visible = activeExercises
   if (screen.kind === 'practice') {
     const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
     const choose=(id:string,value:boolean)=>save({...state,drafts:{...state.drafts,[e.id]:{...answers,[id]:value}}})
@@ -66,7 +63,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   }
   if(screen.kind==='result') {
     const {exercise:e,attempt:a}=screen
-    const next=exercises.find(x=>x.id!==e.id&&!completed(state,x))
+    const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
     return <section className="schedule-page listening-page listening-result">
       <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft/></button><h1>练习完成</h1><span /></header>
       <div className="listening-result-hero"><Art index={3}/><h2>今天又进步了一点！</h2><strong>{a.correctCount} / 5</strong><p>正确率 {a.correctCount*20}% · 认真听完就很棒</p></div>
@@ -80,7 +77,6 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   return <section className="schedule-page listening-page">
     <div className="schedule-banner listening-banner"><img src="/assets/listening/banner-v2.webp" alt="英语听力小屋" width={716} height={232} /></div>
     <div className="listening-content">
-      {filter==='wrong'&&<header className="listening-subhead"><button type="button" onClick={()=>{setFilter('all');scrollTop()}} aria-label="返回练习列表"><ChevronLeft/></button><h1>错题复习</h1><span /></header>}
       <div className="listening-list">
         {visible.map(e=>{
           const draft=state.drafts[e.id]||{}
@@ -92,8 +88,6 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
-        {filter==='all'&&<button type="button" className="listening-card" onClick={()=>{setFilter('wrong');scrollTop()}}><span className="listening-unit">综合</span><Art index={4}/><span className="listening-card-copy"><strong>错题复习</strong><small><Clock3/>最近错题 {wrongTotal} 题</small></span><span className="listening-review">去复习<ChevronRight/></span></button>}
-        {filter==='wrong'&&wrong.length===0&&<div className="listening-empty"><Art index={3}/><strong>还没有需要复习的错题</strong><p>每一次认真练习都是进步。</p><button type="button" className="listening-secondary" onClick={()=>{setFilter('all');scrollTop()}}>返回练习</button></div>}
       </div>
     </div>
   </section>
