@@ -75,7 +75,11 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     </section>
   }
   return <section className="schedule-page listening-page">
-    <div className="schedule-banner listening-banner"><img src="/assets/listening/banner-v2.webp" alt="英语听力小屋" width={716} height={232} /></div>
+    <section className="schedule-banner listening-banner">
+      <img className="schedule-banner-art" src="/assets/banners/schedule-banner.png" alt="" />
+      <img className="schedule-banner-art listening-banner-mascot" src="/assets/listening/banner-v2.webp" alt="" />
+      <div className="schedule-banner-copy"><h1>英语听力小屋</h1></div>
+    </section>
     <div className="listening-content">
       <div className="listening-list">
         {visible.map(e=>{

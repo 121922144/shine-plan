@@ -2,7 +2,15 @@
 .listening-page { color: #183f70; }
 /* Inherit the schedule banner dimensions and radius without overrides. */
 /* Inherit the same translucent gradient overlay as the schedule banner. */
-.listening-banner > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Use the original text-free schedule scenery on the left and the headphone
+   mascot artwork on the right, hiding the old raster title. The shared banner
+   heading is rendered above the shared translucent overlay. */
+.listening-banner-mascot {
+  -webkit-mask-image: linear-gradient(to right, transparent 48%, #000 58%);
+  mask-image: linear-gradient(to right, transparent 48%, #000 58%);
+}
+.listening-banner .schedule-banner-copy { max-width: 62%; }
+.listening-banner .schedule-banner-copy h1 { white-space: nowrap; }
 .listening-content { padding: 14px 0 20px; }
 .listening-toolbar { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin: 0 4px 10px; }
 .listening-toolbar h1,.listening-heading { margin:0; color:#0b4d94; font-size:21px; line-height:1.35; font-weight:800; }
