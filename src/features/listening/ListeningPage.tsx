@@ -90,7 +90,6 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
             <span className="listening-unit">{unitBadge(e)}</span><Art index={e.icon}/>
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
-            <span className={'listening-status '+(inProgress?'in-progress':done?'done':'')}>{status}{done&&!inProgress&&<Check/>}</span>
           </button>
         })}
         {filter==='all'&&<button type="button" className="listening-card" onClick={()=>{setFilter('wrong');scrollTop()}}><span className="listening-unit">综合</span><Art index={4}/><span className="listening-card-copy"><strong>错题复习</strong><small><Clock3/>最近错题 {wrongTotal} 题</small></span><span className="listening-review">去复习<ChevronRight/></span></button>}
