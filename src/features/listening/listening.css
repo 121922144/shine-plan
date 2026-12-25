@@ -1,7 +1,7 @@
 /* English module follows the existing schedule page's blue/cream visual system. */
 .listening-page { color: #183f70; }
 /* Inherit the schedule banner dimensions and radius without overrides. */
-.listening-banner::after { display: none; }
+/* Inherit the same translucent gradient overlay as the schedule banner. */
 .listening-banner > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .listening-content { padding: 14px 0 20px; }
 .listening-toolbar { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin: 0 4px 10px; }
