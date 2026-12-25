@@ -20,12 +20,21 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
+  const [showPassage,setShowPassage] = useState(false)
+  const copyPassage = async (passage: string) => {
+    try {
+      await navigator.clipboard.writeText(passage)
+      onNotify('已复制听力原文')
+    } catch {
+      onNotify('无法自动复制，请长按原文手动复制')
+    }
+  }
   const save = (next: ListeningState) => { setState(next); try { localStorage.setItem(key, JSON.stringify(next)) } catch { onNotify('本机存储不足，本次学习记录可能无法保存') } }
   useEffect(() => {
     const sync = (event: StorageEvent) => { if (event.key === key) setState(readListening(key)) }
     window.addEventListener('storage',sync); return () => window.removeEventListener('storage',sync)
   },[key])
-  const open = (e:Exercise) => { player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
+  const open = (e:Exercise) => { setShowPassage(false); player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
   const back = () => { player.stop(); setScreen({kind:'list'}); scrollTop() }
   const visible = activeExercises
   if (screen.kind === 'practice') {
@@ -53,6 +62,14 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
         <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}</div>
+      </div>
+      {/* Temporary preview-only aid for comparing external TTS voices. Remove before release. */}
+      <div className="listening-passage-preview">
+        <div className="listening-passage-actions">
+          <button type="button" className="listening-secondary" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>
+          {showPassage&&<button type="button" className="listening-secondary" onClick={()=>void copyPassage(e.passage)}>复制原文</button>}
+        </div>
+        {showPassage&&<p id="listening-preview-passage" lang="en">{e.passage}</p>}
       </div>
       <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
         <header><span>第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>

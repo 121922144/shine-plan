@@ -102,3 +102,8 @@
 
 /* Standalone transparent 3D headphone icon for the exercise list. */
 .listening-art.listening-headphones { background:none; object-fit:contain; mix-blend-mode:normal; }
+
+.listening-passage-preview { margin:0 0 12px; padding:10px; border:1px solid #dcebf3; border-radius:18px; background:#fffefa; }
+.listening-passage-actions { display:flex; gap:8px; }
+.listening-passage-actions .listening-secondary { min-height:40px; font-size:14px; }
+.listening-passage-preview p { margin:12px 4px 4px; color:#254c73; font-size:17px; line-height:1.65; user-select:text; -webkit-user-select:text; overflow-wrap:anywhere; }
