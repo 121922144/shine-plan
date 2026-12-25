@@ -107,3 +107,15 @@
 .listening-passage-actions { display:flex; gap:8px; }
 .listening-passage-actions .listening-secondary { min-height:40px; font-size:14px; }
 .listening-passage-preview p { margin:12px 4px 4px; color:#254c73; font-size:17px; line-height:1.65; user-select:text; -webkit-user-select:text; overflow-wrap:anywhere; }
+
+/* Explicit symmetric sizing overrides global button padding and SVG alignment. */
+.listening-page .listening-subhead button,.listening-page .listening-icon-button,.listening-page .listening-play,.listening-page .listening-question-nav button { display:flex; align-items:center; justify-content:center; padding:0; line-height:1; box-sizing:border-box; flex-shrink:0; border-radius:50%; }
+.listening-page .listening-subhead button svg,.listening-page .listening-icon-button svg,.listening-page .listening-play svg,.listening-page .listening-options button svg { display:block; margin:0; flex-shrink:0; }
+.listening-page .listening-play svg.lucide-play { transform:translateX(1px); }
+.listening-page .listening-options button { padding:8px; text-align:center; }
+.listening-question-nav { align-items:center; gap:clamp(4px,1.6vw,8px); }
+.listening-page .listening-question-nav button { width:32px; height:32px; }
+.listening-page .listening-question-nav .listening-passage-toggle { width:auto; height:28px; padding:0 9px; border-radius:999px; font-size:11px; white-space:nowrap; color:#2386bb; border-color:#c5dfef; }
+@media (max-width:365px) { .listening-page .listening-question-nav button:not(.listening-passage-toggle) { width:29px; height:29px; } .listening-page .listening-question-nav .listening-passage-toggle { padding:0 6px; } }
+.listening-passage-actions { justify-content:flex-end; }
+.listening-passage-actions .listening-secondary { min-height:28px; padding:4px 10px; font-size:12px; }

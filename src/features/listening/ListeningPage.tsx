@@ -61,16 +61,13 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           {player.voices.length>0&&<select aria-label="英语语音" value={player.voice} onChange={event=>player.setVoice(event.target.value)}><option value="">默认英语语音</option>{player.voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>}</div>
           {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
-        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}</div>
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
       </div>
-      {/* Temporary preview-only aid for comparing external TTS voices. Remove before release. */}
-      <div className="listening-passage-preview">
-        <div className="listening-passage-actions">
-          <button type="button" className="listening-secondary" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>
-          {showPassage&&<button type="button" className="listening-secondary" onClick={()=>void copyPassage(e.passage)}>复制原文</button>}
-        </div>
-        {showPassage&&<p id="listening-preview-passage" lang="en">{e.passage}</p>}
-      </div>
+      {/* Temporary preview-only aid for comparing external TTS voices. */}
+      {showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
+        <div className="listening-passage-actions"><button type="button" className="listening-secondary" onClick={()=>void copyPassage(e.passage)}>复制原文</button></div>
+        <p lang="en">{e.passage}</p>
+      </div>}
       <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
         <header><span>第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
         <p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}
