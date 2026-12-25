@@ -99,3 +99,6 @@
 /* Exercise titles occupy the former status column; retain the review action. */
 .listening-card:not(:has(.listening-review)) { grid-template-columns:55px 42px minmax(0,1fr); }
 @media (max-width:365px) { .listening-card:not(:has(.listening-review)) { grid-template-columns:48px 36px minmax(0,1fr); } }
+
+/* Standalone transparent 3D headphone icon for the exercise list. */
+.listening-art.listening-headphones { background:none; object-fit:contain; mix-blend-mode:normal; }

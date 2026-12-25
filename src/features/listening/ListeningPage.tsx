@@ -85,7 +85,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           const done=completed(state,e)
           const status=inProgress?'进行中':done?'已完成':'未练习'
           return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
-            <span className="listening-unit">{unitBadge(e)}</span><Art index={e.icon}/>
+            <span className="listening-unit">{unitBadge(e)}</span><img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/>
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
