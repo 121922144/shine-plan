@@ -7,7 +7,7 @@ import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 
-const activeExercises = exercises.filter(e => e.id === 'u5-01')
+const activeExercises = exercises.filter(e => e.id === 'u5-amy-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 function Art({ index }: { index: number }) {
   return <span aria-hidden="true" className="listening-art" style={{ backgroundPosition: `${index * 25}% center` }} />
@@ -54,11 +54,11 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
       <div className="listening-sticky-player">
         <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
         <div className="listening-player">
-          <Art index={0} /><div className="listening-player-copy"><strong>听短文，判断对错</strong><small>{player.active===e.id?player.status==='paused'?'已暂停':'正在播放…':'点击播放，可反复听'}</small></div>
+          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong><small>{player.active===e.id?player.status==='paused'?'已暂停':'正在播放…':'点击播放，可反复听'}</small></div>
           <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>
           <button type="button" className="listening-icon-button" onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
-          <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===0.95} onClick={()=>player.setRate(0.95)}>标准</button>
-          {player.voices.length>0&&<select aria-label="英语语音" value={player.voice} onChange={event=>player.setVoice(event.target.value)}><option value="">默认英语语音</option>{player.voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select>}</div>
+          <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
+          <span className="listening-voice-label">Ana · 英语童声</span></div>
           {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
         <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>

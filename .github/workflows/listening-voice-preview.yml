@@ -7,6 +7,8 @@ on:
       - 'scripts/listening/preview_voices.py'
       - 'scripts/listening/voices.json'
       - 'scripts/listening/requirements.txt'
+      - 'scripts/listening/generate_exercise.py'
+      - 'scripts/listening/exercise-amy.json'
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,6 +29,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r scripts/listening/requirements.txt
       - run: python scripts/listening/preview_voices.py
+      - run: python scripts/listening/generate_exercise.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f public/assets/listening/audio/preview/
+          git add -f public/assets/listening/audio/preview/ public/assets/listening/audio/u5-amy-01/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: generate listening voice audition audio"
           git push origin HEAD:feat/dismissal-reminders

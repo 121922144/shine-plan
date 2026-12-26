@@ -3,56 +3,41 @@ type PlayerStatus = 'idle' | 'playing' | 'paused'
 export function useSpeechPlayer() {
   const [status,setStatus] = useState<PlayerStatus>('idle')
   const [active,setActive] = useState('')
-  const [rate,setRate] = useState(0.95)
-  const [voices,setVoices] = useState<SpeechSynthesisVoice[]>([])
-  const [voice,setVoice] = useState('')
+  const [rate,setRate] = useState(1)
   const [error,setError] = useState('')
-  const sequence = useRef(0)
-  const utterance = useRef<SpeechSynthesisUtterance | null>(null)
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const currentId = useRef('')
+  const token = useRef(0)
   const stop = useCallback(() => {
-    sequence.current++
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
-    utterance.current = null
-    setStatus('idle'); setActive('')
-  }, [])
-  useEffect(() => {
-    if (!('speechSynthesis' in window)) { setError('当前设备不支持英语朗读'); return }
-    const synth = window.speechSynthesis
-    const refresh = () => setVoices(synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)))
-    refresh(); synth.addEventListener('voiceschanged',refresh)
-    const onHidden = () => { if (document.visibilityState === 'hidden') stop() }
-    document.addEventListener('visibilitychange',onHidden)
-    return () => { sequence.current++; synth.cancel(); utterance.current = null; synth.removeEventListener('voiceschanged',refresh); document.removeEventListener('visibilitychange',onHidden) }
+    token.current++
+    const a=audio.current
+    if(a){a.onended=null;a.onerror=null;a.pause();a.removeAttribute('src');a.load()}
+    audio.current=null;currentId.current='';setStatus('idle');setActive('')
+  },[])
+  useEffect(()=>{
+    const hidden=()=>{if(document.visibilityState==='hidden')stop()}
+    document.addEventListener('visibilitychange',hidden)
+    return ()=>{document.removeEventListener('visibilitychange',hidden);stop()}
   },[stop])
-  const play = (id: string, content: string) => {
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { setError('当前设备不支持英语朗读'); return }
-    const synth = window.speechSynthesis
-    if (active === id && status === 'playing' && synth.speaking) { synth.pause(); setStatus('paused'); return }
-    if (active === id && status === 'paused' && synth.paused) { synth.resume(); setStatus('playing'); return }
-    const token = ++sequence.current
-    synth.cancel(); setError('')
-    const next = new SpeechSynthesisUtterance(content)
-    next.lang = 'en-US'; next.rate = rate
-    const available = synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang))
-    const chosen = available.find(v => v.voiceURI === voice) || available.find(v => v.lang === 'en-US' && v.localService) || available.find(v => v.lang === 'en-US') || available[0]
-    if (chosen) { next.voice = chosen; next.lang = chosen.lang }
-    next.onend = () => { if (sequence.current === token) { setStatus('idle'); setActive(''); utterance.current=null } }
-    next.onerror = () => { if (sequence.current === token) { setStatus('idle'); setActive(''); setError('朗读未能播放，请再点一次'); utterance.current=null } }
-    utterance.current = next; setActive(id); setStatus('playing')
-    try { synth.speak(next) } catch { stop(); setError('朗读未能播放，请再点一次') }
+  const start=(id:string)=>{
+    stop();setError('')
+    if(!/^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id)){setError('此练习音频尚未生成');return}
+    const seq=token.current
+    const a=new Audio('/assets/listening/audio/u5-amy-01/'+id+'.mp3')
+    audio.current=a;currentId.current=id;a.playbackRate=rate
+    a.onended=()=>{if(token.current===seq)stop()}
+    const failed=()=>{if(token.current===seq){stop();setError('音频未能播放，请检查网络后重试')}}
+    a.onerror=failed;setActive(id);setStatus('playing')
+    void a.play().catch(failed)
   }
-  const replay = (id:string, content:string) => { stop(); /* React state is not reset synchronously, so force a fresh utterance by deferring to a dedicated restart. */ 
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { setError('当前设备不支持英语朗读'); return }
-    const synth=window.speechSynthesis
-    const token=++sequence.current
-    const next=new SpeechSynthesisUtterance(content);next.lang='en-US';next.rate=rate
-    const available=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))
-    const chosen=available.find(v=>v.voiceURI===voice)||available.find(v=>v.lang==='en-US'&&v.localService)||available.find(v=>v.lang==='en-US')||available[0]
-    if(chosen){next.voice=chosen;next.lang=chosen.lang}
-    next.onend=()=>{if(sequence.current===token){setStatus('idle');setActive('');utterance.current=null}}
-    next.onerror=()=>{if(sequence.current===token){setStatus('idle');setActive('');setError('朗读未能播放，请再点一次');utterance.current=null}}
-    utterance.current=next;setActive(id);setStatus('playing');setError('')
-    try{synth.speak(next)}catch{stop();setError('朗读未能播放，请再点一次')}
+  const play=(id:string,_content:string)=>{
+    const a=audio.current
+    if(currentId.current===id&&a){
+      if(!a.paused){a.pause();setStatus('paused');return}
+      const seq=token.current
+      setStatus('playing');void a.play().catch(()=>{if(token.current===seq){stop();setError('音频未能播放，请再点一次')}});return
+    }
+    start(id)
   }
-  return { status,active,rate,voices,voice,error,play,replay,stop,setRate:(v:number)=>{stop();setRate(v)},setVoice:(v:string)=>{stop();setVoice(v)} }
+  return {status,active,rate,error,play,replay:(id:string,_content:string)=>start(id),stop,setRate:(v:number)=>{setRate(v);if(audio.current)audio.current.playbackRate=v}}
 }

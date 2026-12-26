@@ -1,0 +1,27 @@
+{
+  "id": "u5-amy-01",
+  "voice": "ana",
+  "passage": "Hello! My name is Amy. I’m seven years old. I have a new train. It’s red and yellow. I have two blue cars, too. I like my train.",
+  "questions": [
+    {
+      "statement": "Her name is Amy.",
+      "evidence": "My name is Amy."
+    },
+    {
+      "statement": "Amy is eight years old.",
+      "evidence": "I’m seven years old."
+    },
+    {
+      "statement": "Amy’s train is red and yellow.",
+      "evidence": "It’s red and yellow."
+    },
+    {
+      "statement": "Amy has three blue cars.",
+      "evidence": "I have two blue cars, too."
+    },
+    {
+      "statement": "Amy likes her train.",
+      "evidence": "I like my train."
+    }
+  ]
+}
