@@ -58,7 +58,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>
           <button type="button" className="listening-icon-button" onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
           <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
-          <span className="listening-voice-label">Ana · 英语童声</span></div>
+          </div>
           {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
         <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
