@@ -12,7 +12,7 @@ type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { ki
 function Art({ index }: { index: number }) {
   return <span aria-hidden="true" className="listening-art" style={{ backgroundPosition: `${index * 25}% center` }} />
 }
-function exerciseBadge(e: Exercise) { return String(activeExercises.findIndex(item=>item.id===e.id)+1) }
+function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify }: { accountId: string; day: string; onNotify: (s: string) => void }) {
