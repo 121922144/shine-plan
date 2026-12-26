@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Check, ChevronLeft, Clock3, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
-import { exercises, unitFor, isRevision, type Exercise } from './bank'
+import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
@@ -12,7 +12,7 @@ type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { ki
 function Art({ index }: { index: number }) {
   return <span aria-hidden="true" className="listening-art" style={{ backgroundPosition: `${index * 25}% center` }} />
 }
-function unitBadge(e: Exercise) { return isRevision(e.unitId) ? '综合' : unitFor(e.unitId).label }
+function exerciseBadge(e: Exercise) { return `第${activeExercises.findIndex(item=>item.id===e.id)+1}题` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify }: { accountId: string; day: string; onNotify: (s: string) => void }) {
@@ -52,7 +52,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     return <section className="schedule-page listening-page listening-practice">
       <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft /></button><h1>听力练习</h1><span>{count} / 5</span></header>
       <div className="listening-sticky-player">
-        <div className="listening-practice-title"><small>{unitFor(e.unitId).label} · {unitFor(e.unitId).theme}</small><h2>{e.title}</h2></div>
+        <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
         <div className="listening-player">
           <Art index={0} /><div className="listening-player-copy"><strong>听短文，判断对错</strong><small>{player.active===e.id?player.status==='paused'?'已暂停':'正在播放…':'点击播放，可反复听'}</small></div>
           <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>
@@ -99,7 +99,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           const done=completed(state,e)
           const status=inProgress?'进行中':done?'已完成':'未练习'
           return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
-            <span className="listening-unit">{unitBadge(e)}</span><img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/>
+            <span className="listening-unit">{exerciseBadge(e)}</span><img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/>
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
