@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, Clock3, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { BookOpen, Check, ChevronDown, ChevronLeft, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
@@ -81,10 +81,17 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
     return <section className="schedule-page listening-page listening-result">
       <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft/></button><h1>练习完成</h1><span /></header>
-      <div className="listening-result-hero"><Art index={3}/><h2>今天又进步了一点！</h2><strong>{a.correctCount} / 5</strong><p>正确率 {a.correctCount*20}% · 认真听完就很棒</p></div>
-      <h2 className="listening-heading">答题回顾</h2>
-      {e.questions.map((q,i)=><details key={q.id} className="listening-question" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span>{i+1}. {q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'}>{a.answers[q.id]===q.answer?<Check/>:'再听听'}</span></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><button type="button" className="listening-icon-button" aria-label="朗读原文依据" onClick={()=>player.play(q.id+'-evidence',q.evidence)}><Volume2/></button>{q.evidence}</p><p className="listening-explanation">{q.explanation}</p></details>)}
-      <article className="listening-question"><header><h2>听力原文</h2><button type="button" className="listening-icon-button" aria-label="朗读原文" onClick={()=>player.play(e.id,e.passage)}><Volume2/></button></header><p lang="en">{e.passage}</p><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></article>
+      <div className="listening-result-hero">
+        <img className="listening-result-scenery" src="/assets/banners/schedule-banner.png" alt="" />
+        <div className="listening-result-score">
+          <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
+          <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
+        </div>
+        <img className="listening-result-star" src="/assets/star-jars/star-token.webp" alt="" />
+      </div>
+      <h2 className="listening-heading listening-review-heading"><BookOpen aria-hidden="true"/>答题回顾</h2>
+      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><button type="button" className="listening-icon-button" aria-label="朗读原文依据" onClick={()=>player.play(q.id+'-evidence',q.evidence)}><Volume2/></button>{q.evidence}</p><p className="listening-explanation">{q.explanation}</p></details>)}
+      <article className="listening-question listening-result-passage"><header><h2><Headphones aria-hidden="true"/>听力原文</h2><button type="button" className="listening-icon-button" aria-label="朗读原文" onClick={()=>player.play(e.id,e.passage)}><Volume2/></button></header><p lang="en">{e.passage}</p><div className="listening-result-translation"><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></div></article>
       {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
       <div className="listening-result-actions"><button type="button" className="listening-secondary" onClick={()=>open(e)}>重新练习</button><button type="button" className="listening-primary" onClick={()=>next?open(next):back()}>{next?'下一篇练习':'返回列表'}</button></div>
     </section>
