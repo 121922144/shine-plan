@@ -1,0 +1,38 @@
+{
+  "ana": {
+    "voice": "en-US-AnaNeural",
+    "rate": "-10%",
+    "pitch": "+0Hz",
+    "label": "Ana · 女童候选"
+  },
+  "andrew": {
+    "voice": "en-US-AndrewNeural",
+    "rate": "-10%",
+    "pitch": "+15Hz",
+    "label": "Andrew · 明亮男声候选"
+  },
+  "brian": {
+    "voice": "en-US-BrianNeural",
+    "rate": "-10%",
+    "pitch": "+10Hz",
+    "label": "Brian · 男声候选"
+  },
+  "aria": {
+    "voice": "en-US-AriaNeural",
+    "rate": "-10%",
+    "pitch": "+0Hz",
+    "label": "Aria · 女声旁白"
+  },
+  "jenny": {
+    "voice": "en-US-JennyNeural",
+    "rate": "-12%",
+    "pitch": "+0Hz",
+    "label": "Jenny · 判断题女声"
+  },
+  "guy": {
+    "voice": "en-US-GuyNeural",
+    "rate": "-10%",
+    "pitch": "+0Hz",
+    "label": "Guy · 成年男声"
+  }
+}

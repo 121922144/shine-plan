@@ -1,9 +1,10 @@
 'use client'
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarDays, Camera, Check, Home, Settings, Sparkles } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { CalendarDays, Camera, Check, Headphones, Home, Settings, Sparkles } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
+import { ListeningBanner } from './features/listening/ListeningBanner'
 import { AccountCard } from './components/settings/AccountCard'
 import { useAccountSchedule } from './features/accountSync'
 import { DailyGoalsCard } from './components/home/DailyGoalsCard'
@@ -22,9 +23,10 @@ const loadDeferredViews = () => import('./features/DeferredViews')
 const SchedulePage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SchedulePage })))
 const SettingsPage = lazy(() => loadDeferredViews().then((module) => ({ default: module.SettingsPage })))
 const StarJarPage = lazy(() => import('./features/StarJarPage'))
+const ListeningPage = lazy(() => import('./features/listening/ListeningPage'))
 const ImportSheet = lazy(() => import('./features/ImportSheet').then((module) => ({ default: module.ImportSheet })))
 
-type Tab = 'home' | 'schedule' | 'settings'
+type Tab = 'home' | 'schedule' | 'english' | 'settings'
 type CloudState = { hasState: boolean; slots: Slot[]; notes: DateNote[]; reminder: ReminderSettings; timezone: string; updatedAt: number }
 
 const STORAGE = { slots: 'bag-plan.slots', notes: 'bag-plan.notes', reminder: 'bag-plan.reminder', pendingImport: 'bag-plan.pending-import' }
@@ -133,6 +135,17 @@ function ScheduleSkeleton() {
   </section>
 }
 
+function ListeningSkeleton() {
+  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语听力小屋" aria-busy="true">
+    <ListeningBanner />
+    <div className="listening-loading-content" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, index) => (
+        <div key={index} className="listening-loading-card schedule-skeleton-course"><span className="schedule-skeleton-badge" /><span className="schedule-skeleton-icon" /><span className="schedule-skeleton-lines"><i /><i /></span></div>
+      ))}
+    </div>
+  </section>
+}
+
 function NavButton({ active, label, icon, onClick }: { active: boolean; label: string; icon: React.ReactNode; onClick: () => void }) {
   return <button className={active ? 'nav-button active' : 'nav-button'} onClick={onClick}>{icon}<span>{label}</span></button>
 }
@@ -188,6 +201,10 @@ export default function HomeApp() {
   const pageContentRef = useRef<HTMLDivElement>(null)
   const [booted, setBooted] = useState(false)
   const [tab, setTab] = useState<Tab>('home')
+  const [listeningVisited, setListeningVisited] = useState(false)
+  const [listeningResultAccount, setListeningResultAccount] = useState<string | null>(null)
+  const [listeningPracticeAccount, setListeningPracticeAccount] = useState<string | null>(null)
+  const listeningScroll = useRef<{ accountId: string; top: number } | null>(null)
   const [starOpen, setStarOpen] = useState(false)
   const [selectedDay, setSelectedDay] = useState<HomeDay>('today')
   const [slots, setSlots] = useState<Slot[]>([])
@@ -206,6 +223,9 @@ export default function HomeApp() {
   const [isStandalone, setIsStandalone] = useState(false)
   const account = useAccountSchedule({ cloudReady, slots, setSlots, deviceToken: ensureDeviceToken })
   const accountId = account.user?.id || ''
+  const listeningActive = !starOpen && tab === 'english' && booted && !account.loading
+  const listeningResultActive = listeningActive && listeningResultAccount === accountId
+  const listeningPracticeActive = listeningActive && listeningPracticeAccount === accountId
   const starStore = useStarJars(accountId, booted && !account.loading)
   useEffect(() => { if (starStore.syncStatus === 'conflict') setToast('星星罐数据存在冲突，请前往设置确认') }, [starStore.syncStatus])
   const today = localDay(useCourseClock())
@@ -336,14 +356,24 @@ export default function HomeApp() {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const previous = meta?.getAttribute('content')
     root.classList.toggle('star-chrome-active', starOpen)
-    const token = starOpen ? '--star-status-bar-bg' : '--app-status-bar-bg'
+    root.classList.toggle('listening-result-chrome', listeningResultActive)
+    root.classList.toggle('listening-practice-chrome', listeningPracticeActive)
+    const token = starOpen ? '--star-status-bar-bg' : listeningResultActive ? '--listening-result-status-bar-bg' : listeningPracticeActive ? '--listening-practice-status-bar-bg' : '--app-status-bar-bg'
     const color = getComputedStyle(root).getPropertyValue(token).trim()
     if (meta && color) meta.setAttribute('content', color)
     return () => {
-      root.classList.remove('star-chrome-active')
+      root.classList.remove('star-chrome-active', 'listening-result-chrome', 'listening-practice-chrome')
       if (meta && previous != null) meta.setAttribute('content', previous)
     }
-  }, [starOpen])
+  }, [starOpen, listeningResultActive, listeningPracticeActive])
+
+  // The English subtree stays mounted while other tabs are visible. Restore
+  // its shared scroll container after React has made that subtree visible.
+  useLayoutEffect(() => {
+    if (!listeningActive) return
+    const saved = listeningScroll.current
+    pageContentRef.current?.scrollTo({ top: saved?.accountId === accountId ? saved.top : 0, behavior: 'instant' })
+  }, [listeningActive, accountId])
 
   const openStarJars = () => {
     if (window.location.hash !== '#star-jars') window.history.pushState({ ...window.history.state, shineStarJars: true }, '', '#star-jars')
@@ -359,6 +389,12 @@ export default function HomeApp() {
 
   const showToast = (message: string) => setToast(message)
   const selectTab = (nextTab: Tab) => {
+    if (nextTab === 'english') {
+      setListeningVisited(true)
+      setTab(nextTab)
+      return
+    }
+    if (listeningActive) listeningScroll.current = { accountId, top: pageContentRef.current?.scrollTop ?? 0 }
     setTab(nextTab)
     window.requestAnimationFrame(() => pageContentRef.current?.scrollTo({ top: 0 }))
   }
@@ -483,14 +519,19 @@ export default function HomeApp() {
     <div className={`app-shell${starOpen ? ' star-treehouse-active' : tab === 'home' ? ' shine-home-active' : ''}`}>
       <main className="phone-frame">
         <div className="page-content" ref={pageContentRef}>
-          {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : <HomeSkeleton />) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
+          {starOpen ? <Suspense fallback={<StarJarSkeleton onBack={closeStarJars} />}><StarJarPage key={starStore.scopeKey} store={starStore} day={today} onBack={closeStarJars} onNotify={showToast} /></Suspense> : !booted ? (tab === 'settings' ? <SettingsSkeleton /> : tab === 'schedule' ? <ScheduleSkeleton /> : tab === 'english' ? <ListeningSkeleton /> : <HomeSkeleton />) : tab === 'english' ? (account.loading ? <ListeningSkeleton /> : null) : tab === 'home' ? <SmartHome allSlots={slots} selectedDay={selectedDay} onSelectedDay={setSelectedDay} onImport={() => setImportOpen(true)} onOpenStarJars={openStarJars} todayStars={todayStars} starJarsReady={starStore.ready} /> : (
             <Suspense fallback={tab === 'schedule' ? <ScheduleSkeleton /> : <SettingsSkeleton />}>
               {tab === 'schedule' && <SchedulePage slots={slots} onChange={setSlots} onImport={() => setImportOpen(true)} onNotify={showToast} importFocus={importFocus} />}
               {tab === 'settings' && <SettingsPage reminder={reminder} onReminderChange={setReminder} onEnable={enableReminder} onDisable={disableReminder} onTestReminder={sendTestReminder} testSending={testSending} onInstall={installApp} accountCard={<AccountCard account={account} courseCount={slots.length} />} accountScope={accountId || "anonymous"} starStore={starStore} backupActions={{ ready: cloudReady && !account.loading && (!accountId || account.connected), courseCount: slots.length, getInfo: getBackupInfo, create: createBackup, repairCode: repairBackupCode, read: readBackup, readOwn: readAccountBackup, apply: restoreBackup, remove: removeBackup }} cloudStatus={accountId ? account.message || '正在连接账号…' : cloudStatus} pushStatus={pushStatus} isIos={isIos} isStandalone={isStandalone} />}
             </Suspense>
           )}
+          {booted && listeningVisited && !account.loading && <div className="listening-tab-retained" hidden={!listeningActive}>
+            <Suspense fallback={<ListeningSkeleton />}>
+              <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} isVisible={listeningActive} onResultChange={setListeningResultAccount} onPracticeChange={setListeningPracticeAccount} />
+            </Suspense>
+          </div>}
         </div>
-        {!starOpen && <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>}
+        {!starOpen && <nav className="bottom-nav" aria-label="主导航"><NavButton active={tab === 'home'} label="首页" icon={<Home />} onClick={() => selectTab('home')} /><NavButton active={tab === 'schedule'} label="课表" icon={<CalendarDays />} onClick={() => selectTab('schedule')} /><NavButton active={tab === 'english'} label="英语" icon={<Headphones />} onClick={() => selectTab('english')} /><NavButton active={tab === 'settings'} label="设置" icon={<Settings />} onClick={() => selectTab('settings')} /></nav>}
       </main>
       {importOpen && <Suspense fallback={<div className="sheet-backdrop"><div className="sheet sheet-loading"><PanelSkeleton /></div></div>}><ImportSheet currentSlots={slots} onClose={() => setImportOpen(false)} onSave={async (nextSlots, mode, editedDay) => {
         const savedSlots = mode === 'replace' ? nextSlots : [...slots, ...nextSlots]

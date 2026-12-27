@@ -1,0 +1,174 @@
+'use client'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { exercises, type Exercise } from './bank'
+import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
+import { useSpeechPlayer } from './speech'
+import './listening.css'
+import { ListeningBanner } from './ListeningBanner'
+
+const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
+type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
+function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
+function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
+function scrollPracticeTo(target: HTMLElement | null) {
+  const container = document.querySelector<HTMLElement>('.phone-frame > .page-content')
+  const sticky = container?.querySelector<HTMLElement>('.listening-practice .listening-sticky-player')
+  if (!container || !target || !sticky) return
+  const top = container.scrollTop + target.getBoundingClientRect().top - container.getBoundingClientRect().top - container.clientTop - sticky.getBoundingClientRect().height - 8
+  container.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+}
+function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
+export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
+  const key = storageKey(accountId)
+  const [state, setState] = useState<ListeningState>(() => readListening(key))
+  const [screen,setScreen] = useState<Screen>({ kind: 'list' })
+  const player = useSpeechPlayer()
+  const resultOpen = screen.kind === 'result'
+  const practiceOpen = screen.kind === 'practice'
+  const stopAudio = player.stop
+  useEffect(() => {
+    onResultChange(resultOpen ? accountId : null)
+  }, [resultOpen, accountId, onResultChange])
+  useEffect(() => {
+    onPracticeChange(practiceOpen ? accountId : null)
+  }, [practiceOpen, accountId, onPracticeChange])
+  useEffect(() => {
+    if (!isVisible) stopAudio()
+  }, [isVisible, stopAudio])
+  const [showPassage,setShowPassage] = useState(false)
+  const [focusedQuestion,setFocusedQuestion] = useState(0)
+  const copyPassage = async (passage: string) => {
+    try {
+      await navigator.clipboard.writeText(passage)
+      onNotify('已复制听力原文')
+    } catch {
+      onNotify('无法自动复制，请长按原文手动复制')
+    }
+  }
+  const save = (next: ListeningState) => { setState(next); try { localStorage.setItem(key, JSON.stringify(next)) } catch { onNotify('本机存储不足，本次学习记录可能无法保存') } }
+  useEffect(() => {
+    const sync = (event: StorageEvent) => { if (event.key === key) setState(readListening(key)) }
+    window.addEventListener('storage',sync); return () => window.removeEventListener('storage',sync)
+  },[key])
+  const open = (e:Exercise) => { setFocusedQuestion(0); setShowPassage(false); player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
+  const back = () => {
+    player.stop()
+    // Explicitly leaving an unfinished practice discards only that exercise's draft.
+    // Completed attempts and switching between bottom tabs are unaffected.
+    if (screen.kind === 'practice' && state.drafts[screen.exercise.id]) {
+      const drafts = { ...state.drafts }
+      delete drafts[screen.exercise.id]
+      save({ ...state, drafts })
+    }
+    setFocusedQuestion(0)
+    setShowPassage(false)
+    setScreen({kind:'list'})
+    scrollTop()
+  }
+  const visible = activeExercises
+  if (screen.kind === 'practice') {
+    const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
+    const goToQuestion = (index: number) => {
+      const question = e.questions[index]
+      if (!question) return
+      setFocusedQuestion(index)
+      scrollPracticeTo(document.getElementById(question.id))
+    }
+    const choose = (id: string, value: boolean) => {
+      const index = e.questions.findIndex(q => q.id === id)
+      if (index < 0) return
+      const nextAnswers = { ...answers, [id]: value }
+      save({ ...state, drafts: { ...state.drafts, [e.id]: nextAnswers } })
+      if (index < e.questions.length - 1) {
+        goToQuestion(index + 1)
+      } else {
+        setFocusedQuestion(index)
+        if (e.questions.every(q => typeof nextAnswers[q.id] === 'boolean')) {
+          scrollPracticeTo(document.querySelector<HTMLElement>('.listening-practice > .listening-primary'))
+        }
+      }
+    }
+    const submit=()=>{
+      if(count!==e.questions.length)return
+      player.stop()
+      const attempt:Attempt={id:typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2),exerciseId:e.id,exerciseVersion:e.version,answers:{...answers},completedAt:Date.now(),day,correctCount:score(e,answers)}
+      const drafts={...state.drafts};delete drafts[e.id]
+      save({...state,drafts,attempts:[...state.attempts,attempt]})
+      setScreen({kind:'result',exercise:e,attempt});scrollTop()
+    }
+    const isPlaying=player.active===e.id && player.status==='playing'
+    return <section className="schedule-page listening-page listening-practice">
+      <div className="listening-sticky-player">
+        <div className="listening-practice-scene">
+        <img className="listening-practice-scenery" src="/assets/listening/practice-treehouse.webp" width={1056} height={459} alt="" />
+        <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
+        <div className="listening-practice-title" data-long-title={e.title.length > 16}><small>{exerciseBadge(e)}</small><h2 title={e.title}>{e.title}</h2></div>
+        <div className="listening-player">
+          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong>{player.active===e.id&&<small>{player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
+          <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>
+          <button type="button" className="listening-icon-button" onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
+          <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
+          </div>
+        </div>
+        </div>
+        {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
+      </div>
+      {/* Temporary preview-only aid for comparing external TTS voices. */}
+      {showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
+        <div className="listening-passage-actions"><button type="button" className="listening-secondary" onClick={()=>void copyPassage(e.passage)}>复制原文</button></div>
+        <p lang="en">{e.passage}</p>
+      </div>}
+      <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
+        <header><span className="listening-question-badge">第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
+        <div className="listening-question-body">
+          <div className="listening-question-text"><p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}</div>
+          <span className="listening-question-decoration" aria-hidden="true" />
+        </div>
+        <div className="listening-options">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={answers[q.id]===v} onClick={()=>choose(q.id,v)}>{v?<Check/>:<X/>}<strong>{v?'True':'False'}</strong><span>{v?'正确':'错误'}</span></button>)}</div>
+      </article>)}</div>
+      <button className="listening-primary" type="button" disabled={count!==e.questions.length} onClick={submit}>提交答案（{count}/{e.questions.length}）</button>
+    </section>
+  }
+  if(screen.kind==='result') {
+    const {exercise:e,attempt:a}=screen
+    const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
+    return <section className="schedule-page listening-page listening-result">
+      <div className="listening-result-treehouse">
+        <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span className="listening-result-exercise-badge" aria-label={`${exerciseBadge(e)} ${e.title}`}>{exerciseBadge(e)}</span></header>
+        <div className="listening-result-hero">
+          <img className="listening-result-scenery" src="/assets/listening/result-english-treehouse.webp" alt="" width={1536} height={748} />
+          <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>
+            <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
+            <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
+          </div>
+        </div>
+      </div>
+      <div className="listening-result-content">
+      <h2 className="listening-heading listening-review-heading"><BookOpen aria-hidden="true"/>答题回顾</h2>
+      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><button type="button" className="listening-icon-button" aria-label="朗读原文依据" onClick={()=>player.play(q.id+'-evidence',q.evidence)}><Volume2/></button>{q.evidence}</p><p className="listening-explanation">{q.explanation}</p></details>)}
+      <article className="listening-question listening-result-passage"><header><h2><Headphones aria-hidden="true"/>听力原文</h2><button type="button" className="listening-icon-button" aria-label="朗读原文" onClick={()=>player.play(e.id,e.passage)}><Volume2/></button></header><p lang="en">{e.passage}</p><div className="listening-result-translation"><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></div></article>
+      {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
+      <div className="listening-result-actions"><button type="button" className="listening-secondary" onClick={()=>open(e)}>重新练习</button><button type="button" className="listening-primary" onClick={()=>next?open(next):back()}>{next?'下一篇练习':'返回列表'}</button></div>
+      </div>
+    </section>
+  }
+  return <section className="schedule-page listening-page">
+    <ListeningBanner />
+    <div className="listening-content">
+      <div className="listening-list">
+        {visible.map((e,index)=>{
+          const draft=state.drafts[e.id]||{}
+          const inProgress=e.questions.some(q=>typeof draft[q.id]==='boolean')
+          const done=completed(state,e)
+          const status=inProgress?'进行中':done?'已完成':'未练习'
+          return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
+            <span className="listening-unit">{exerciseBadge(e)}</span><span className="listening-art listening-list-headphones" aria-hidden="true" style={{backgroundPosition:`${(index % 3) * 50}% ${Math.floor((index % 6) / 3) * 100}%`}} />
+            <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
+          </button>
+        })}
+      </div>
+    </div>
+  </section>
+}
