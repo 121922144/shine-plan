@@ -128,22 +128,23 @@
 .listening-result .listening-result-header h1 span { color:#ffd172; font-size:18px; text-shadow:0 1px 4px #d58838aa; }
 
 .listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:1536/744; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
-.listening-result .listening-result-scenery { position:absolute; display:block; width:100%; height:auto; max-width:none; top:-4.973118%; left:0; }
-/* Extend the approved banner's own artwork upward, including the title.
-   The original scene is registered to the extension at identical coordinates.
-   Only the uppermost pixels of the extension blend into the native status bar.
-   The narrow lower mask overlaps identical scene pixels, not another arch. */
-.listening-result .listening-result-hero::before {
-  content:'';
+.listening-result .listening-result-scenery {
   position:absolute;
-  z-index:0;
-  inset:0 0 auto;
-  height:27.956989%;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
   pointer-events:none;
-  background:url('/assets/listening/result-header-continuous.webp') center top/100% 100% no-repeat;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 92%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 92%,transparent 100%);
+  user-select:none;
+  z-index:0;
 }
+.listening-result .listening-result-hero {
+  isolation:isolate;
+  --treehouse-status-bar-bg:var(--listening-result-status-bar-bg);
+}
+/* Same top-edge fade as the star jar scene. The SVG handles the image join
+   independently; the title and score stay on top of the complete artwork. */
+.listening-result .listening-result-hero::before { z-index:1; }
 .listening-result .listening-result-header h1 {
   text-shadow:0 1px 3px #4c230de0,0 2px 7px #42200b80;
 }
@@ -254,5 +255,5 @@
 /* The result title sits on the original full-resolution scene; no separate solid header. */
 .listening-result .listening-result-header h1 { font-size:clamp(18px,5.1vw,24px); }
 
-.listening-result .listening-result-score { z-index:1; }
+.listening-result .listening-result-score { z-index:2; }
 .listening-practice .listening-subhead { grid-template-columns:44px minmax(0,1fr) 44px; }

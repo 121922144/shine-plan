@@ -5004,12 +5004,13 @@ select:focus {
   .star-treehouse-active .phone-frame {
     height: 100%;
   }
-  .star-treehouse-header::before {
+  .star-treehouse-header::before,
+  .listening-result .listening-result-hero::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
     height: 4.5cqw;
-    background: linear-gradient(to bottom, var(--star-status-bar-bg), transparent);
+    background: linear-gradient(to bottom, var(--treehouse-status-bar-bg, var(--star-status-bar-bg)), transparent);
     pointer-events: none;
   }
 }

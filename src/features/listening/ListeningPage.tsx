@@ -1,11 +1,31 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
+
+// As in StarTreehouseScene, render all scene artwork on one coordinate grid.
+// SVG paint order guarantees the header extension sits above the old brown strip.
+function ListeningResultScene() {
+  const uid = useId()
+  return <svg className="listening-result-scenery" viewBox="0 0 1536 744" width="1536" height="744" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={uid + '-join-fade'} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="208">
+        <stop offset="0" stopColor="white" />
+        <stop offset=".92" stopColor="white" />
+        <stop offset="1" stopColor="white" stopOpacity="0" />
+      </linearGradient>
+      <mask id={uid + '-join'} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1536" height="208">
+        <rect width="1536" height="208" fill={`url(#${uid}-join-fade)`} />
+      </mask>
+    </defs>
+    <image href="/assets/listening/result-squirrel-ip.webp" x="0" y="-37" width="1536" height="781" />
+    <image href="/assets/listening/result-header-continuous.webp" x="0" y="0" width="1536" height="208" mask={`url(#${uid}-join)`} />
+  </svg>
+}
 
 const activeExercises = exercises.filter(e => e.id === 'u5-amy-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
@@ -89,7 +109,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       <div className="listening-result-treehouse">
         <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
         <div className="listening-result-hero">
-          <img className="listening-result-scenery" src="/assets/listening/result-squirrel-ip.webp" alt="" width={1536} height={781} />
+          <ListeningResultScene />
           <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>
             <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
             <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
