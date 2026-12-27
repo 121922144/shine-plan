@@ -9,9 +9,6 @@ import { ListeningBanner } from './ListeningBanner'
 
 const activeExercises = exercises.filter(e => e.id === 'u5-amy-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
-function Art({ index }: { index: number }) {
-  return <span aria-hidden="true" className="listening-art" style={{ backgroundPosition: `${index * 25}% center` }} />
-}
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
@@ -21,6 +18,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
   const [showPassage,setShowPassage] = useState(false)
+  const [focusedQuestion,setFocusedQuestion] = useState(0)
   const copyPassage = async (passage: string) => {
     try {
       await navigator.clipboard.writeText(passage)
@@ -34,12 +32,12 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     const sync = (event: StorageEvent) => { if (event.key === key) setState(readListening(key)) }
     window.addEventListener('storage',sync); return () => window.removeEventListener('storage',sync)
   },[key])
-  const open = (e:Exercise) => { setShowPassage(false); player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
+  const open = (e:Exercise) => { setFocusedQuestion(0); setShowPassage(false); player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
   const back = () => { player.stop(); setScreen({kind:'list'}); scrollTop() }
   const visible = activeExercises
   if (screen.kind === 'practice') {
     const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
-    const choose=(id:string,value:boolean)=>save({...state,drafts:{...state.drafts,[e.id]:{...answers,[id]:value}}})
+    const choose=(id:string,value:boolean)=>{setFocusedQuestion(e.questions.findIndex(q=>q.id===id));save({...state,drafts:{...state.drafts,[e.id]:{...answers,[id]:value}}})}
     const submit=()=>{
       if(count!==e.questions.length)return
       player.stop()
@@ -50,7 +48,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     }
     const isPlaying=player.active===e.id && player.status==='playing'
     return <section className="schedule-page listening-page listening-practice">
-      <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft /></button><h1>听力练习</h1><span>{count} / 5</span></header>
+      <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
       <div className="listening-sticky-player">
         <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
         <div className="listening-player">
@@ -61,7 +59,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
           </div>
           {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
-        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={typeof answers[q.id]==='boolean'?'answered':''} onClick={()=>document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>{setFocusedQuestion(i);document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
       {showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
@@ -69,7 +67,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
         <p lang="en">{e.passage}</p>
       </div>}
       <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
-        <header><span>第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
+        <header><span className="listening-question-badge">第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
         <p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}
         <div className="listening-options">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={answers[q.id]===v} onClick={()=>choose(q.id,v)}>{v?<Check/>:<X/>}<strong>{v?'True':'False'}</strong><span>{v?'正确':'错误'}</span></button>)}</div>
       </article>)}</div>
