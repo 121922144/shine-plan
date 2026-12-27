@@ -359,7 +359,7 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
   return <section className="star-treehouse" aria-label="我的星星罐">
     <StarTreehouseScene shelves={ready ? state.jars.length : 0} />
     <header className="star-treehouse-header">
-      <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
+      <button type="button" className="star-back app-back-button" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <button type="button" className="star-new-top" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={16} /> 新建</button>
       <div className="star-today">

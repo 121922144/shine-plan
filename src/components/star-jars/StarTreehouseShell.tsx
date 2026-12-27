@@ -62,7 +62,7 @@ export function StarJarSkeleton({ onBack }: { onBack: () => void }) {
   return <section className="star-treehouse star-treehouse-skeleton" aria-label="正在加载星星罐" aria-busy="true">
     <StarTreehouseScene shelves={1} />
     <header className="star-treehouse-header">
-      <button type="button" className="star-back" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
+      <button type="button" className="star-back app-back-button" aria-label="返回首页" onClick={onBack}><ArrowLeft size={20} /></button>
       <h1>我的星星罐</h1>
       <span className="star-new-top star-skeleton-new" aria-hidden="true"><span className="star-skeleton-fill" /></span>
       <div className="star-today" aria-hidden="true">

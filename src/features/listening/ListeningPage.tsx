@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { BookOpen, Check, ChevronDown, ChevronLeft, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
@@ -17,6 +17,19 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
+  const resultOpen = screen.kind === 'result'
+  useEffect(() => {
+    if (!resultOpen) return
+    const root = document.documentElement
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const previous = meta?.getAttribute('content')
+    root.classList.add('listening-result-chrome')
+    if (meta) meta.setAttribute('content', '#604652')
+    return () => {
+      root.classList.remove('listening-result-chrome')
+      if (meta && previous != null) meta.setAttribute('content', previous)
+    }
+  }, [resultOpen])
   const [showPassage,setShowPassage] = useState(false)
   const [focusedQuestion,setFocusedQuestion] = useState(0)
   const copyPassage = async (passage: string) => {
@@ -48,7 +61,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     }
     const isPlaying=player.active===e.id && player.status==='playing'
     return <section className="schedule-page listening-page listening-practice">
-      <header className="listening-subhead"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
+      <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
       <div className="listening-sticky-player">
         <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
         <div className="listening-player">
@@ -79,9 +92,9 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
     return <section className="schedule-page listening-page listening-result">
       <div className="listening-result-treehouse">
-        <header className="listening-subhead listening-result-header"><button type="button" onClick={back} aria-label="返回练习列表"><ChevronLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
+        <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
         <div className="listening-result-hero">
-          <img className="listening-result-scenery" src="/assets/listening/result-treehouse.webp" alt="" width={480} height={200} />
+          <img className="listening-result-scenery" src="/assets/listening/result-treehouse-hd.webp" alt="" width={853} height={440} />
           <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>
             <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
             <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
