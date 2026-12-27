@@ -658,3 +658,11 @@
 .listening-practice .listening-passage-preview p,
 .listening-result .listening-result-passage > p,
 .listening-result .listening-result-translation p { white-space:pre-line; }
+
+/* Six original clay headphone designs, arranged in a 3 × 2 transparent sprite. */
+.listening-card .listening-list-headphones {
+  background-image:url('/assets/listening/headphones-collection.webp');
+  background-size:300% 200%;
+  background-repeat:no-repeat;
+  mix-blend-mode:normal;
+}

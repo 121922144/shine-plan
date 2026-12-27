@@ -158,13 +158,13 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     <ListeningBanner />
     <div className="listening-content">
       <div className="listening-list">
-        {visible.map(e=>{
+        {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
           const inProgress=e.questions.some(q=>typeof draft[q.id]==='boolean')
           const done=completed(state,e)
           const status=inProgress?'进行中':done?'已完成':'未练习'
           return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
-            <span className="listening-unit">{exerciseBadge(e)}</span><img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/>
+            <span className="listening-unit">{exerciseBadge(e)}</span><span className="listening-art listening-list-headphones" aria-hidden="true" style={{backgroundPosition:`${(index % 3) * 50}% ${Math.floor((index % 6) / 3) * 100}%`}} />
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
