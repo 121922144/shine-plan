@@ -136,7 +136,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
     return <section className="schedule-page listening-page listening-result">
       <div className="listening-result-treehouse">
-        <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
+        <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span className="listening-result-exercise-badge" aria-label={`${exerciseBadge(e)} ${e.title}`}>{exerciseBadge(e)}</span></header>
         <div className="listening-result-hero">
           <img className="listening-result-scenery" src="/assets/listening/result-english-treehouse.webp" alt="" width={1536} height={748} />
           <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>

@@ -126,6 +126,24 @@
 .listening-result .listening-result-header { position:absolute; z-index:2; inset:0 0 auto; grid-template-columns:44px minmax(0,1fr) 44px; margin:0; padding:7px 4% 0; min-height:0; background:transparent; }
 .listening-result .listening-result-header h1 { display:flex; align-items:center; justify-content:center; gap:9px; color:#fff9ef; font-size:20px; font-weight:800; white-space:nowrap; text-shadow:0 2px 3px #362b2e55; }
 .listening-result .listening-result-header h1 span { color:#ffd172; font-size:18px; text-shadow:0 1px 4px #d58838aa; }
+.listening-result .listening-result-header > .listening-result-exercise-badge {
+  justify-self:end;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  padding:4px 8px;
+  min-height:24px;
+  border:1px solid #e8c893;
+  border-radius:999px;
+  background:linear-gradient(180deg,#fff8e6,#f9e7bf);
+  color:#804417;
+  font-size:clamp(11px,3.2vw,14px);
+  font-weight:750;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  box-shadow:inset 0 0 0 1px #fff9ef,0 2px 4px #5f2e1b40;
+}
 
 .listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:1536/748; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
 .listening-result .listening-result-scenery {
