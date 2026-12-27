@@ -52,7 +52,20 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     window.addEventListener('storage',sync); return () => window.removeEventListener('storage',sync)
   },[key])
   const open = (e:Exercise) => { setFocusedQuestion(0); setShowPassage(false); player.stop(); setScreen({kind:'practice',exercise:e}); scrollTop() }
-  const back = () => { player.stop(); setScreen({kind:'list'}); scrollTop() }
+  const back = () => {
+    player.stop()
+    // Explicitly leaving an unfinished practice discards only that exercise's draft.
+    // Completed attempts and switching between bottom tabs are unaffected.
+    if (screen.kind === 'practice' && state.drafts[screen.exercise.id]) {
+      const drafts = { ...state.drafts }
+      delete drafts[screen.exercise.id]
+      save({ ...state, drafts })
+    }
+    setFocusedQuestion(0)
+    setShowPassage(false)
+    setScreen({kind:'list'})
+    scrollTop()
+  }
   const visible = activeExercises
   if (screen.kind === 'practice') {
     const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
