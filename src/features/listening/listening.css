@@ -129,6 +129,30 @@
 
 .listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:1536/781; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
 .listening-result .listening-result-scenery { display:block; width:100%; height:100%; object-fit:contain; }
+/* Reuse the star-jar wooden arch in the reserved title area. The IP and
+   score plaque below remain the approved, unchanged full-resolution image.
+   Feather the arch into the night scene and the top edge into iOS chrome. */
+.listening-result .listening-result-hero::before {
+  content:'';
+  position:absolute;
+  z-index:0;
+  inset:0 0 auto;
+  height:15cqw;
+  pointer-events:none;
+  background-image:
+    linear-gradient(to bottom,var(--listening-result-status-bar-bg) 0%,transparent 30%),
+    linear-gradient(to bottom,rgba(65,29,13,.12),rgba(65,29,13,.68) 65%,rgba(65,29,13,.5)),
+    url('/assets/star-jars/treehouse-stage-header.webp');
+  background-position:center top;
+  background-size:100% 100%,100% 100%,100% auto;
+  background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 60%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 60%,transparent 100%);
+}
+.listening-result .listening-result-header h1 {
+  text-shadow:0 1px 3px #4c230de0,0 2px 7px #42200b80;
+}
+
 .listening-result .listening-result-score { position:absolute; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
 .listening-result .listening-result-score strong { position:absolute; left:35.2%; top:53.5%; width:36%; transform:translate(-50%,-50%); text-align:center; color:#944616; font-size:36px; font-size:clamp(26px,9.1cqw,46px); font-weight:850; line-height:1; letter-spacing:.015em; white-space:nowrap; text-shadow:0 1px 0 #ffe0a4; }
 .listening-result-score strong span { font-weight:750; }
