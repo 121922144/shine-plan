@@ -4031,25 +4031,25 @@ select:focus {
   animation: skeleton-shift 1.4s ease-in-out infinite;
 }
 
-.app-shell:has(.schedule-page) .nav-button {
+.app-shell:has(.schedule-page:not([hidden] *)) .nav-button {
   min-height: 52px;
   gap: 3px;
   color: #8a97a9;
   font-size: 15px;
 }
 
-.app-shell:has(.schedule-page) .nav-button svg {
+.app-shell:has(.schedule-page:not([hidden] *)) .nav-button svg {
   width: 23px;
   height: 23px;
   stroke-width: 1.85;
 }
 
-.app-shell:has(.schedule-page) .nav-button.active {
+.app-shell:has(.schedule-page:not([hidden] *)) .nav-button.active {
   color: #1598d5;
   font-weight: 700;
 }
 
-.app-shell:has(.schedule-page) .nav-button.active::after {
+.app-shell:has(.schedule-page:not([hidden] *)) .nav-button.active::after {
   bottom: -4px;
   height: 3px;
   background: #4bb6e8;
@@ -5494,3 +5494,7 @@ select:focus {
 @media(max-width:520px),(any-pointer:coarse) {
   html.listening-result-chrome,html.listening-result-chrome body { background-color:var(--listening-result-status-bar-bg); }
 }
+
+/* Retain English navigation and local UI state across bottom-tab switches. */
+.listening-tab-retained { display:contents; }
+.listening-tab-retained[hidden] { display:none !important; }

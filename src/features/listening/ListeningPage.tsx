@@ -12,25 +12,19 @@ type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { ki
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
-export default function ListeningPage({ accountId, day, onNotify }: { accountId: string; day: string; onNotify: (s: string) => void }) {
+export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void }) {
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
   const resultOpen = screen.kind === 'result'
+  const stopAudio = player.stop
   useEffect(() => {
-    if (!resultOpen) return
-    const root = document.documentElement
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    const previous = meta?.getAttribute('content')
-    root.classList.add('listening-result-chrome')
-    const color = getComputedStyle(root).getPropertyValue('--listening-result-status-bar-bg').trim()
-    if (meta && color) meta.setAttribute('content', color)
-    return () => {
-      root.classList.remove('listening-result-chrome')
-      if (meta && previous != null) meta.setAttribute('content', previous)
-    }
-  }, [resultOpen])
+    onResultChange(resultOpen ? accountId : null)
+  }, [resultOpen, accountId, onResultChange])
+  useEffect(() => {
+    if (!isVisible) stopAudio()
+  }, [isVisible, stopAudio])
   const [showPassage,setShowPassage] = useState(false)
   const [focusedQuestion,setFocusedQuestion] = useState(0)
   const copyPassage = async (passage: string) => {
