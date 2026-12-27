@@ -64,7 +64,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <div className="listening-practice-scene">
         <img className="listening-practice-scenery" src="/assets/listening/practice-treehouse.webp" width={1056} height={459} alt="" />
         <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
-        <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
+        <div className="listening-practice-title" data-long-title={e.title.length > 16}><small>{exerciseBadge(e)}</small><h2 title={e.title}>{e.title}</h2></div>
         <div className="listening-player">
           <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong><small>{player.active===e.id?player.status==='paused'?'已暂停':'正在播放…':'点击播放，可反复听'}</small></div>
           <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>

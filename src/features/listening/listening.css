@@ -364,33 +364,35 @@
 }
 .listening-practice .listening-practice-title {
   position:absolute;
-  top:25%;
+  /* Reserve breathing room above the wooden audio frame without moving its controls. */
+  top:22%;
   left:10.8%;
   right:48%;
   margin:0;
 }
 .listening-practice .listening-practice-title small {
   position:relative;
-  padding:3px 10px;
+  padding:2px 8px;
   border:1px solid #b8dcf3;
   background:linear-gradient(160deg,#e9f8ff,#bde3f9);
   color:#1766a6;
-  font-size:clamp(10px,3.2cqw,14px);
+  font-size:clamp(10px,2.85cqw,13px);
   box-shadow:inset 0 1px 1px #fff,0 2px 3px #98713c22;
 }
 .listening-practice .listening-practice-title h2 {
-  margin:4px 0 0;
+  margin:clamp(3px,1.2cqw,6px) 0 0;
   color:#71320e;
-  font-size:clamp(17px,5.2cqw,27px);
-  line-height:1.12;
+  font-size:clamp(14px,4.4cqw,22px);
+  line-height:1.15;
   font-weight:800;
   letter-spacing:0;
   text-shadow:0 1px 0 #fff7e6;
-  overflow-wrap:anywhere;
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2;
+  white-space:nowrap;
   overflow:hidden;
+  text-overflow:ellipsis;
+}
+.listening-practice .listening-practice-title[data-long-title=true] h2 {
+  font-size:clamp(11px,3.45cqw,17px);
 }
 .listening-practice .listening-player {
   position:absolute;
