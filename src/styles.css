@@ -5478,30 +5478,7 @@ select:focus {
   mask-image: linear-gradient(to right, transparent 48%, #000 58%);
 }
 .listening-banner .schedule-banner-copy { max-width: 62%; }
-.listening-banner { container-type:inline-size; }
-/* Prefer a genuine Chinese rounded face rather than a Latin-only rounded font. */
-@font-face {
-  font-family: 'Shine Local Rounded';
-  src: local('Yuanti SC Bold'), local('STYuanti-SC-Bold');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-.listening-banner .schedule-banner-copy h1 {
-  white-space:nowrap;
-  font-family:'Shine Local Rounded','Yuanti SC','圆体','YouYuan','幼圆','PingFang SC','Microsoft YaHei',sans-serif;
-  font-weight:700;
-  font-size:clamp(19px,7.55cqw,30px);
-  letter-spacing:.025em;
-  line-height:1.25;
-  color:#227ab6;
-  -webkit-text-stroke:.6px currentColor;
-  paint-order:stroke fill;
-  text-shadow:
-    -1px 0 #fffaf0,1px 0 #fffaf0,0 -1px #fffaf0,0 1px #fffaf0,
-    1px 1px #fffaf0,-1px 1px #fffaf0,
-    0 3px 4px rgba(33,108,153,.18);
-}
+.listening-banner .schedule-banner-copy h1 { white-space: nowrap; }
 .listening-loading-content { padding:14px 0 20px; }
 .listening-loading-card { min-height:76px; display:grid; grid-template-columns:55px 42px minmax(0,1fr); align-items:center; gap:9px; padding:10px 11px; border:1px solid #dce8f0; border-radius:20px; background:linear-gradient(145deg,#fffefa,#fbfdff); box-shadow:0 5px 16px rgba(85,126,145,.055); }
 @media (max-width:365px) { .listening-loading-card { grid-template-columns:48px 36px minmax(0,1fr); gap:6px; padding:10px 8px; } }
