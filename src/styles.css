@@ -5479,25 +5479,28 @@ select:focus {
 }
 .listening-banner .schedule-banner-copy { max-width: 62%; }
 .listening-banner { container-type:inline-size; }
+/* Prefer a genuine Chinese rounded face rather than a Latin-only rounded font. */
+@font-face {
+  font-family: 'Shine Local Rounded';
+  src: local('Yuanti SC Bold'), local('STYuanti-SC-Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 .listening-banner .schedule-banner-copy h1 {
   white-space:nowrap;
-  font-weight:900;
+  font-family:'Shine Local Rounded','Yuanti SC','圆体','YouYuan','幼圆','PingFang SC','Microsoft YaHei',sans-serif;
+  font-weight:700;
   font-size:clamp(19px,7.55cqw,30px);
-  letter-spacing:.035em;
+  letter-spacing:.025em;
   line-height:1.25;
-  color:#0752a2;
-  -webkit-text-stroke:.55px #fff8e5;
+  color:#227ab6;
+  -webkit-text-stroke:.6px currentColor;
   paint-order:stroke fill;
-  filter:drop-shadow(0 1px 0 #fdf5df) drop-shadow(0 2px 1px rgba(23,85,139,.20));
-}
-@supports ((-webkit-background-clip:text) or (background-clip:text)) {
-  .listening-banner .schedule-banner-copy h1 {
-    background-image:linear-gradient(180deg,#368bc2 0%,#1468aa 43%,#09477f 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
-    color:transparent;
-  }
+  text-shadow:
+    -1px 0 #fffaf0,1px 0 #fffaf0,0 -1px #fffaf0,0 1px #fffaf0,
+    1px 1px #fffaf0,-1px 1px #fffaf0,
+    0 3px 4px rgba(33,108,153,.18);
 }
 .listening-loading-content { padding:14px 0 20px; }
 .listening-loading-card { min-height:76px; display:grid; grid-template-columns:55px 42px minmax(0,1fr); align-items:center; gap:9px; padding:10px 11px; border:1px solid #dce8f0; border-radius:20px; background:linear-gradient(145deg,#fffefa,#fbfdff); box-shadow:0 5px 16px rgba(85,126,145,.055); }
