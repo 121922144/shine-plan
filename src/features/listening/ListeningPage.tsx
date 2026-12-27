@@ -7,7 +7,7 @@ import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 
-const activeExercises = exercises.filter(e => e.id === 'u5-amy-01')
+const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }

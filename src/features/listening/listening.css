@@ -653,3 +653,8 @@
   .listening-practice .listening-question { padding-inline:11px; }
   .listening-practice .listening-question-body { grid-template-columns:minmax(0,1fr) 42px; }
 }
+
+/* Preserve dialogue turns and game pauses in the original text and translation. */
+.listening-practice .listening-passage-preview p,
+.listening-result .listening-result-passage > p,
+.listening-result .listening-result-translation p { white-space:pre-line; }

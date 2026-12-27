@@ -133,6 +133,55 @@ export const exercises: Exercise[] = [
       ['Leo has a little cat.',false,'I have a little dog.','Leo介绍的是小狗，不是小猫。'],
       ['The dog can run.',true,'It can run.','小狗会跑。'],
     ],4),
+  // Curated first pilot batch: six distinct scenarios and narrative formats.
+  exercise("all-pilot-01", "all", "Where Is My Pencil?", 0, "Andy: Amy, where is my pencil?\nAmy: Is it in your bag?\nAndy: No. My ruler is in my bag.\nAmy: Look! A pencil is under your book.\nAndy: Oh, that's my pencil!\nAmy: It's green. I like green.", "Andy：Amy，我的铅笔在哪里？\nAmy：它在你的书包里吗？\nAndy：不在。我的尺子在书包里。\nAmy：看！你的书下面有一支铅笔。\nAndy：哦，那是我的铅笔！\nAmy：它是绿色的。我喜欢绿色。",
+    [
+      ["Andy is looking for his pencil.",true,"Andy: Amy, where is my pencil?","Andy正在寻找自己的铅笔。",[{"word":"looking for","meaning":"正在寻找"},{"word":"his","meaning":"他的"}]],
+      ["Andy's pencil is in his bag.",false,"Amy: Is it in your bag?\nAndy: No. My ruler is in my bag.","书包里的是尺子，铅笔在书下面。"],
+      ["Andy has a ruler in his bag.",true,"My ruler is in my bag.","Andy说他的尺子在书包里。"],
+      ["The pencil is Amy's.",false,"Andy: Oh, that's my pencil!","铅笔是Andy的，不是Amy的。",[{"word":"Amy's","meaning":"Amy的"}]],
+      ["Amy likes green.",true,"Amy: It's green. I like green.","Amy说她喜欢绿色。"],
+    ],3),
+  exercise("all-pilot-02", "all", "A Funny Picture", 1, "Amy draws a cat.\nThe cat has two big eyes and four legs.\nAndy looks at the picture.\n\"Oh! The cat has a blue nose!\"\nAmy laughs.\n\"Yes! It's a funny cat.\"\nAndy likes the picture.", "Amy画了一只猫。\n这只猫有两只大眼睛和四条腿。\nAndy看了看这幅画。\n“哦！这只猫有一个蓝色的鼻子！”\nAmy笑了。\n“是呀！这是一只很有趣的猫。”\nAndy喜欢这幅画。",
+    [
+      ["Amy draws a dog.",false,"Amy draws a cat.","Amy画的是猫，不是狗。",[{"word":"draws","meaning":"画"}]],
+      ["The cat has two big eyes.",true,"The cat has two big eyes and four legs.","猫有两只大眼睛。",[{"word":"eyes","meaning":"眼睛"}]],
+      ["The cat has four legs.",true,"The cat has two big eyes and four legs.","猫有四条腿。",[{"word":"legs","meaning":"腿"}]],
+      ["The cat's nose is red.",false,"Oh! The cat has a blue nose!","猫的鼻子是蓝色的，不是红色的。",[{"word":"nose","meaning":"鼻子"}]],
+      ["Andy likes Amy's picture.",true,"Andy likes the picture.","Andy喜欢Amy画的画。",[{"word":"picture","meaning":"图画"}]],
+    ],4),
+  exercise("all-pilot-03", "all", "Who Am I?", 2, "Let's play a game!\nI am a little animal.\nI have two long ears.\nI can run and jump.\nBut I can't fly.\nWho am I?\nAm I a bird?\nNo!\nI'm a rabbit!", "我们来玩个游戏吧！\n我是一只小动物。\n我有两只长耳朵。\n我会跑，也会跳。\n但是我不会飞。\n我是谁？\n我是一只小鸟吗？\n不是！\n我是一只兔子！",
+    [
+      ["The animal is big.",false,"I am a little animal.","这是一只小动物。",[{"word":"animal","meaning":"动物"}]],
+      ["The animal has long ears.",true,"I have two long ears.","它有两只长耳朵。",[{"word":"animal","meaning":"动物"},{"word":"long","meaning":"长的"},{"word":"ears","meaning":"耳朵"}]],
+      ["The animal can run and jump.",true,"I can run and jump.","它会跑，也会跳。",[{"word":"animal","meaning":"动物"}]],
+      ["The animal can fly.",false,"But I can't fly.","它不会飞。",[{"word":"animal","meaning":"动物"}]],
+      ["The animal is a rabbit.",true,"I'm a rabbit!","谜底是兔子。",[{"word":"animal","meaning":"动物"}]],
+    ],3),
+  exercise("all-pilot-04", "all", "A Gift for Amy", 3, "Andy: Happy birthday, Amy! This is for you.\nAmy: Wow! A red car! Thank you, Andy.\nBobby: Do you like dolls, Amy?\nAmy: Yes, I do!\nBobby: Here's a pink doll for you.\nAmy: Thank you, Bobby! I like my new toys.", "Andy：生日快乐，Amy！这是送给你的。\nAmy：哇！一辆红色的小汽车！谢谢你，Andy。\nBobby：Amy，你喜欢娃娃吗？\nAmy：是的，我喜欢！\nBobby：这个粉色的娃娃送给你。\nAmy：谢谢你，Bobby！我喜欢我的新玩具。",
+    [
+      ["Today is Amy's birthday.",true,"Andy: Happy birthday, Amy!","今天是Amy的生日。",[{"word":"birthday","meaning":"生日"},{"word":"today","meaning":"今天"}]],
+      ["Andy gives Amy a doll.",false,"Amy: Wow! A red car! Thank you, Andy.","Andy送的是红色汽车。",[{"word":"gives","meaning":"送给"}]],
+      ["Amy doesn't like dolls.",false,"Bobby: Do you like dolls, Amy?\nAmy: Yes, I do!","Amy明确回答她喜欢娃娃。",[{"word":"doesn't like","meaning":"不喜欢"}]],
+      ["Bobby gives Amy a pink doll.",true,"Bobby: Here's a pink doll for you.","Bobby送给Amy一个粉色娃娃。",[{"word":"gives","meaning":"送给"}]],
+      ["Andy and Bobby give Amy two toys.",true,"Amy: Wow! A red car! Thank you, Andy.\nBobby: Here's a pink doll for you.","两人送给Amy一辆汽车和一个娃娃，共两件玩具。",[{"word":"give","meaning":"送给"},{"word":"toys","meaning":"玩具"}]],
+    ],4),
+  exercise("all-pilot-05", "all", "Listen and Jump", 2, "Let's play a game!\nWhen I say \"one\", walk.\nWhen I say \"two\", jump.\nWhen I say \"three\", stop.\nDon't run.\nAre you ready?\nTwo!\nOne!\nThree!\nWell done!", "我们来玩个游戏吧！\n当我说“一”时，走路。\n当我说“二”时，跳起来。\n当我说“三”时，停下来。\n不要跑。\n你们准备好了吗？\n二！\n一！\n三！\n做得好！",
+    [
+      ["\"One\" means walk.",true,"When I say \"one\", walk.","听到one要走路。",[{"word":"means","meaning":"意思是"}]],
+      ["\"Two\" means run.",false,"When I say \"two\", jump.","听到two要跳，不是跑。",[{"word":"means","meaning":"意思是"}]],
+      ["\"Three\" means stop.",true,"When I say \"three\", stop.","听到three要停下来。",[{"word":"means","meaning":"意思是"},{"word":"stop","meaning":"停止"}]],
+      ["You can run in the game.",false,"Don't run.","游戏规则明确要求不要跑。",[{"word":"game","meaning":"游戏"}]],
+      ["In the game, you jump before you walk.",true,"When I say \"one\", walk.\nWhen I say \"two\", jump.\nAre you ready?\nTwo!\nOne!","开始后先听到two，再听到one，因此先跳再走。",[{"word":"before","meaning":"在……之前"}]],
+    ],4),
+  exercise("all-pilot-06", "all", "A Little Rabbit", 3, "A little rabbit has a red ball.\nOh no! The ball is in the water.\nRabbit: I can jump, but I can't swim!\nA little fish comes.\nFish: I can help!\nThe fish swims to the ball and gets it.\nFish: Here you are!\nRabbit: Thank you, little fish!", "一只小兔子有一个红色的球。\n糟糕！球掉进水里了。\n小兔子：我会跳，但是我不会游泳！\n一条小鱼游了过来。\n小鱼：我可以帮忙！\n小鱼游到球旁边，拿到了球。\n小鱼：给你！\n小兔子：谢谢你，小鱼！",
+    [
+      ["The little rabbit has a red ball.",true,"A little rabbit has a red ball.","小兔子有一个红色的球。",[{"word":"ball","meaning":"球"}]],
+      ["The rabbit can swim.",false,"Rabbit: I can jump, but I can't swim!","故事中的小兔子不会游泳。"],
+      ["The ball is in the water.",true,"The ball is in the water.","球在水里。",[{"word":"water","meaning":"水"}]],
+      ["The fish helps the rabbit.",true,"The fish swims to the ball and gets it.\nFish: Here you are!","小鱼帮小兔子拿回了球。",[{"word":"helps","meaning":"帮助"}]],
+      ["The rabbit swims to get the ball.",false,"Rabbit: I can jump, but I can't swim!\nThe fish swims to the ball and gets it.","游过去拿球的是小鱼，不是小兔子。",[{"word":"get","meaning":"拿到"}]],
+    ],4),
 ]
 export const unitFor = (id: UnitId) => textbook.units.find(u => u.id === id)!
 export const exerciseFor = (id: string) => exercises.find(e => e.id === id)
