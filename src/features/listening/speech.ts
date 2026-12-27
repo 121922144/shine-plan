@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { pilotAudioReady } from './pilot-audio-ready'
 type PlayerStatus = 'idle' | 'playing' | 'paused'
 export function useSpeechPlayer() {
   const [status,setStatus] = useState<PlayerStatus>('idle')
@@ -28,9 +29,10 @@ export function useSpeechPlayer() {
   },[stop])
   const start=(id:string,content:string,speed=rate)=>{
     stop();setError('')
-    // The approved My Toys recording stays unchanged. Pilot exercises use
-    // browser speech synthesis until their dedicated recordings are produced.
-    if (/^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id)) {
+    // Keep approved audio intact; prefer verified static recordings for all new exercises.
+    const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
+    const staticPilot = pilot && pilotAudioReady.includes(pilot)
+    if (pilot && !staticPilot) {
       if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         setError('当前设备不支持英语语音朗读，请使用支持语音朗读的浏览器');return
       }
@@ -48,9 +50,9 @@ export function useSpeechPlayer() {
       try { synth.speak(u) } catch { stop();setError('英语语音未能播放，请再点一次') }
       return
     }
-    if(!/^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id)){setError('此练习音频尚未生成');return}
+    if(!staticPilot && !/^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id)){setError('此练习音频尚未生成');return}
     const seq=token.current
-    const a=new Audio('/assets/listening/audio/u5-amy-01/'+id+'.mp3')
+    const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3')
     audio.current=a;currentId.current=id;a.playbackRate=speed
     a.onended=()=>{if(token.current===seq)stop()}
     const failed=()=>{if(token.current===seq){stop();setError('音频未能播放，请检查网络后重试')}}
