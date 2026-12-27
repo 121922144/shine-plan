@@ -56,8 +56,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     }
     const isPlaying=player.active===e.id && player.status==='playing'
     return <section className="schedule-page listening-page listening-practice">
-      <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
       <div className="listening-sticky-player">
+        <div className="listening-practice-scene">
+        <img className="listening-practice-scenery" src="/assets/listening/practice-treehouse.webp" width={1056} height={459} alt="" />
+        <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
         <div className="listening-practice-title"><small>{exerciseBadge(e)}</small><h2>{e.title}</h2></div>
         <div className="listening-player">
           <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong><small>{player.active===e.id?player.status==='paused'?'已暂停':'正在播放…':'点击播放，可反复听'}</small></div>
@@ -65,8 +67,9 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <button type="button" className="listening-icon-button" onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
           <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
           </div>
-          {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         </div>
+        </div>
+        {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
         <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>{setFocusedQuestion(i);document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
@@ -76,10 +79,13 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>}
       <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
         <header><span className="listening-question-badge">第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
-        <p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}
+        <div className="listening-question-body">
+          <div className="listening-question-text"><p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}</div>
+          <span className="listening-question-decoration" aria-hidden="true" />
+        </div>
         <div className="listening-options">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={answers[q.id]===v} onClick={()=>choose(q.id,v)}>{v?<Check/>:<X/>}<strong>{v?'True':'False'}</strong><span>{v?'正确':'错误'}</span></button>)}</div>
       </article>)}</div>
-      <button className="listening-primary" type="button" disabled={count!==e.questions.length} onClick={submit}>提交答案（{count}/5）</button>
+      <button className="listening-primary" type="button" disabled={count!==e.questions.length} onClick={submit}>提交答案（{count}/{e.questions.length}）</button>
     </section>
   }
   if(screen.kind==='result') {

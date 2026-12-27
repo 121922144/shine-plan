@@ -259,3 +259,357 @@
 
 .listening-result .listening-result-score { z-index:2; }
 .listening-practice .listening-subhead { grid-template-columns:44px minmax(0,1fr) 44px; }
+
+
+/* Illustrated forest listening room. Artwork contains only decorative elements;
+   all text, navigation and audio controls remain live HTML, never raster UI. */
+.schedule-page.listening-practice {
+  --practice-cream:#faefdf;
+  container-type:inline-size;
+  padding:0 0 14px;
+  background:linear-gradient(180deg,var(--practice-cream),#fff7ec 55%,#f8ecda);
+}
+.listening-practice .listening-sticky-player {
+  padding:0 0 12px;
+  background:var(--practice-cream);
+  box-shadow:0 5px 9px #e7c9a223;
+}
+.listening-practice-scene {
+  position:relative;
+  width:100%;
+  aspect-ratio:1056/459;
+  isolation:isolate;
+}
+.listening-practice-scenery {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  user-select:none;
+  z-index:-1;
+}
+.listening-practice-scene::before {
+  content:'';
+  position:absolute;
+  inset:0 0 auto;
+  height:3cqw;
+  background:linear-gradient(to bottom,#f6f3ec,transparent);
+  pointer-events:none;
+}
+.listening-practice .listening-subhead {
+  position:absolute;
+  inset:0 9.5% auto;
+  height:22%;
+  margin:0;
+  gap:0;
+  grid-template-columns:minmax(38px,1fr) minmax(0,2.1fr) minmax(38px,1fr);
+}
+.listening-practice .listening-subhead h1 {
+  color:#74310e;
+  font-size:clamp(14px,4.65cqw,23px);
+  letter-spacing:.015em;
+  line-height:1.15;
+  font-weight:800;
+  text-shadow:0 1px 0 #fff3d6;
+}
+.listening-practice .listening-subhead h1::before,
+.listening-practice .listening-subhead h1::after { content:none; }
+.listening-practice .listening-subhead .app-back-button {
+  justify-self:start;
+  width:clamp(30px,7.6cqw,38px);
+  height:clamp(30px,7.6cqw,38px);
+}
+.listening-practice .listening-practice-progress {
+  justify-self:end;
+  padding:5px 9px;
+  border:1px solid #fffdf5;
+  color:#176eae;
+  background:linear-gradient(180deg,#f7fcff,#dceffc);
+  box-shadow:inset 0 0 0 1px #cce8f9,0 3px 4px #7b57252b;
+  font-size:clamp(11px,3.3cqw,15px);
+  font-weight:750;
+}
+.listening-practice .listening-practice-title {
+  position:absolute;
+  top:25%;
+  left:10.8%;
+  right:48%;
+  margin:0;
+}
+.listening-practice .listening-practice-title small {
+  position:relative;
+  padding:3px 10px;
+  border:1px solid #b8dcf3;
+  background:linear-gradient(160deg,#e9f8ff,#bde3f9);
+  color:#1766a6;
+  font-size:clamp(10px,3.2cqw,14px);
+  box-shadow:inset 0 1px 1px #fff,0 2px 3px #98713c22;
+}
+.listening-practice .listening-practice-title h2 {
+  margin:4px 0 0;
+  color:#71320e;
+  font-size:clamp(17px,5.2cqw,27px);
+  line-height:1.12;
+  font-weight:800;
+  letter-spacing:0;
+  text-shadow:0 1px 0 #fff7e6;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.listening-practice .listening-player {
+  position:absolute;
+  left:13.5%;
+  right:13.5%;
+  top:59%;
+  bottom:9%;
+  display:grid;
+  grid-template-columns:clamp(32px,11cqw,52px) minmax(0,1fr) clamp(34px,10.5cqw,50px) clamp(28px,8.2cqw,40px);
+  grid-template-rows:auto auto;
+  column-gap:clamp(3px,1.1cqw,6px);
+  row-gap:2px;
+  align-items:center;
+  align-content:center;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+.listening-practice .listening-player > .listening-headphones {
+  width:100%;
+  height:auto;
+  max-height:54px;
+  aspect-ratio:1;
+  object-fit:contain;
+}
+.listening-practice .listening-player-copy {
+  border:0;
+  padding-left:0;
+  gap:1px;
+}
+.listening-practice .listening-player-copy strong {
+  font-size:clamp(10px,3.1cqw,15px);
+  line-height:1.2;
+  color:#71320e;
+  font-weight:800;
+  white-space:nowrap;
+}
+.listening-practice .listening-player-copy small {
+  font-size:clamp(9px,2.55cqw,12px);
+  line-height:1.2;
+  color:#7b6a5d;
+  white-space:nowrap;
+}
+.listening-practice .listening-player > .listening-play {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border:1px solid #effaff;
+  background:linear-gradient(145deg,#7acdfb,#2189cf);
+  box-shadow:inset 0 0 0 1px #90d1f7,0 4px 7px #2872a43b;
+}
+.listening-practice .listening-player > .listening-play svg {
+  width:clamp(16px,5.3cqw,24px);
+  height:clamp(16px,5.3cqw,24px);
+}
+.listening-practice .listening-player > .listening-icon-button {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  color:#1675b6;
+  background:linear-gradient(145deg,#fffdf6,#faedcf);
+  border:1px solid #fffdf3;
+  box-shadow:0 3px 5px #9c75363b,inset 0 -2px 0 #e8c78d;
+}
+.listening-practice .listening-player > .listening-icon-button svg {
+  width:clamp(15px,4.6cqw,22px);
+  height:clamp(15px,4.6cqw,22px);
+}
+.listening-practice .listening-audio-options {
+  gap:4px;
+  padding-left:0;
+}
+.listening-practice .listening-audio-options button {
+  height:clamp(19px,5.6cqw,27px);
+  min-height:0;
+  padding:0 clamp(6px,2cqw,10px);
+  border-color:#fff9e9;
+  color:#793a16;
+  background:linear-gradient(145deg,#fffdf6,#f9e6bd);
+  font-size:clamp(10px,2.9cqw,13px);
+  font-weight:750;
+  box-shadow:inset 0 -1px 1px #dfba82,0 2px 3px #98713c30;
+}
+.listening-practice .listening-audio-options button[aria-pressed=true] {
+  background:linear-gradient(145deg,#78c9f6,#258bce);
+  border-color:#e6f8ff;
+  color:#fff;
+  box-shadow:inset 0 0 0 1px #92d1f5,0 2px 3px #3b87b936;
+}
+.listening-practice .listening-sticky-player > .listening-error {
+  margin:4px 7%;
+  padding:5px 8px;
+  border-radius:10px;
+  background:#fff4e6;
+}
+.listening-practice .listening-question-nav {
+  margin:5px 6% 0;
+  gap:clamp(5px,1.7cqw,9px);
+}
+.listening-practice .listening-question-nav button:not(.listening-passage-toggle) {
+  width:clamp(27px,7.4cqw,36px);
+  height:clamp(27px,7.4cqw,36px);
+  color:#887b6c;
+  background:linear-gradient(145deg,#fffdf7,#f6e8d2);
+  border-color:#e7cda9;
+  box-shadow:inset 0 0 0 1px #fff9ef,0 3px 4px #936d3b26;
+}
+.listening-practice .listening-question-nav button.answered {
+  color:#2269a5;
+  background:linear-gradient(145deg,#f2fbff,#d1eafd);
+  border-color:#a2cfee;
+}
+.listening-practice .listening-question-nav button.focused {
+  color:#fff;
+  background:linear-gradient(145deg,#70c9fb,#238bcf);
+  border-color:#78bde8;
+  box-shadow:inset 0 0 0 1px #d0ecff,0 3px 5px #438ec04a;
+}
+.listening-practice .listening-passage-toggle {
+  background:linear-gradient(145deg,#fdfdff,#e0f0fc);
+  box-shadow:inset 0 0 0 1px #fff,0 2px 4px #99734022;
+}
+.listening-practice .listening-passage-toggle::before { background:#d5bb94; }
+.listening-practice .listening-question-list,
+.listening-practice .listening-passage-preview { margin-inline:7.5%; }
+.listening-practice .listening-question-list { gap:10px; }
+.listening-practice .listening-question {
+  padding:11px 15px 13px;
+  border:1px solid #fffef5;
+  border-radius:20px;
+  background:linear-gradient(150deg,#fffdf7,#fff6e8);
+  box-shadow:inset 0 0 0 1px #f2dec0,0 5px 9px #bc884320;
+  scroll-margin-top:calc(43.47cqw + 60px);
+}
+.listening-practice .listening-question-badge {
+  position:relative;
+  padding:4px 12px;
+  border:1px solid #b1daef;
+  color:#145e9a;
+  background:linear-gradient(145deg,#e8f7ff,#bbdff7);
+  box-shadow:inset 0 1px 1px #fff,0 2px 3px #8b65352a;
+}
+.listening-practice .listening-question-badge::before {
+  content:'';
+  position:absolute;
+  left:-5px;
+  top:-4px;
+  width:11px;
+  height:7px;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(140deg,#d8e78c,#8eaf3b);
+  transform:rotate(17deg);
+  box-shadow:-4px 3px 0 -1px #a9c45f;
+}
+.listening-practice .listening-question header .listening-icon-button {
+  width:33px;
+  height:33px;
+  background:linear-gradient(145deg,#fff,#e7f5ff);
+  border:1px solid #beddf3;
+  box-shadow:inset 0 0 0 1px #fff,0 3px 4px #af8c5528;
+}
+.listening-practice .listening-question-body {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(46px,17cqw,80px);
+  align-items:center;
+  gap:2px;
+  margin:4px 0 0;
+}
+.listening-practice .listening-question-text p {
+  margin:0 0 3px;
+  color:#284975;
+  font-size:clamp(16px,4.55cqw,20px);
+  font-weight:700;
+  line-height:1.32;
+  overflow-wrap:anywhere;
+}
+.listening-practice .listening-question-text small {
+  display:block;
+  color:#82776e;
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.listening-practice .listening-question-decoration {
+  display:block;
+  width:100%;
+  aspect-ratio:290/105;
+  background:url('/assets/listening/practice-decor.webp') center top/100% 200% no-repeat;
+  pointer-events:none;
+}
+.listening-practice .listening-question:nth-child(even) .listening-question-decoration { background-position:center bottom; }
+.listening-practice .listening-options {
+  margin-top:9px;
+  gap:7px;
+}
+.listening-practice .listening-options button {
+  min-height:48px;
+  padding:5px 6px;
+  display:grid;
+  grid-template-columns:auto max-content;
+  grid-template-rows:auto auto;
+  align-content:center;
+  justify-content:center;
+  column-gap:6px;
+  row-gap:0;
+  border:1px solid #efc681;
+  border-radius:13px;
+  background:linear-gradient(145deg,#fffdf4,#fceacb);
+  box-shadow:inset 0 0 0 1px #fffaf0,0 3px 4px #b48a4e26;
+}
+.listening-practice .listening-options button svg {
+  grid-column:1;
+  grid-row:1/3;
+  width:23px;
+  height:23px;
+  color:#eeb03a;
+}
+.listening-practice .listening-options button strong {
+  grid-column:2;
+  grid-row:1;
+  font-size:16px;
+  line-height:1.2;
+  font-weight:800;
+  color:#244e7d;
+}
+.listening-practice .listening-options button span {
+  grid-column:2;
+  grid-row:2;
+  color:#85786d;
+  font-size:11px;
+  line-height:1.2;
+}
+.listening-practice .listening-options button[aria-pressed=true] {
+  background:linear-gradient(145deg,#e8f8ff,#c0e4fa);
+  border-color:#68b9e9;
+  box-shadow:inset 0 0 0 1px #a3d8f6,0 3px 5px #448fc336;
+}
+.listening-practice .listening-options button[aria-pressed=true] svg { color:#238bd0; }
+.listening-practice > .listening-primary {
+  width:85%;
+  margin:12px auto;
+}
+@media(max-width:350px) {
+  .listening-practice .listening-player { left:12.5%; right:12.5%; }
+  .listening-practice .listening-question-list,
+  .listening-practice .listening-passage-preview { margin-inline:5%; }
+  .listening-practice .listening-question { padding-inline:11px; }
+  .listening-practice .listening-question-body { grid-template-columns:minmax(0,1fr) 42px; }
+}
