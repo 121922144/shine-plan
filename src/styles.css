@@ -4,6 +4,7 @@
   --star-status-bar-bg: #9b4a15;
   /* Shared ordinary form-control sizing. Decorative circular/pill controls retain their shapes. */
   --app-control-height: 32px;
+  --app-action-control-height: 38px;
   --app-control-radius: 9999px; /* Pill: rounded ends have a radius of half the button height. */
   --app-course-time-height: 44px;
   --primary: #6547f5;
@@ -1068,7 +1069,7 @@ select:focus {
   --muted: #8192ab;
   --line: #ecf0f2;
   /* Keep the compact settings controls on the same sizing scale. */
-  --settings-control-height: 38px;
+  --settings-control-height: var(--app-action-control-height);
   --settings-control-padding: 12px;
   --settings-control-font-size: 13px;
   --settings-row-control-width: 108px;

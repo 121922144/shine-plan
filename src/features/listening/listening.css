@@ -204,3 +204,13 @@
   .listening-practice .listening-question-nav .listening-passage-toggle { font-size:11px; margin-left:4px; }
   .listening-practice .listening-passage-toggle::before { left:-6px; }
 }
+
+/* Match the settings email-login control height without changing other buttons. */
+.listening-practice > .listening-primary,
+.listening-result .listening-result-actions > button {
+  box-sizing:border-box;
+  height:var(--app-action-control-height);
+  min-height:var(--app-action-control-height);
+  padding:0 16px;
+  line-height:1.25;
+}
