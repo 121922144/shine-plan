@@ -2,6 +2,7 @@
   --app-page-bg: #fffdf8;
   --app-status-bar-bg: #f6f3ec;
   --star-status-bar-bg: #9b4a15;
+  --listening-result-status-bar-bg: #8b4119;
   /* Shared ordinary form-control sizing. Decorative circular/pill controls retain their shapes. */
   --app-control-height: 32px;
   --app-action-control-height: 38px;
@@ -5491,5 +5492,5 @@ select:focus {
 }
 .star-treehouse button.app-back-button > svg,.listening-page .listening-subhead button.app-back-button > svg { width:20px; height:20px; display:block; flex-shrink:0; stroke-width:2; color:inherit; margin:0; }
 @media(max-width:520px),(any-pointer:coarse) {
-  html.listening-result-chrome,html.listening-result-chrome body { background-color:#604652; }
+  html.listening-result-chrome,html.listening-result-chrome body { background-color:var(--listening-result-status-bar-bg); }
 }

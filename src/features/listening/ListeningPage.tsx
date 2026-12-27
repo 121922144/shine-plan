@@ -24,7 +24,8 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const previous = meta?.getAttribute('content')
     root.classList.add('listening-result-chrome')
-    if (meta) meta.setAttribute('content', '#604652')
+    const color = getComputedStyle(root).getPropertyValue('--listening-result-status-bar-bg').trim()
+    if (meta && color) meta.setAttribute('content', color)
     return () => {
       root.classList.remove('listening-result-chrome')
       if (meta && previous != null) meta.setAttribute('content', previous)
@@ -94,7 +95,7 @@ export default function ListeningPage({ accountId, day, onNotify }: { accountId:
       <div className="listening-result-treehouse">
         <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
         <div className="listening-result-hero">
-          <img className="listening-result-scenery" src="/assets/listening/result-treehouse-hd.webp" alt="" width={853} height={440} />
+          <img className="listening-result-scenery" src="/assets/listening/result-treehouse-warm.webp" alt="" width={941} height={425} />
           <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>
             <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
             <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
