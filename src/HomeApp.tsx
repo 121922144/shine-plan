@@ -201,6 +201,7 @@ export default function HomeApp() {
   const [tab, setTab] = useState<Tab>('home')
   const [listeningVisited, setListeningVisited] = useState(false)
   const [listeningResultAccount, setListeningResultAccount] = useState<string | null>(null)
+  const [listeningPracticeAccount, setListeningPracticeAccount] = useState<string | null>(null)
   const listeningScroll = useRef<{ accountId: string; top: number } | null>(null)
   const [starOpen, setStarOpen] = useState(false)
   const [selectedDay, setSelectedDay] = useState<HomeDay>('today')
@@ -222,6 +223,7 @@ export default function HomeApp() {
   const accountId = account.user?.id || ''
   const listeningActive = !starOpen && tab === 'english' && booted && !account.loading
   const listeningResultActive = listeningActive && listeningResultAccount === accountId
+  const listeningPracticeActive = listeningActive && listeningPracticeAccount === accountId
   const starStore = useStarJars(accountId, booted && !account.loading)
   useEffect(() => { if (starStore.syncStatus === 'conflict') setToast('星星罐数据存在冲突，请前往设置确认') }, [starStore.syncStatus])
   const today = localDay(useCourseClock())
@@ -353,14 +355,15 @@ export default function HomeApp() {
     const previous = meta?.getAttribute('content')
     root.classList.toggle('star-chrome-active', starOpen)
     root.classList.toggle('listening-result-chrome', listeningResultActive)
-    const token = starOpen ? '--star-status-bar-bg' : listeningResultActive ? '--listening-result-status-bar-bg' : '--app-status-bar-bg'
+    root.classList.toggle('listening-practice-chrome', listeningPracticeActive)
+    const token = starOpen ? '--star-status-bar-bg' : listeningResultActive ? '--listening-result-status-bar-bg' : listeningPracticeActive ? '--listening-practice-status-bar-bg' : '--app-status-bar-bg'
     const color = getComputedStyle(root).getPropertyValue(token).trim()
     if (meta && color) meta.setAttribute('content', color)
     return () => {
-      root.classList.remove('star-chrome-active', 'listening-result-chrome')
+      root.classList.remove('star-chrome-active', 'listening-result-chrome', 'listening-practice-chrome')
       if (meta && previous != null) meta.setAttribute('content', previous)
     }
-  }, [starOpen, listeningResultActive])
+  }, [starOpen, listeningResultActive, listeningPracticeActive])
 
   // The English subtree stays mounted while other tabs are visible. Restore
   // its shared scroll container after React has made that subtree visible.
@@ -522,7 +525,7 @@ export default function HomeApp() {
           )}
           {booted && listeningVisited && !account.loading && <div className="listening-tab-retained" hidden={!listeningActive}>
             <Suspense fallback={<ListeningSkeleton />}>
-              <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} isVisible={listeningActive} onResultChange={setListeningResultAccount} />
+              <ListeningPage key={accountId || 'device'} accountId={accountId} day={today} onNotify={showToast} isVisible={listeningActive} onResultChange={setListeningResultAccount} onPracticeChange={setListeningPracticeAccount} />
             </Suspense>
           </div>}
         </div>

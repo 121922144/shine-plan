@@ -12,16 +12,20 @@ type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { ki
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
-export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void }) {
+export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
   const player = useSpeechPlayer()
   const resultOpen = screen.kind === 'result'
+  const practiceOpen = screen.kind === 'practice'
   const stopAudio = player.stop
   useEffect(() => {
     onResultChange(resultOpen ? accountId : null)
   }, [resultOpen, accountId, onResultChange])
+  useEffect(() => {
+    onPracticeChange(practiceOpen ? accountId : null)
+  }, [practiceOpen, accountId, onPracticeChange])
   useEffect(() => {
     if (!isVisible) stopAudio()
   }, [isVisible, stopAudio])

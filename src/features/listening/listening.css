@@ -264,7 +264,11 @@
 /* Illustrated forest listening room. Artwork contains only decorative elements;
    all text, navigation and audio controls remain live HTML, never raster UI. */
 .schedule-page.listening-practice {
-  --practice-cream:#faefdf;
+  --practice-cream:var(--listening-practice-status-bar-bg);
+  /* Same selected palette as the star-jar preset pills. */
+  --practice-selected-bg:#ffe6a0;
+  --practice-selected-border:#f2b91b;
+  --practice-selected-ink:#814007;
   /* Match the timetable's 14px page gutter; keep the illustrated header full bleed. */
   --practice-gutter:14px;
   container-type:inline-size;
@@ -292,13 +296,18 @@
   pointer-events:none;
   user-select:none;
   z-index:-1;
+  /* Hide the baked-in upper corner wood and lantern without touching live controls
+     or the lower illustrated player frame. The two alpha masks are unioned. */
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0 47%,#000 54%),linear-gradient(to right,transparent 0 10%,#000 13%,#000 87%,transparent 90% 100%);
+  mask-image:linear-gradient(to bottom,transparent 0 47%,#000 54%),linear-gradient(to right,transparent 0 10%,#000 13%,#000 87%,transparent 90% 100%);
+  mask-composite:add;
 }
 .listening-practice-scene::before {
   content:'';
   position:absolute;
   inset:0 0 auto;
   height:3cqw;
-  background:linear-gradient(to bottom,#f6f3ec,transparent);
+  background:linear-gradient(to bottom,var(--practice-cream),transparent);
   pointer-events:none;
 }
 .listening-practice .listening-subhead {
@@ -450,10 +459,10 @@
   box-shadow:inset 0 -1px 1px #dfba82,0 2px 3px #98713c30;
 }
 .listening-practice .listening-audio-options button[aria-pressed=true] {
-  background:linear-gradient(145deg,#78c9f6,#258bce);
-  border-color:#e6f8ff;
-  color:#fff;
-  box-shadow:inset 0 0 0 1px #92d1f5,0 2px 3px #3b87b936;
+  background:var(--practice-selected-bg);
+  border-color:var(--practice-selected-border);
+  color:var(--practice-selected-ink);
+  box-shadow:inset 0 0 0 1px #fff3c9,0 2px 3px #b1833526;
 }
 .listening-practice .listening-sticky-player > .listening-error {
   margin:4px var(--practice-gutter);
@@ -474,19 +483,24 @@
   box-shadow:inset 0 0 0 1px #fff9ef,0 3px 4px #936d3b26;
 }
 .listening-practice .listening-question-nav button.answered {
-  color:#2269a5;
-  background:linear-gradient(145deg,#f2fbff,#d1eafd);
-  border-color:#a2cfee;
+  color:var(--practice-selected-ink);
+  background:#fff3d2;
+  border-color:#e8c893;
 }
 .listening-practice .listening-question-nav button.focused {
-  color:#fff;
-  background:linear-gradient(145deg,#70c9fb,#238bcf);
-  border-color:#78bde8;
-  box-shadow:inset 0 0 0 1px #d0ecff,0 3px 5px #438ec04a;
+  color:var(--practice-selected-ink);
+  background:var(--practice-selected-bg);
+  border-color:var(--practice-selected-border);
+  box-shadow:inset 0 0 0 1px #fff3c9,0 3px 5px #b1833540;
 }
 .listening-practice .listening-passage-toggle {
   background:linear-gradient(145deg,#fdfdff,#e0f0fc);
   box-shadow:inset 0 0 0 1px #fff,0 2px 4px #99734022;
+}
+.listening-practice .listening-passage-toggle[aria-expanded=true] {
+  color:var(--practice-selected-ink);
+  background:var(--practice-selected-bg);
+  border-color:var(--practice-selected-border);
 }
 .listening-practice .listening-passage-toggle::before { background:#d5bb94; }
 .listening-practice .listening-question-list,
@@ -599,11 +613,13 @@
   line-height:1.2;
 }
 .listening-practice .listening-options button[aria-pressed=true] {
-  background:linear-gradient(145deg,#e8f8ff,#c0e4fa);
-  border-color:#68b9e9;
-  box-shadow:inset 0 0 0 1px #a3d8f6,0 3px 5px #448fc336;
+  background:var(--practice-selected-bg);
+  border-color:var(--practice-selected-border);
+  box-shadow:inset 0 0 0 1px #fff3c9,0 3px 5px #b1833536;
 }
-.listening-practice .listening-options button[aria-pressed=true] svg { color:#238bd0; }
+.listening-practice .listening-options button[aria-pressed=true] svg,
+.listening-practice .listening-options button[aria-pressed=true] strong,
+.listening-practice .listening-options button[aria-pressed=true] span { color:var(--practice-selected-ink); }
 .listening-practice > .listening-primary {
   width:calc(100% - 2 * var(--practice-gutter));
   margin:12px auto;
