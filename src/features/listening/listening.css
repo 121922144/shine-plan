@@ -120,35 +120,52 @@
 .listening-passage-actions { justify-content:flex-end; }
 .listening-passage-actions .listening-secondary { min-height:28px; padding:4px 10px; font-size:12px; }
 
-/* Result screen: original forest scenery, live score and compact review cards. */
-.listening-result .listening-result-hero { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:flex-start; min-height:174px; aspect-ratio:2.15; padding:18px; border:1px solid #cce5f4; border-radius:24px; margin:0 0 18px; background:#dff2fc; box-shadow:0 6px 18px rgba(78,130,156,.08); text-align:left; }
-.listening-result-scenery { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:right center; }
-.listening-result-hero::after { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgba(239,249,255,.87) 0%,rgba(239,249,255,.83) 34%,rgba(239,249,255,.35) 55%,transparent 72%); pointer-events:none; }
-.listening-result-score { position:relative; width:56%; display:flex; flex-direction:column; align-items:center; gap:10px; }
-.listening-result-score strong { display:block; color:#0752a2; font-size:clamp(38px,12vw,60px); line-height:1.15; font-weight:800; letter-spacing:-.035em; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.listening-result-score strong span { font-weight:650; }
-.listening-result-score p { margin:0; border:1px solid rgba(126,189,234,.5); border-radius:999px; padding:5px 12px; background:rgba(225,242,255,.75); color:#175d9d; font-weight:650; font-size:14px; white-space:nowrap; }
-.listening-result-star { position:absolute; right:12%; bottom:9%; width:15%; height:auto; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(159,117,35,.16)); pointer-events:none; }
-.listening-result .listening-review-heading { display:flex; align-items:center; gap:7px; margin:0 3px 12px; font-size:19px; }
-.listening-review-heading svg { width:23px; height:23px; color:#65a6d8; stroke-width:1.8; }
-.listening-result .listening-review-card { margin:0 0 6px; padding:11px 12px; border-radius:18px; background:linear-gradient(145deg,#fff,#f5faff); border-color:#d0e5f4; }
-.listening-result .listening-review-card summary { display:grid; grid-template-columns:26px minmax(0,1fr) 25px 13px; align-items:center; gap:8px; font-size:15px; font-weight:650; color:#184c80; }
-.listening-review-number { display:grid; place-items:center; width:26px; height:26px; border-radius:9px; background:#dceffa; color:#1765a9; font-size:14px; font-weight:750; }
+/* Result screen — approved warm nighttime treehouse scene. */
+.listening-page.listening-result { padding:0; min-height:100%; background:linear-gradient(180deg,#f8ebd7 0%,#fff9ef 34%,#faf7f0 100%); }
+.listening-result-treehouse { overflow:hidden; width:100%; background:#554052; }
+.listening-result .listening-result-header { grid-template-columns:44px minmax(0,1fr) 44px; margin:0; padding:9px 14px 8px; min-height:52px; background:linear-gradient(105deg,#7c5030 0%,#5b4050 30%,#534050 68%,#775035 100%); }
+.listening-result .listening-result-header h1 { display:flex; align-items:center; justify-content:center; gap:9px; color:#fff9ef; font-size:20px; font-weight:800; white-space:nowrap; text-shadow:0 2px 3px #362b2e55; }
+.listening-result .listening-result-header h1 span { color:#ffd172; font-size:18px; text-shadow:0 1px 4px #d58838aa; }
+.listening-result .listening-result-header button { width:36px; height:36px; color:#946d56; border:1px solid #fff2df; background:linear-gradient(145deg,#fffdf7,#f5e6d3); box-shadow:0 3px 7px #33251d29; }
+.listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:480/200; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
+.listening-result .listening-result-scenery { display:block; width:100%; height:100%; object-fit:contain; }
+.listening-result .listening-result-score { position:absolute; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
+.listening-result .listening-result-score strong { position:absolute; left:37%; top:38.5%; width:36%; transform:translate(-50%,-50%); text-align:center; color:#944616; font-size:36px; font-size:clamp(28px,10cqw,50px); font-weight:850; line-height:1; letter-spacing:.015em; white-space:nowrap; text-shadow:0 1px 0 #ffe0a4; }
+.listening-result-score strong span { font-weight:750; }
+.listening-result .listening-result-score p { position:absolute; left:37%; top:60.5%; width:27%; transform:translate(-50%,-50%); margin:0; padding:0; color:#944616; font-size:12px; font-size:clamp(10px,3.25cqw,16px); line-height:1.2; text-align:center; font-weight:800; white-space:nowrap; }
+.listening-result-content { padding:13px 14px 16px; }
+.listening-result .listening-review-heading { position:relative; isolation:isolate; display:flex; align-items:center; gap:8px; width:fit-content; margin:0 3px 13px; font-size:19px; color:#123f76; font-weight:800; }
+.listening-result .listening-review-heading::after { content:''; position:absolute; z-index:-1; left:28px; right:-14px; bottom:-3px; height:7px; border-radius:70% 25% 60% 30%; background:#f5d39899; transform:rotate(-2deg); }
+.listening-result .listening-review-heading svg { width:23px; height:23px; color:#a4775b; stroke-width:1.9; }
+.listening-result .listening-review-card { margin:0 0 6px; padding:7px 12px; border:1px solid #eee1d3; border-radius:999px; background:linear-gradient(145deg,#fffdfa,#fcf7ed); box-shadow:0 3px 6px #8767460d; }
+.listening-result .listening-review-card summary { display:grid; grid-template-columns:26px minmax(0,1fr) 25px 13px; align-items:center; gap:9px; font-size:15px; font-weight:650; color:#143f76; line-height:1.4; }
+.listening-review-number { display:grid; place-items:center; width:26px; height:26px; border-radius:9px; background:linear-gradient(145deg,#dff3fd,#cbe7fb); color:#175ca3; font-size:14px; font-weight:750; }
 .listening-review-statement { min-width:0; overflow-wrap:anywhere; }
 .listening-result .listening-review-card summary .correct,.listening-result .listening-review-card summary .incorrect { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; }
-.listening-result .listening-review-card summary .correct { color:#259d59; background:#dcf5e6; }
-.listening-result .listening-review-card summary .incorrect { color:#c47b40; background:#fff0dd; }
+.listening-result .listening-review-card summary .correct { color:#27954a; background:#d9efcf; }
+.listening-result .listening-review-card summary .incorrect { color:#ba6a36; background:#fbe5d4; }
 .listening-review-card summary .correct svg,.listening-review-card summary .incorrect svg { width:17px; height:17px; stroke-width:2.8; }
-.listening-review-chevron { width:13px; height:13px; color:#83a8c6; transition:transform .15s ease; }
+.listening-review-chevron { width:13px; height:13px; color:#a6a1a1; transition:transform .15s ease; }
 .listening-review-card[open] .listening-review-chevron { transform:rotate(180deg); }
-.listening-result .listening-review-card[open] summary { padding-bottom:9px; border-bottom:1px solid #dceaf3; }
-.listening-result .listening-result-passage { margin:16px 0 10px; padding:15px; background:linear-gradient(145deg,#eef8ff,#fcfefe); border-color:#d0e5f4; }
-.listening-result-passage header h2 { display:flex; align-items:center; gap:7px; font-size:18px; }
-.listening-result-passage header h2 svg { width:22px; height:22px; color:#65a6d8; }
-.listening-result-passage > p { font-size:16px; line-height:1.65; }
-.listening-result-translation { margin-top:12px; padding-top:12px; border-top:1px solid #dceaf3; }
-.listening-result-translation p { margin:6px 0 0; }
-@media(max-width:365px) { .listening-result .listening-result-hero { padding:12px; min-height:150px; } .listening-result-score strong { font-size:38px; } .listening-result .listening-review-card summary { gap:6px; font-size:14px; } }
+.listening-result .listening-review-card[open] { border-radius:19px; padding-bottom:11px; }
+.listening-result .listening-review-card[open] summary { padding-bottom:8px; border-bottom:1px solid #eadfd1; }
+.listening-result .listening-result-passage { position:relative; overflow:hidden; margin:15px 0 13px; padding:13px 15px 16px; border:1px solid #eee2d4; background:linear-gradient(150deg,#fffdf9,#fff8ed); border-radius:23px; box-shadow:0 5px 11px #87674612; }
+.listening-result-passage header h2 { display:flex; align-items:center; gap:8px; position:relative; isolation:isolate; color:#123f76; font-size:18px; font-weight:800; }
+.listening-result-passage header h2::before { content:''; z-index:-1; position:absolute; inset:2px -14px -3px -6px; border-radius:65% 45% 55% 35%; background:linear-gradient(90deg,#e2f0ff,#d7eafa 70%,#e3f0fc44); }
+.listening-result-passage header h2 svg { width:22px; height:22px; color:#206cb5; }
+.listening-result .listening-result-passage .listening-icon-button { border-color:#eadfd4; color:#267ec6; box-shadow:0 2px 5px #82644b0c; }
+.listening-result-passage > p { font-size:16px; line-height:1.65; margin:10px 0; color:#25476e; }
+.listening-result-translation { margin-top:12px; padding-top:12px; border-top:1px solid #e9ded1; }
+.listening-result-translation h2 { display:inline-flex; padding:3px 8px; border-radius:999px; background:#e1ecf9; color:#1b548e; font-size:13px; }
+.listening-result-translation p { margin:7px 0 0; color:#566f8b; }
+.listening-result .listening-result-actions { margin:13px 0 0; gap:9px; }
+.listening-result .listening-result-actions .listening-primary { background:linear-gradient(145deg,#48a8e8,#2b79ce); border-color:#398bd6; box-shadow:0 3px 7px #4d87b41c; }
+.listening-result .listening-result-actions .listening-secondary { background:#fffaf5; border-color:#b9d2eb; color:#216bb2; }
+@media(max-width:365px) {
+  .listening-result-content { padding:11px 11px 14px; }
+  .listening-result .listening-review-card { padding:7px 10px; }
+  .listening-result .listening-review-card summary { gap:6px; font-size:14px; }
+}
 
 /* Practice screen — rounded, compact pastel layout matching the approved mockup. */
 .listening-practice { --practice-blue:#18548e; --practice-border:#cbe4f6; }
