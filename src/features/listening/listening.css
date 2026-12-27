@@ -123,17 +123,18 @@
 /* Result screen — approved warm nighttime treehouse scene. */
 .listening-page.listening-result { padding:0; min-height:100%; background:linear-gradient(180deg,#f8ebd7 0%,#fff9ef 34%,#faf7f0 100%); }
 .listening-result-treehouse { position:relative; isolation:isolate; overflow:hidden; width:100%; background:var(--listening-result-status-bar-bg); }
-.listening-result .listening-result-header { position:absolute; z-index:2; inset:0 0 auto; grid-template-columns:44px minmax(0,1fr) 44px; margin:0; padding:5px 4%; min-height:0; background:transparent; }
+.listening-result .listening-result-header { position:absolute; z-index:2; inset:0 0 auto; grid-template-columns:44px minmax(0,1fr) 44px; margin:0; padding:7px 4% 0; min-height:0; background:transparent; }
 .listening-result .listening-result-header h1 { display:flex; align-items:center; justify-content:center; gap:9px; color:#fff9ef; font-size:20px; font-weight:800; white-space:nowrap; text-shadow:0 2px 3px #362b2e55; }
 .listening-result .listening-result-header h1 span { color:#ffd172; font-size:18px; text-shadow:0 1px 4px #d58838aa; }
 
-.listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:1536/744; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
+.listening-result .listening-result-hero { position:relative; display:block; width:100%; aspect-ratio:1536/748; container-type:inline-size; min-height:0; overflow:hidden; margin:0; padding:0; border:0; border-radius:0; background:#74533e; box-shadow:none; }
 .listening-result .listening-result-scenery {
   position:absolute;
   inset:0;
   display:block;
   width:100%;
   height:100%;
+  object-fit:contain;
   pointer-events:none;
   user-select:none;
   z-index:0;
@@ -142,17 +143,18 @@
   isolation:isolate;
   --treehouse-status-bar-bg:var(--listening-result-status-bar-bg);
 }
-/* Same top-edge fade as the star jar scene. The SVG handles the image join
-   independently; the title and score stay on top of the complete artwork. */
+/* Single continuous scene, with the same short top-edge fade as the star jar.
+   No separate image strip, stretching or image join behind the title. */
 .listening-result .listening-result-hero::before { z-index:1; }
+.listening-result .listening-result-hero::after { content:''; position:absolute; z-index:1; inset:auto 0 0; height:1.8cqw; background:linear-gradient(transparent,#f8ebd7); pointer-events:none; }
 .listening-result .listening-result-header h1 {
   text-shadow:0 1px 3px #4c230de0,0 2px 7px #42200b80;
 }
 
 .listening-result .listening-result-score { position:absolute; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
-.listening-result .listening-result-score strong { position:absolute; left:35.2%; top:51.19%; width:36%; transform:translate(-50%,-50%); text-align:center; color:#944616; font-size:36px; font-size:clamp(26px,9.1cqw,46px); font-weight:850; line-height:1; letter-spacing:.015em; white-space:nowrap; text-shadow:0 1px 0 #ffe0a4; }
+.listening-result .listening-result-score strong { position:absolute; left:34.8%; top:49.3%; width:36%; transform:translate(-50%,-50%); text-align:center; color:#944616; font-size:36px; font-size:clamp(26px,9.1cqw,46px); font-weight:850; line-height:1; letter-spacing:.015em; white-space:nowrap; text-shadow:0 1px 0 #ffe0a4; }
 .listening-result-score strong span { font-weight:750; }
-.listening-result .listening-result-score p { position:absolute; left:35.2%; top:68.30%; width:25%; transform:translate(-50%,-50%); margin:0; padding:0; color:#944616; font-size:12px; font-size:clamp(10px,2.95cqw,15px); line-height:1.2; text-align:center; font-weight:800; white-space:nowrap; }
+.listening-result .listening-result-score p { position:absolute; left:34.8%; top:65.6%; width:25%; transform:translate(-50%,-50%); margin:0; padding:0; color:#944616; font-size:12px; font-size:clamp(10px,2.95cqw,15px); line-height:1.2; text-align:center; font-weight:800; white-space:nowrap; }
 .listening-result-content { padding:13px 14px 16px; }
 .listening-result .listening-review-heading { position:relative; isolation:isolate; display:flex; align-items:center; gap:8px; width:fit-content; margin:0 3px 13px; font-size:19px; color:#123f76; font-weight:800; }
 .listening-result .listening-review-heading::after { content:''; position:absolute; z-index:-1; left:28px; right:-14px; bottom:-3px; height:7px; border-radius:70% 25% 60% 30%; background:#f5d39899; transform:rotate(-2deg); }
