@@ -12,6 +12,18 @@ type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { ki
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
+/* Recolor only cool-blue pixels in existing artwork; keep the squirrel, wood and foliage intact. */
+function ListeningWarmArtworkFilter() {
+  return <svg className="listening-art-filter" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs><filter id="listening-warm-art" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 10 0 -.08" result="blueMask"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values=".15 .45 .4 0 .12  .2 .6 .25 0 .035  .3 .52 .1 0 .01  0 0 0 0 1" result="warm"/>
+      <feComposite in="warm" in2="blueMask" operator="in" result="warmBlue"/>
+      <feComposite in="warmBlue" in2="SourceGraphic" operator="atop"/>
+    </filter></defs>
+  </svg>
+}
+
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
@@ -60,6 +72,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     }
     const isPlaying=player.active===e.id && player.status==='playing'
     return <section className="schedule-page listening-page listening-practice">
+      <ListeningWarmArtworkFilter />
       <div className="listening-sticky-player">
         <div className="listening-practice-scene">
         <img className="listening-practice-scenery" src="/assets/listening/practice-treehouse.webp" width={1056} height={459} alt="" />
@@ -96,6 +109,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const {exercise:e,attempt:a}=screen
     const next=activeExercises.find(x=>x.id!==e.id&&!completed(state,x))
     return <section className="schedule-page listening-page listening-result">
+      <ListeningWarmArtworkFilter />
       <div className="listening-result-treehouse">
         <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span /></header>
         <div className="listening-result-hero">
