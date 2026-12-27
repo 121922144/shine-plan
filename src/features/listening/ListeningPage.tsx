@@ -11,6 +11,13 @@ const activeExercises = exercises.filter(e => e.id === 'u5-amy-01')
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
+function scrollPracticeTo(target: HTMLElement | null) {
+  const container = document.querySelector<HTMLElement>('.phone-frame > .page-content')
+  const sticky = container?.querySelector<HTMLElement>('.listening-practice .listening-sticky-player')
+  if (!container || !target || !sticky) return
+  const top = container.scrollTop + target.getBoundingClientRect().top - container.getBoundingClientRect().top - container.clientTop - sticky.getBoundingClientRect().height - 8
+  container.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+}
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const key = storageKey(accountId)
@@ -49,7 +56,26 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const visible = activeExercises
   if (screen.kind === 'practice') {
     const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
-    const choose=(id:string,value:boolean)=>{setFocusedQuestion(e.questions.findIndex(q=>q.id===id));save({...state,drafts:{...state.drafts,[e.id]:{...answers,[id]:value}}})}
+    const goToQuestion = (index: number) => {
+      const question = e.questions[index]
+      if (!question) return
+      setFocusedQuestion(index)
+      scrollPracticeTo(document.getElementById(question.id))
+    }
+    const choose = (id: string, value: boolean) => {
+      const index = e.questions.findIndex(q => q.id === id)
+      if (index < 0) return
+      const nextAnswers = { ...answers, [id]: value }
+      save({ ...state, drafts: { ...state.drafts, [e.id]: nextAnswers } })
+      if (index < e.questions.length - 1) {
+        goToQuestion(index + 1)
+      } else {
+        setFocusedQuestion(index)
+        if (e.questions.every(q => typeof nextAnswers[q.id] === 'boolean')) {
+          scrollPracticeTo(document.querySelector<HTMLElement>('.listening-practice > .listening-primary'))
+        }
+      }
+    }
     const submit=()=>{
       if(count!==e.questions.length)return
       player.stop()
@@ -74,7 +100,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         </div>
         </div>
         {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
-        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>{setFocusedQuestion(i);document.getElementById(q.id)?.scrollIntoView({block:'start',behavior:'smooth'})}}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
       {showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
