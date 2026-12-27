@@ -163,7 +163,7 @@
 .listening-result .listening-review-heading svg { width:23px; height:23px; color:#a4775b; stroke-width:1.9; }
 .listening-result .listening-review-card { margin:0 0 6px; padding:7px 12px; border:1px solid #eee1d3; border-radius:999px; background:linear-gradient(145deg,#fffdfa,#fcf7ed); box-shadow:0 3px 6px #8767460d; }
 .listening-result .listening-review-card summary { display:grid; grid-template-columns:26px minmax(0,1fr) 25px 13px; align-items:center; gap:9px; font-size:15px; font-weight:650; color:#143f76; line-height:1.4; }
-.listening-review-number { display:grid; place-items:center; width:26px; height:26px; border-radius:9px; background:linear-gradient(145deg,#dff3fd,#cbe7fb); color:#175ca3; font-size:14px; font-weight:750; }
+.listening-review-number { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:linear-gradient(145deg,#dff3fd,#cbe7fb); color:#175ca3; font-size:14px; font-weight:750; }
 .listening-review-statement { min-width:0; overflow-wrap:anywhere; }
 .listening-result .listening-review-card summary .correct,.listening-result .listening-review-card summary .incorrect { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; }
 .listening-result .listening-review-card summary .correct { color:#27954a; background:#d9efcf; }
