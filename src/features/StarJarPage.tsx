@@ -9,7 +9,7 @@ import { StarTreehouseScene, StarJarSkeleton } from '../components/star-jars/Sta
 
 const ASSETS = '/assets/star-jars/'
 const ART_LEVELS: JarArtLevel[] = [0, 1, 2, 25, 4, 10, 30, 50, 75, 90, 100]
-const jarArtUrl = (level: JarArtLevel) => ASSETS + 'star-jar-' + level + '.webp'
+const jarArtUrl = (level: JarArtLevel) => ASSETS + 'star-jar-' + level + '.webp' + ([10, 30, 90].includes(level) ? '?v=2' : '')
 // Keep decoded images referenced for the lifetime of the module.
 let artPreload: Promise<HTMLImageElement[]> | undefined
 function preloadJarArt() {
@@ -122,7 +122,7 @@ type StarDrop = { jarId: string; id: string; amount: number }
 
 // All eleven illustrated sprites share the same 384 × 432 artboard.
 // Keep the glass mask above each individual pile of stars.
-const GLASS_CLEAR_BOTTOM: Record<JarArtLevel, number> = { 0: 363, 1: 213, 2: 225, 25: 239, 4: 177, 10: 248, 30: 233, 50: 173, 75: 145, 90: 133, 100: 116 }
+const GLASS_CLEAR_BOTTOM: Record<JarArtLevel, number> = { 0: 363, 1: 213, 2: 225, 25: 239, 4: 177, 10: 240, 30: 211, 50: 173, 75: 145, 90: 124, 100: 116 }
 function StarJarArt({ jar, drop, className = '' }: { jar: StarJar; drop?: StarDrop; className?: string }) {
   const uid = useId()
   const stage = jarArtLevel(jar)
