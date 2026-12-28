@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
@@ -7,6 +7,7 @@ import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 
+const RESULT_BANNER_SRC = '/assets/listening/result-english-treehouse.webp'
 const showPreviewPassage = import.meta.env.VITE_SHOW_LISTENING_PASSAGE === true
 const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
@@ -28,6 +29,20 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const resultOpen = screen.kind === 'result'
   const practiceOpen = screen.kind === 'practice'
   const stopAudio = player.stop
+  const resultBannerPreload = useRef<HTMLImageElement | null>(null)
+  // Warm the result artwork while the child is answering, not after submission.
+  // Keep the image alive across practice/result transitions to reuse decoded pixels.
+  useEffect(() => {
+    if (!isVisible || !practiceOpen || resultBannerPreload.current) return
+    const image = new Image()
+    image.fetchPriority = 'low'
+    resultBannerPreload.current = image
+    image.onerror = () => {
+      if (resultBannerPreload.current === image) resultBannerPreload.current = null
+    }
+    image.onload = () => { void image.decode?.().catch(() => undefined) }
+    image.src = RESULT_BANNER_SRC
+  }, [isVisible, practiceOpen])
   useEffect(() => {
     onResultChange(resultOpen ? accountId : null)
   }, [resultOpen, accountId, onResultChange])
@@ -139,7 +154,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       <div className="listening-result-treehouse">
         <header className="listening-subhead listening-result-header"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft/></button><h1><span aria-hidden="true">✦</span>练习完成<span aria-hidden="true">✦</span></h1><span className="listening-result-exercise-badge" aria-label={`${exerciseBadge(e)} ${e.title}`}>{exerciseBadge(e)}</span></header>
         <div className="listening-result-hero">
-          <img className="listening-result-scenery" src="/assets/listening/result-english-treehouse.webp" alt="" width={1536} height={748} />
+          <img className="listening-result-scenery" src={RESULT_BANNER_SRC} alt="" width={1536} height={748} loading="eager" fetchPriority="high" />
           <div className="listening-result-score" aria-label={`得分 ${a.correctCount} / ${e.questions.length}，正确率 ${Math.round(a.correctCount/e.questions.length*100)}%`}>
             <strong>{a.correctCount} <span>/</span> {e.questions.length}</strong>
             <p>正确率 {Math.round(a.correctCount/e.questions.length*100)}%</p>
