@@ -1,0 +1,48 @@
+name: Listening role audio
+on:
+  push:
+    branches: [feat/dismissal-reminders]
+    paths:
+      - '.github/workflows/listening-role-audio.yml'
+      - 'scripts/listening/generate_pilot_audio.py'
+      - 'scripts/listening/voices.json'
+      - 'src/features/listening/bank.ts'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: listening-role-audio
+  cancel-in-progress: true
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/feat/dismissal-reminders'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/dismissal-reminders
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r scripts/listening/requirements.txt
+      - name: Install audio processing tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - run: python scripts/listening/generate_pilot_audio.py
+      - name: Commit verified static recordings to test branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f public/assets/listening/audio/all-pilot-0*/ src/features/listening/pilot-audio-ready.ts
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: add six role-based listening recordings"
+          git push origin HEAD:feat/dismissal-reminders

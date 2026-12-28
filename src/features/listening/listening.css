@@ -456,7 +456,7 @@
 .listening-practice .listening-player-copy small {
   font-size:clamp(9px,2.55cqw,12px);
   line-height:1.2;
-  color:#7b6a5d;
+  color:#986d45;
   white-space:nowrap;
 }
 .listening-practice .listening-player > .listening-play {
@@ -594,7 +594,7 @@
 }
 .listening-practice .listening-question-text p {
   margin:0 0 3px;
-  color:#284975;
+  color:#703b16;
   font-size:clamp(16px,4.55cqw,20px);
   font-weight:700;
   line-height:1.32;
@@ -602,7 +602,7 @@
 }
 .listening-practice .listening-question-text small {
   display:block;
-  color:#82776e;
+  color:#986d45;
   font-size:12px;
   line-height:1.4;
   overflow-wrap:anywhere;
@@ -647,12 +647,12 @@
   font-size:16px;
   line-height:1.2;
   font-weight:800;
-  color:#244e7d;
+  color:#804417;
 }
 .listening-practice .listening-options button span {
   grid-column:2;
   grid-row:2;
-  color:#85786d;
+  color:#986d45;
   font-size:11px;
   line-height:1.2;
 }
@@ -685,4 +685,12 @@
   background-size:300% 200%;
   background-repeat:no-repeat;
   mix-blend-mode:normal;
+}
+
+/* Match the star-jar text and secondary action palette on the practice screen. */
+.listening-practice .listening-passage-preview p { color:#703b16; }
+.listening-practice .listening-passage-actions .listening-secondary {
+  color:#804417;
+  border-color:#e9c27b;
+  background:#fff5df;
 }
