@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
@@ -20,6 +20,15 @@ function scrollPracticeTo(target: HTMLElement | null) {
   const top = container.scrollTop + target.getBoundingClientRect().top - container.getBoundingClientRect().top - container.clientTop - sticky.getBoundingClientRect().height - 8
   container.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
+type SpeechPlayer = ReturnType<typeof useSpeechPlayer>
+function AudioButton({ player, id, content, label, primary = false }: { player: SpeechPlayer; id: string; content: string; label: string; primary?: boolean }) {
+  const status = player.active === id ? player.status : 'idle'
+  const Icon = status === 'loading' ? LoaderCircle : status === 'playing' ? Pause : status === 'paused' || primary ? Play : Volume2
+  return <button type="button" className={primary ? 'listening-play listening-audio-button' : 'listening-icon-button listening-audio-button'} data-audio-state={status} aria-busy={status==='loading'} aria-disabled={status==='loading'} aria-label={status==='loading' ? '正在加载音频' : status==='playing' ? '暂停'+label : status==='paused' ? '继续'+label : label} onClick={()=>player.play(id,content)}><Icon aria-hidden="true" /></button>
+}
+function AudioError({player,id}:{player:SpeechPlayer;id:string}) {
+  return player.failedId===id && player.error ? <p role="alert" className="listening-error listening-audio-error">{player.error}</p> : null
+}
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const key = storageKey(accountId)
@@ -29,6 +38,12 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const resultOpen = screen.kind === 'result'
   const practiceOpen = screen.kind === 'practice'
   const stopAudio = player.stop
+  const preloadAudio = player.preload
+  const currentExercise = screen.kind === 'list' ? null : screen.exercise
+  useEffect(() => {
+    if(!isVisible || !currentExercise)return
+    return preloadAudio(currentExercise.id,currentExercise.questions.map(q=>q.id))
+  },[isVisible,currentExercise,preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
   // Warm the result artwork while the child is answering, not after submission.
   // Keep the image alive across practice/result transitions to reuse decoded pixels.
@@ -113,7 +128,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       save({...state,drafts,attempts:[...state.attempts,attempt]})
       setScreen({kind:'result',exercise:e,attempt});scrollTop()
     }
-    const isPlaying=player.active===e.id && player.status==='playing'
     return <section className="schedule-page listening-page listening-practice">
       <div className="listening-sticky-player">
         <div className="listening-practice-scene">
@@ -121,14 +135,14 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
         <div className="listening-practice-title" data-long-title={e.title.length > 16}><small>{exerciseBadge(e)}</small><h2 title={e.title}>{e.title}</h2></div>
         <div className="listening-player">
-          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong>{player.active===e.id&&<small>{player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
-          <button type="button" className="listening-play" onClick={()=>player.play(e.id,e.passage)} aria-label={isPlaying?'暂停短文':'播放短文'}>{isPlaying?<Pause />:<Play />}</button>
-          <button type="button" className="listening-icon-button" onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
+          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong>{player.active===e.id&&<small>{player.status==='loading'?'正在加载…':player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
+          <AudioButton player={player} id={e.id} content={e.passage} label="播放短文" primary />
+          <button type="button" className="listening-icon-button" aria-disabled={player.active===e.id&&player.status==='loading'} onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
           <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
           </div>
         </div>
         </div>
-        {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
+        <AudioError player={player} id={e.id}/>
         <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}{showPreviewPassage&&<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>}</div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
@@ -137,7 +151,8 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <p lang="en">{e.passage}</p>
       </div>}
       <div className="listening-question-list">{e.questions.map((q,i)=><article key={q.id} id={q.id} className="listening-question">
-        <header><span className="listening-question-badge">第 {i+1} 题</span><button type="button" className="listening-icon-button" aria-label={'朗读第'+(i+1)+'题'} onClick={()=>player.play(q.id,q.statement)}>{player.active===q.id&&player.status==='playing'?<Pause/>:<Volume2/>}</button></header>
+        <header><span className="listening-question-badge">第 {i+1} 题</span><AudioButton player={player} id={q.id} content={q.statement} label={'朗读第'+(i+1)+'题'}/></header>
+        <AudioError player={player} id={q.id}/>
         <div className="listening-question-body">
           <div className="listening-question-text"><p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}</div>
           <span className="listening-question-decoration" aria-hidden="true" />
@@ -163,9 +178,8 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
       <div className="listening-result-content">
       <h2 className="listening-heading listening-review-heading"><BookOpen aria-hidden="true"/>答题回顾</h2>
-      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><button type="button" className="listening-icon-button" aria-label="朗读原文依据" onClick={()=>player.play(q.id+'-evidence',q.evidence)}><Volume2/></button>{q.evidence}</p><p className="listening-explanation">{q.explanation}</p></details>)}
-      <article className="listening-question listening-result-passage"><header><h2><Headphones aria-hidden="true"/>听力原文</h2><button type="button" className="listening-icon-button" aria-label="朗读原文" onClick={()=>player.play(e.id,e.passage)}><Volume2/></button></header><p lang="en">{e.passage}</p><div className="listening-result-translation"><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></div></article>
-      {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
+      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><AudioButton player={player} id={q.id+'-evidence'} content={q.evidence} label="朗读原文依据"/>{q.evidence}</p><AudioError player={player} id={q.id+'-evidence'}/><p className="listening-explanation">{q.explanation}</p></details>)}
+      <article className="listening-question listening-result-passage"><header><h2><Headphones aria-hidden="true"/>听力原文</h2><AudioButton player={player} id={e.id} content={e.passage} label="朗读原文"/></header><AudioError player={player} id={e.id}/><p lang="en">{e.passage}</p><div className="listening-result-translation"><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></div></article>
       <div className="listening-result-actions"><button type="button" className="listening-secondary" onClick={()=>open(e)}>重新练习</button><button type="button" className="listening-primary" onClick={()=>next?open(next):back()}>{next?'下一篇练习':'返回列表'}</button></div>
       </div>
     </section>

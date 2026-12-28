@@ -1,40 +1,122 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pilotAudioReady } from './pilot-audio-ready'
-type PlayerStatus = 'idle' | 'playing' | 'paused'
+
+type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused'
+const LOAD_TIMEOUT = 10000
+function audioUrl(id: string) {
+  const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
+  const folder = pilot && pilotAudioReady.includes(pilot) ? pilot
+    : /^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id) ? 'u5-amy-01' : null
+  return folder ? '/assets/listening/audio/'+folder+'/'+id+'.mp3'+(pilot === 'all-pilot-04' || /^u5-amy-01-q[1-5]$/.test(id) ? '?v=2' : '') : null
+}
+
 export function useSpeechPlayer() {
   const [status,setStatus] = useState<PlayerStatus>('idle')
   const [active,setActive] = useState('')
   const [rate,setRate] = useState(1)
   const [error,setError] = useState('')
+  const [failedId,setFailedId] = useState('')
+  const statusRef = useRef<PlayerStatus>('idle')
+  const rateRef = useRef(1)
   const audio = useRef<HTMLAudioElement | null>(null)
   const utterance = useRef<SpeechSynthesisUtterance | null>(null)
   const spokenText = useRef('')
   const currentId = useRef('')
   const token = useRef(0)
+  const playVersion = useRef(0)
+  const timer = useRef<number | undefined>(undefined)
+  const objectUrl = useRef<string | null>(null)
+  const cache = useRef(new Map<string, Blob>())
+  const cacheExercise = useRef('')
+  const clearTimer = useCallback(() => { window.clearTimeout(timer.current); timer.current = undefined }, [])
+  const changeStatus = useCallback((next: PlayerStatus) => {
+    statusRef.current = next; setStatus(next)
+  }, [])
   const stop = useCallback(() => {
-    token.current++
+    token.current++; playVersion.current++; clearTimer()
     const a=audio.current
-    if(a){a.onended=null;a.onerror=null;a.pause();a.removeAttribute('src');a.load()}
+    audio.current=null
+    if(a){
+      a.onended=null; a.onerror=null; a.onplaying=null; a.onwaiting=null; a.onstalled=null
+      a.pause(); a.removeAttribute('src'); a.load()
+    }
+    if(objectUrl.current){URL.revokeObjectURL(objectUrl.current);objectUrl.current=null}
     if (utterance.current) {
-      utterance.current.onend = null; utterance.current.onerror = null
-      utterance.current = null
+      utterance.current.onend=null; utterance.current.onerror=null; utterance.current.onstart=null; utterance.current.onresume=null
+      utterance.current=null
       if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel()
     }
-    spokenText.current='';audio.current=null;currentId.current='';setStatus('idle');setActive('')
-  },[])
+    spokenText.current='';currentId.current='';changeStatus('idle');setActive('');setError('');setFailedId('')
+  },[changeStatus,clearTimer])
   useEffect(()=>{
     const hidden=()=>{if(document.visibilityState==='hidden')stop()}
     document.addEventListener('visibilitychange',hidden)
-    return ()=>{document.removeEventListener('visibilitychange',hidden);stop()}
+    return ()=>{document.removeEventListener('visibilitychange',hidden);stop();cache.current.clear()}
   },[stop])
-  const start=(id:string,content:string,speed=rate)=>{
-    stop();setError('')
-    // Keep approved audio intact; prefer verified static recordings for all new exercises.
-    const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
-    const staticPilot = pilot && pilotAudioReady.includes(pilot)
-    if (pilot && !staticPilot) {
+
+  // Download complete MP3 files for only the current exercise. Fetch has no Range
+  // header; keep the existing service-worker bypass for Safari media range requests.
+  const preload = useCallback((exerciseId: string, questionIds: string[]) => {
+    if(cacheExercise.current!==exerciseId){cache.current.clear();cacheExercise.current=exerciseId}
+    const controller = new AbortController()
+    const urls = [exerciseId,...questionIds,...questionIds.map(id=>id+'-evidence')].map(audioUrl).filter((url):url is string=>!!url)
+    async function run() {
+      for(const url of urls){
+        if(controller.signal.aborted)return
+        if(cache.current.has(url))continue
+        const request = new AbortController()
+        const cancel = () => request.abort()
+        controller.signal.addEventListener('abort',cancel,{once:true})
+        const deadline = window.setTimeout(cancel,LOAD_TIMEOUT)
+        try {
+          const response = await fetch(url,{signal:request.signal})
+          if(!response.ok || response.status===206)continue
+          const blob = await response.blob()
+          if(!controller.signal.aborted && !request.signal.aborted && cacheExercise.current===exerciseId && blob.size>0 && /^(audio\/|application\/octet-stream)/i.test(blob.type)) {
+            cache.current.set(url,blob)
+          }
+        } catch { /* Playback can still use its original URL; preload failures are silent. */ }
+        finally {window.clearTimeout(deadline);controller.signal.removeEventListener('abort',cancel)}
+      }
+    }
+    void run()
+    return () => controller.abort()
+  },[])
+
+  const fail = (seq:number,message:string) => {
+    if(token.current!==seq)return
+    const id=currentId.current
+    stop();setFailedId(id);setError(message)
+  }
+  const waitForPlayback = (seq:number) => {
+    if(token.current!==seq)return
+    changeStatus('loading')
+    // Repeated waiting/stalled events must not extend the same timeout indefinitely.
+    if(timer.current===undefined)timer.current=window.setTimeout(()=>{
+      fail(seq,'音频加载超时，请点击重试')
+    },LOAD_TIMEOUT)
+  }
+  const markPlaying = (seq:number) => {
+    if(token.current!==seq || statusRef.current==='paused')return
+    clearTimer();changeStatus('playing')
+  }
+  const playMedia = (a:HTMLAudioElement,seq:number) => {
+    const version=++playVersion.current
+    waitForPlayback(seq)
+    // Call play synchronously inside the tap handler, even if prefetch is not
+    // finished, so iOS Safari's user-activation requirement is preserved.
+    const rejected=()=>{if(playVersion.current===version)fail(seq,'音频未能播放，请检查网络后重试')}
+    try {void a.play().catch(rejected)} catch {rejected()}
+  }
+
+  const start=(id:string,content:string,speed=rateRef.current)=>{
+    stop()
+    const seq=token.current
+    const url=audioUrl(id)
+    currentId.current=id;setActive(id)
+    if(!url && /^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id)){
       if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
-        setError('当前设备不支持英语语音朗读，请使用支持语音朗读的浏览器');return
+        fail(seq,'当前设备不支持英语语音朗读');return
       }
       const synth=window.speechSynthesis
       const u=new SpeechSynthesisUtterance(content)
@@ -42,41 +124,55 @@ export function useSpeechPlayer() {
       const voices=synth.getVoices()
       const voice=voices.find(v=>v.lang.toLowerCase()==='en-us'&&v.localService) || voices.find(v=>v.lang.toLowerCase()==='en-us') || voices.find(v=>v.lang.toLowerCase().startsWith('en'))
       if(voice){u.voice=voice;u.lang=voice.lang}
-      const seq=token.current
-      utterance.current=u;spokenText.current=content;currentId.current=id
+      utterance.current=u;spokenText.current=content
+      u.onstart=()=>markPlaying(seq);u.onresume=()=>markPlaying(seq)
       u.onend=()=>{if(token.current===seq){utterance.current=null;stop()}}
-      u.onerror=()=>{if(token.current===seq){stop();setError('英语语音未能播放，请检查设备语音设置后重试')}}
-      setActive(id);setStatus('playing')
-      try { synth.speak(u) } catch { stop();setError('英语语音未能播放，请再点一次') }
+      u.onerror=()=>fail(seq,'英语语音未能播放，请重试')
+      waitForPlayback(seq)
+      try { synth.speak(u) } catch { fail(seq,'英语语音未能播放，请再点一次') }
       return
     }
-    if(!staticPilot && !/^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id)){setError('此练习音频尚未生成');return}
-    const seq=token.current
-    const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3'+(pilot === 'all-pilot-04' ? '?v=2' : ''))
-    audio.current=a;currentId.current=id;a.playbackRate=speed
+    if(!url){fail(seq,'此练习音频尚未生成');return}
+    const a=new Audio()
+    audio.current=a;a.preload='auto';a.playbackRate=speed
+    const blob=cache.current.get(url)
+    if(blob)objectUrl.current=URL.createObjectURL(blob)
     a.onended=()=>{if(token.current===seq)stop()}
-    const failed=()=>{if(token.current===seq){stop();setError('音频未能播放，请检查网络后重试')}}
-    a.onerror=failed;setActive(id);setStatus('playing')
-    void a.play().catch(failed)
+    a.onerror=()=>{if(blob)cache.current.delete(url);fail(seq,'音频未能播放，请检查网络后重试')}
+    a.onplaying=()=>markPlaying(seq)
+    a.onwaiting=()=>{if(token.current===seq && !a.paused && statusRef.current!=='paused')waitForPlayback(seq)}
+    a.onstalled=()=>{if(token.current===seq && statusRef.current==='loading')waitForPlayback(seq)}
+    a.src=objectUrl.current || url
+    playMedia(a,seq)
   }
   const play=(id:string,content:string)=>{
-    const u=utterance.current
-    if(currentId.current===id&&u){
-      if(status==='playing'){window.speechSynthesis.pause();setStatus('paused');return}
-      if(u.rate!==rate){start(id,content);return}
-      window.speechSynthesis.resume();setStatus('playing');return
-    }
-    const a=audio.current
-    if(currentId.current===id&&a){
-      if(!a.paused){a.pause();setStatus('paused');return}
-      const seq=token.current
-      setStatus('playing');void a.play().catch(()=>{if(token.current===seq){stop();setError('音频未能播放，请再点一次')}});return
+    if(currentId.current===id){
+      // Synchronous ref prevents double taps before React has rendered the spinner.
+      if(statusRef.current==='loading')return
+      const u=utterance.current
+      const a=audio.current
+      if(statusRef.current==='playing'){
+        playVersion.current++;clearTimer();changeStatus('paused')
+        if(u)window.speechSynthesis.pause()
+        else a?.pause()
+        return
+      }
+      if(statusRef.current==='paused'){
+        if(u){
+          if(u.rate!==rateRef.current){start(id,content);return}
+          waitForPlayback(token.current);window.speechSynthesis.resume();return
+        }
+        if(a){playMedia(a,token.current);return}
+      }
     }
     start(id,content)
   }
-  return {status,active,rate,error,play,replay:(id:string,content:string)=>start(id,content),stop,setRate:(v:number)=>{
-    setRate(v)
+  return {status,active,rate,error,failedId,preload,play,replay:(id:string,content:string)=>{
+    if(currentId.current===id&&statusRef.current==='loading')return
+    start(id,content)
+  },stop,setRate:(v:number)=>{
+    rateRef.current=v;setRate(v)
     if(audio.current)audio.current.playbackRate=v
-    if(utterance.current&&status==='playing'&&utterance.current.rate!==v)start(currentId.current,spokenText.current,v)
+    if(utterance.current&&statusRef.current==='playing'&&utterance.current.rate!==v)start(currentId.current,spokenText.current,v)
   }}
 }
