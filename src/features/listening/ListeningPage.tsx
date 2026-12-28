@@ -7,6 +7,7 @@ import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 
+const showPreviewPassage = import.meta.env.VITE_SHOW_LISTENING_PASSAGE === true
 const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
@@ -113,10 +114,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         </div>
         </div>
         {player.error&&<p role="alert" className="listening-error">{player.error}</p>}
-        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button></div>
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}{showPreviewPassage&&<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>}</div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
-      {showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
+      {showPreviewPassage&&showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
         <div className="listening-passage-actions"><button type="button" className="listening-secondary" onClick={()=>void copyPassage(e.passage)}>复制原文</button></div>
         <p lang="en">{e.passage}</p>
       </div>}
