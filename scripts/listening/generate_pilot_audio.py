@@ -12,7 +12,7 @@ ROOT = HERE.parent.parent
 VOICES = json.loads((HERE / "voices.json").read_text(encoding="utf-8"))
 # Amy's approved Ana voice stays fixed across stories. Male voices are provisional.
 ROLES = {"Amy": "ana", "Andy": "andrew", "Bobby": "brian",
-         "Rabbit": "ana", "Fish": "andrew"}
+         "Rabbit": "ana", "Fish": "andrew", "Aunt Lily": "aria"}
 DEFAULT = {"all-pilot-01": "aria", "all-pilot-02": "aria",
            "all-pilot-03": "ana", "all-pilot-04": "aria",
            "all-pilot-05": "jenny", "all-pilot-06": "aria"}
@@ -26,7 +26,7 @@ def turns(text, exercise_id, evidence=False):
         line = line.strip().strip('"')
         if not line:
             continue
-        match = re.match(r"^(Amy|Andy|Bobby|Rabbit|Fish):\s*(.+)$", line)
+        match = re.match(r"^(Amy|Andy|Bobby|Rabbit|Fish|Aunt Lily):\s*(.+)$", line)
         if match:
             role, words = match.groups()
             voice = ROLES[role]
@@ -71,7 +71,32 @@ async def render(parts, output):
     if output.stat().st_size == 0:
         raise RuntimeError(f"Empty output: {output}")
 
+def stage_gift_revision():
+    """Publish revised text and recordings in the same commit, never separately."""
+    bank = ROOT / "src/features/listening/bank.ts"
+    source = bank.read_text(encoding="utf-8")
+    start = source.index('  exercise("all-pilot-04",')
+    end = source.index('  exercise("all-pilot-05",', start)
+    section = source[start:end]
+    if "Bobby" not in section:
+        if "Aunt Lily" not in section:
+            raise RuntimeError("Unexpected birthday exercise")
+        return False
+    revised = section.replace("Bobby", "Aunt Lily")
+    bank.write_text(source[:start] + revised + source[end:], encoding="utf-8")
+    # The answer meanings, IDs and truth values are unchanged; retain attempts.
+    # Bust the old audio URL when the new text and files are published.
+    speech = ROOT / "src/features/listening/speech.ts"
+    code = speech.read_text(encoding="utf-8")
+    old = "const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3')"
+    new = "const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3'+(pilot === 'all-pilot-04' ? '?v=2' : ''))"
+    if code.count(old) != 1:
+        raise RuntimeError("Unexpected audio URL")
+    speech.write_text(code.replace(old, new), encoding="utf-8")
+    return True
+
 async def main():
+    gift_revision = stage_gift_revision()
     # Read the actual app content rather than maintain a second, drifting question bank.
     data = json.loads(subprocess.check_output(
         ["node", "--experimental-strip-types", "--disable-warning=ExperimentalWarning", "--input-type=module", "-e",
@@ -83,11 +108,12 @@ async def main():
     for exercise in data:
         eid = exercise["id"]
         folder = ROOT / "public" / "assets" / "listening" / "audio" / eid
-        await render(turns(exercise["passage"], eid), folder / f"{eid}.mp3")
-        for q in exercise["questions"]:
-            qid = q["id"]
-            await render([(q["statement"], "jenny", 0)], folder / f"{qid}.mp3")
-            await render(turns(q["evidence"], eid, evidence=True), folder / f"{qid}-evidence.mp3")
+        if not gift_revision or eid == "all-pilot-04":
+            await render(turns(exercise["passage"], eid), folder / f"{eid}.mp3")
+            for q in exercise["questions"]:
+                qid = q["id"]
+                await render([(q["statement"], "jenny", 0)], folder / f"{qid}.mp3")
+                await render(turns(q["evidence"], eid, evidence=True), folder / f"{qid}-evidence.mp3")
         expected = [eid] + [q["id"] + suffix for q in exercise["questions"] for suffix in ("", "-evidence")]
         for name in expected:
             path = folder / (name + ".mp3")
