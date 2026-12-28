@@ -7,7 +7,7 @@ function audioUrl(id: string) {
   const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
   const folder = pilot && pilotAudioReady.includes(pilot) ? pilot
     : /^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id) ? 'u5-amy-01' : null
-  return folder ? '/assets/listening/audio/'+folder+'/'+id+'.mp3'+(pilot === 'all-pilot-04' ? '?v=2' : '') : null
+  return folder ? '/assets/listening/audio/'+folder+'/'+id+'.mp3'+(pilot === 'all-pilot-04' || /^u5-amy-01-q[1-5]$/.test(id) ? '?v=2' : '') : null
 }
 
 export function useSpeechPlayer() {
