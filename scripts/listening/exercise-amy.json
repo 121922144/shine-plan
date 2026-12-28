@@ -1,6 +1,7 @@
 {
   "id": "u5-amy-01",
   "voice": "ana",
+  "question_voice": "jenny",
   "passage": "Hello! My name is Amy. I’m seven years old. I have a new train. It’s red and yellow. I have two blue cars, too. I like my train.",
   "questions": [
     {
