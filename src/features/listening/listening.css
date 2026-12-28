@@ -694,3 +694,12 @@
   border-color:#e9c27b;
   background:#fff5df;
 }
+
+/* Shared audio controls: feedback starts on tap, not when the MP3 finally plays. */
+.listening-page .listening-audio-button[data-audio-state="loading"] { cursor:progress; }
+.listening-page .listening-audio-button[data-audio-state="loading"] svg { fill:none; animation:listening-audio-spin .85s linear infinite; }
+.listening-page .listening-icon-button.listening-audio-button[data-audio-state="playing"] { color:#804417; border-color:#eab33e; background:#ffe7a2; }
+.listening-page .listening-audio-button[data-audio-state="paused"] svg { transform:translateX(1px); }
+.listening-page .listening-audio-error { color:#a44d3b; font-size:12px; margin:6px 0; line-height:1.5; }
+@keyframes listening-audio-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .listening-page .listening-audio-button[data-audio-state="loading"] svg { animation-duration:1.8s; } }
