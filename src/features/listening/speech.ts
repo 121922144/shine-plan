@@ -52,7 +52,7 @@ export function useSpeechPlayer() {
     }
     if(!staticPilot && !/^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id)){setError('此练习音频尚未生成');return}
     const seq=token.current
-    const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3')
+    const a=new Audio('/assets/listening/audio/'+(staticPilot ? pilot : 'u5-amy-01')+'/'+id+'.mp3'+(pilot === 'all-pilot-04' ? '?v=2' : ''))
     audio.current=a;currentId.current=id;a.playbackRate=speed
     a.onended=()=>{if(token.current===seq)stop()}
     const failed=()=>{if(token.current===seq){stop();setError('音频未能播放，请检查网络后重试')}}

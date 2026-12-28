@@ -158,13 +158,13 @@ export const exercises: Exercise[] = [
       ["The animal can fly.",false,"But I can't fly.","它不会飞。",[{"word":"animal","meaning":"动物"}]],
       ["The animal is a rabbit.",true,"I'm a rabbit!","谜底是兔子。",[{"word":"animal","meaning":"动物"}]],
     ],3),
-  exercise("all-pilot-04", "all", "A Gift for Amy", 3, "Andy: Happy birthday, Amy! This is for you.\nAmy: Wow! A red car! Thank you, Andy.\nBobby: Do you like dolls, Amy?\nAmy: Yes, I do!\nBobby: Here's a pink doll for you.\nAmy: Thank you, Bobby! I like my new toys.", "Andy：生日快乐，Amy！这是送给你的。\nAmy：哇！一辆红色的小汽车！谢谢你，Andy。\nBobby：Amy，你喜欢娃娃吗？\nAmy：是的，我喜欢！\nBobby：这个粉色的娃娃送给你。\nAmy：谢谢你，Bobby！我喜欢我的新玩具。",
+  exercise("all-pilot-04", "all", "A Gift for Amy", 3, "Andy: Happy birthday, Amy! This is for you.\nAmy: Wow! A red car! Thank you, Andy.\nAunt Lily: Do you like dolls, Amy?\nAmy: Yes, I do!\nAunt Lily: Here's a pink doll for you.\nAmy: Thank you, Aunt Lily! I like my new toys.", "Andy：生日快乐，Amy！这是送给你的。\nAmy：哇！一辆红色的小汽车！谢谢你，Andy。\nAunt Lily：Amy，你喜欢娃娃吗？\nAmy：是的，我喜欢！\nAunt Lily：这个粉色的娃娃送给你。\nAmy：谢谢你，Aunt Lily！我喜欢我的新玩具。",
     [
       ["Today is Amy's birthday.",true,"Andy: Happy birthday, Amy!","今天是Amy的生日。",[{"word":"birthday","meaning":"生日"},{"word":"today","meaning":"今天"}]],
       ["Andy gives Amy a doll.",false,"Amy: Wow! A red car! Thank you, Andy.","Andy送的是红色汽车。",[{"word":"gives","meaning":"送给"}]],
-      ["Amy doesn't like dolls.",false,"Bobby: Do you like dolls, Amy?\nAmy: Yes, I do!","Amy明确回答她喜欢娃娃。",[{"word":"doesn't like","meaning":"不喜欢"}]],
-      ["Bobby gives Amy a pink doll.",true,"Bobby: Here's a pink doll for you.","Bobby送给Amy一个粉色娃娃。",[{"word":"gives","meaning":"送给"}]],
-      ["Andy and Bobby give Amy two toys.",true,"Amy: Wow! A red car! Thank you, Andy.\nBobby: Here's a pink doll for you.","两人送给Amy一辆汽车和一个娃娃，共两件玩具。",[{"word":"give","meaning":"送给"},{"word":"toys","meaning":"玩具"}]],
+      ["Amy doesn't like dolls.",false,"Aunt Lily: Do you like dolls, Amy?\nAmy: Yes, I do!","Amy明确回答她喜欢娃娃。",[{"word":"doesn't like","meaning":"不喜欢"}]],
+      ["Aunt Lily gives Amy a pink doll.",true,"Aunt Lily: Here's a pink doll for you.","Aunt Lily送给Amy一个粉色娃娃。",[{"word":"gives","meaning":"送给"}]],
+      ["Andy and Aunt Lily give Amy two toys.",true,"Amy: Wow! A red car! Thank you, Andy.\nAunt Lily: Here's a pink doll for you.","两人送给Amy一辆汽车和一个娃娃，共两件玩具。",[{"word":"give","meaning":"送给"},{"word":"toys","meaning":"玩具"}]],
     ],4),
   exercise("all-pilot-05", "all", "Listen and Jump", 2, "Let's play a game!\nWhen I say \"one\", walk.\nWhen I say \"two\", jump.\nWhen I say \"three\", stop.\nDon't run.\nAre you ready?\nTwo!\nOne!\nThree!\nWell done!", "我们来玩个游戏吧！\n当我说“一”时，走路。\n当我说“二”时，跳起来。\n当我说“三”时，停下来。\n不要跑。\n你们准备好了吗？\n二！\n一！\n三！\n做得好！",
     [
