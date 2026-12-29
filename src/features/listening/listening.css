@@ -760,3 +760,16 @@
 .word-practice-subhead .app-back-button { position:absolute; top:6%; left:4%; justify-self:auto; }
 .word-practice-subhead h1 { position:absolute; top:7.3%; left:50%; transform:translateX(-50%); margin:0; text-align:center; white-space:nowrap; }
 .word-practice-subhead .listening-practice-progress { position:absolute; top:6%; right:4%; justify-self:auto; }
+
+/* Use the same width-based offsets as the star jar's top header. */
+.word-practice-panel { container-type:inline-size; }
+.word-practice-subhead { height:13cqw; min-height:13cqw; }
+.word-practice-subhead .app-back-button { top:3.55cqw; left:4%; }
+.word-practice-subhead h1 { top:4.32cqw; }
+.word-practice-subhead .listening-practice-progress { top:3.55cqw; right:4%; }
+
+.listening-practice-scene { container-type:inline-size; }
+.listening-practice .listening-subhead { position:absolute; inset:0 0 auto; display:block; height:13cqw; min-height:0; margin:0; z-index:2; }
+.listening-practice .listening-subhead .app-back-button { position:absolute; top:3.55cqw; left:4%; }
+.listening-practice .listening-subhead h1 { position:absolute; top:4.32cqw; left:50%; transform:translateX(-50%); justify-self:auto; margin:0; }
+.listening-practice .listening-subhead .listening-practice-progress { position:absolute; top:3.55cqw; right:4%; justify-self:auto; }
