@@ -63,7 +63,7 @@ export function useSpeechPlayer() {
   const preload = useCallback((exerciseId: string, questionIds: string[]) => {
     if(cacheExercise.current!==exerciseId){cache.current.clear();cacheExercise.current=exerciseId}
     const controller = new AbortController()
-    const urls = [exerciseId,...questionIds,...questionIds.map(id=>id+'-evidence')].map(audioUrl).filter((url):url is string=>!!url)
+    const urls = [exerciseId,...questionIds,...questionIds.map(id=>id+'-evidence')].map(id=>audioUrl(id)).filter((url):url is string=>!!url)
     async function run() {
       for(const url of urls){
         if(controller.signal.aborted)return
