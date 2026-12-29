@@ -10,7 +10,6 @@ import {
   Copy,
   Download,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import { ScheduleCourseCard } from "../components/schedule/ScheduleCourseCard";
 import { NoCoursePanel } from "../components/schedule/NoCoursePanel";
@@ -274,10 +273,6 @@ export function SchedulePage({
           )}
         </div>
 
-        <p className="schedule-local-note">
-          <Sparkles />
-          课表按星期循环展示，修改后会自动保存
-        </p>
       </div>
     </section>
   );
