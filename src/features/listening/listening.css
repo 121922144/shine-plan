@@ -836,3 +836,18 @@
     background-color:var(--listening-result-status-bar-bg);
   }
 }
+
+/* Mixed-word practice: show only selection until the whole set is submitted. */
+.word-list-copy strong { font-size:18px; overflow-wrap:anywhere; }
+.word-quiz-scene { padding:8px 14px; min-height:160px; }
+.word-scene-art { display:block; width:100%; max-width:340px; height:auto; }
+.word-quiz-options-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.word-quiz-options button[aria-pressed=true] { border-color:#5db7db; background:#dff3fc; color:#087cb8; box-shadow:inset 0 0 0 1px #5db7db; }
+.word-quiz-actions { display:flex; gap:8px; margin-top:12px; }
+.word-quiz-actions .word-quiz-next { flex:1; width:auto; margin:0; }
+.word-quiz-prev { padding:0 14px; border:1px solid #d7e3eb; border-radius:999px; color:#285777; background:#f9fcfd; font-weight:700; }
+.word-review-heading { margin:18px 3px 0; color:#0b4d94; font-size:18px; }
+.word-review-card h3 { margin-bottom:8px; }
+.word-review-card > p:not(.word-quiz-feedback) { margin:0; color:#71869c; font-size:13px; line-height:1.5; }
+.word-review-correct { color:#28784b; }
+.word-review-wrong { color:#a3483d; }
