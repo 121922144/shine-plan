@@ -852,10 +852,3 @@
 .word-review-correct { color:#28784b; }
 .word-review-wrong { color:#a3483d; }
 
-/* Word practice uses the shared player without showing answer feedback. */
-.word-audio-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
-.word-audio-heading h3 { flex:1; min-width:0; margin:0; align-self:center; }
-.word-review-card .word-audio-heading h3 { margin:0; }
-.word-practice-panel .word-audio-heading .listening-icon-button { width:36px; height:36px; border-color:#c9e2ee; color:#087cb8; background:linear-gradient(180deg,#f4fbff,#e2f2f9); }
-.word-practice-panel .word-audio-heading .listening-icon-button[data-audio-state="playing"] { border-color:#82c8e5; color:#087cb8; background:#dff3fc; }
-.word-practice-panel .word-audio-heading .listening-icon-button svg { width:19px; height:19px; }

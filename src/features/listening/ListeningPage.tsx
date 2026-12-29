@@ -191,7 +191,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   }
   const activeWord = wordPractice.kind === 'list' ? null : WORD_PRACTICES.find(item => item.id === wordPractice.id) || null
   const wordQuestion = wordPractice.kind === 'quiz' && activeWord ? activeWord.questions[wordPractice.index] : null
-  const wordAudioId = wordPractice.kind === 'quiz' && activeWord ? `word-${activeWord.id}-q${wordPractice.index+1}` : ''
   const wordScore = wordPractice.kind === 'done' ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord?.questions[index].answer ? 1 : 0), 0) : 0
   const wordDetailOpen = learningTab === 'words' && wordPractice.kind !== 'list' && Boolean(activeWord)
   return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}`}>
@@ -207,12 +206,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <div className="word-practice-heading"><h2>{activeWord.group}辨析</h2><p>{wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
           {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
-            <div className="word-audio-heading"><h3 lang="en">{wordQuestion.prompt}</h3><AudioButton player={player} id={wordAudioId} content={wordQuestion.prompt.replace('___','blank')} label="朗读题目"/></div>
-            <AudioError player={player} id={wordAudioId}/>
+            <h3 lang="en">{wordQuestion.prompt}</h3>
             <div className={`word-quiz-options${wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`}>
-              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-pressed={wordPractice.answers[wordPractice.index] === index} onClick={() => { player.replay('word-vocab-'+choice.toLowerCase(),choice.toLowerCase()); setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } }) }}>{choice}</button>)}
+              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-pressed={wordPractice.answers[wordPractice.index] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } }) }}>{choice}</button>)}
             </div>
-            {wordQuestion.choices.map(choice=><AudioError key={choice} player={player} id={'word-vocab-'+choice.toLowerCase()}/>)}
             <div className="word-quiz-actions">
               {wordPractice.index>0 && <button type="button" className="word-quiz-prev" onClick={()=>{player.stop();setWordPractice({...wordPractice,index:wordPractice.index-1});scrollTop()}}>上一题</button>}
               <button type="button" className="listening-primary word-quiz-next" disabled={wordPractice.answers[wordPractice.index] === undefined} onClick={() => { player.stop(); setWordPractice(wordPractice.index + 1 < activeWord.questions.length ? { ...wordPractice, index: wordPractice.index + 1 } : { kind: 'done', id: activeWord.id, answers: wordPractice.answers }); scrollTop() }}>{wordPractice.index + 1 === activeWord.questions.length ? '提交答案' : '下一题'}</button>
@@ -224,8 +221,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           {activeWord.questions.map((q,i)=>{
             const correct=wordPractice.answers[i]===q.answer
             return <article className="word-quiz-card word-review-card" key={i}>
-              <div className="word-audio-heading"><h3 lang="en"><span className={correct?'word-review-correct':'word-review-wrong'}>{correct?'✓':'✕'} {i+1}.</span> {q.prompt.replace('___',q.choices[q.answer])}</h3><AudioButton player={player} id={`word-${activeWord.id}-q${i+1}-answer`} content={q.prompt.replace('___',q.choices[q.answer])} label="朗读正确句子"/></div>
-              <AudioError player={player} id={`word-${activeWord.id}-q${i+1}-answer`}/>
+              <h3 lang="en"><span className={correct?'word-review-correct':'word-review-wrong'}>{correct?'✓':'✕'} {i+1}.</span> {q.prompt.replace('___',q.choices[q.answer])}</h3>
               <p>你的答案：{q.choices[wordPractice.answers[i]] ?? '未作答'} · 正确答案：{q.choices[q.answer]}</p>
               <p className="word-quiz-feedback">{q.explanation}</p>
             </article>
