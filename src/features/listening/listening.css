@@ -351,7 +351,7 @@
 }
 .listening-practice .listening-subhead {
   position:absolute;
-  inset:0 9.5% auto;
+  inset:0 0 auto;
   height:22%;
   margin:0;
   gap:0;
@@ -369,8 +369,8 @@
 .listening-practice .listening-subhead h1::after { content:none; }
 .listening-practice .listening-subhead .app-back-button {
   justify-self:start;
-  width:clamp(30px,7.6cqw,38px);
-  height:clamp(30px,7.6cqw,38px);
+  width:var(--app-back-size);
+  height:var(--app-back-size);
 }
 .listening-practice .listening-practice-progress {
   justify-self:end;
@@ -754,22 +754,79 @@
 .listening-page .word-practice-subhead button.app-back-button { color:#087cb8; border-color:#b8ddeb; background:linear-gradient(180deg,#f3fbff,#dceff8); box-shadow:0 3px 5px rgba(33,92,122,.20),inset 0 1px 1px #fff; }
 .word-practice-subhead .listening-practice-progress { justify-self:end; padding:5px 9px; border:1px solid #c9e2ee; border-radius:999px; color:#24799d; background:linear-gradient(180deg,#f4fbff,#e2f2f9); font-size:12px; font-weight:750; }
 
-/* Match the star jar header's proportional control insets and centered title. */
-.word-practice-panel { margin-top:-14px; padding:0 0 14px; }
-.word-practice-subhead { position:relative; display:block; height:64px; min-height:64px; margin:0 0 10px; text-align:center; }
-.word-practice-subhead .app-back-button { position:absolute; top:6%; left:4%; justify-self:auto; }
-.word-practice-subhead h1 { position:absolute; top:7.3%; left:50%; transform:translateX(-50%); margin:0; text-align:center; white-space:nowrap; }
-.word-practice-subhead .listening-practice-progress { position:absolute; top:6%; right:4%; justify-self:auto; }
-
-/* Use the same width-based offsets as the star jar's top header. */
-.word-practice-panel { container-type:inline-size; }
-.word-practice-subhead { height:13cqw; min-height:13cqw; }
-.word-practice-subhead .app-back-button { top:3.55cqw; left:4%; }
-.word-practice-subhead h1 { top:4.32cqw; }
-.word-practice-subhead .listening-practice-progress { top:3.55cqw; right:4%; }
-
-.listening-practice-scene { container-type:inline-size; }
-.listening-practice .listening-subhead { position:absolute; inset:0 0 auto; display:block; height:13cqw; min-height:0; margin:0; z-index:2; }
-.listening-practice .listening-subhead .app-back-button { position:absolute; top:3.55cqw; left:4%; }
-.listening-practice .listening-subhead h1 { position:absolute; top:4.32cqw; left:50%; transform:translateX(-50%); justify-self:auto; margin:0; }
-.listening-practice .listening-subhead .listening-practice-progress { position:absolute; top:3.55cqw; right:4%; justify-self:auto; }
+/* The star jar header is 854:510. Its top offsets of 6% and 7.3%
+   therefore equal 3.58314% and 4.35948% of the FULL page width.
+   Percentage vertical margins resolve against that width, not the header height. */
+.listening-page {
+  --practice-header-button-top:3.58313817%;
+  --practice-header-title-top:4.35948478%;
+  --practice-header-left:4%;
+  --practice-header-right:3%;
+  --practice-scene-offset:3.1%;
+}
+.schedule-page.word-detail-page { padding:0 0 14px; }
+.word-detail-page .listening-content { padding:0 14px 20px; }
+.word-detail-page .word-practice-panel { margin:0; padding:0 0 14px; }
+.word-detail-page .word-practice-subhead {
+  position:relative;
+  display:block;
+  width:auto;
+  height:auto;
+  min-height:0;
+  aspect-ratio:100/14;
+  margin:0 -14px 10px;
+  text-align:center;
+}
+.listening-practice .listening-sticky-player {
+  /* Move the illustrated plaque and its surrounding scene together with the
+     title, so the new header does not overlap the No. badge or player. */
+  padding-top:var(--practice-scene-offset);
+}
+.listening-practice .listening-subhead {
+  position:absolute;
+  inset:0 0 auto;
+  display:block;
+  height:auto;
+  min-height:0;
+  aspect-ratio:100/14;
+  margin:calc(-1 * var(--practice-scene-offset)) 0 0;
+  z-index:2;
+}
+.listening-page :is(.word-practice-subhead,.listening-practice .listening-subhead) > .app-back-button {
+  position:absolute;
+  top:0;
+  left:var(--practice-header-left);
+  margin:var(--practice-header-button-top) 0 0;
+  width:var(--app-back-size);
+  height:var(--app-back-size);
+}
+.listening-page :is(.word-practice-subhead,.listening-practice .listening-subhead) > h1 {
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  margin:var(--practice-header-title-top) 0 0;
+  line-height:normal;
+  text-align:center;
+  white-space:nowrap;
+}
+.listening-page :is(.word-practice-subhead,.listening-practice .listening-subhead) > .listening-practice-progress {
+  position:absolute;
+  top:0;
+  right:var(--practice-header-right);
+  margin:var(--practice-header-button-top) 0 0;
+}
+@media(max-width:520px) {
+  .app-shell:has(.listening-tab-retained:not([hidden]) :is(.listening-practice,.word-detail-page)) {
+    padding-top:env(safe-area-inset-top,0px);
+  }
+  .app-shell:has(.listening-tab-retained:not([hidden]) :is(.listening-practice,.word-detail-page)) .phone-frame {
+    height:100%;
+  }
+  .app-shell:has(.listening-tab-retained:not([hidden]) .listening-practice) {
+    background-color:var(--listening-practice-status-bar-bg);
+  }
+  .app-shell:has(.listening-tab-retained:not([hidden]) .word-detail-page) {
+    background-color:var(--app-status-bar-bg);
+  }
+}

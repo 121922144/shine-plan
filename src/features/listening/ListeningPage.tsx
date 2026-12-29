@@ -230,7 +230,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const wordQuestion = wordPractice.kind === 'quiz' && activeWord ? activeWord.questions[wordPractice.index] : null
   const wordScore = wordPractice.kind === 'done' ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord?.questions[index].answer ? 1 : 0), 0) : 0
   const wordDetailOpen = learningTab === 'words' && wordPractice.kind !== 'list' && Boolean(activeWord)
-  return <section className="schedule-page listening-page">
+  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}`}>
     {!wordDetailOpen && <ListeningBanner />}
     <div className="listening-content">
       {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
