@@ -218,12 +218,12 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </div>
           </article>
         </> : wordPractice.kind === 'quiz' && wordQuestion ? <>
-          <div className="word-practice-heading"><h2>{activeWord.group}辨析</h2><p>{wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
+          <div className="word-practice-heading"><h2>{activeWord.group}辨析</h2><p>{wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
           {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
             <h3 lang="en">{wordQuestion.prompt}</h3>
-            <div className={`word-quiz-options${wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`}>
-              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-pressed={wordPractice.answers[wordPractice.index] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } }) }}>{choice}</button>)}
+            <div className={`word-quiz-options${wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
+              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[wordPractice.index] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } }) }}>{wordQuestion.imageChoices ? <><span>{choice}</span><span aria-hidden="true" style={{flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]}/></span></> : choice}</button>)}
             </div>
             <div className="word-quiz-actions">
               {wordPractice.index>0 && <button type="button" className="word-quiz-prev" onClick={()=>{player.stop();setWordPractice({...wordPractice,index:wordPractice.index-1});scrollTop()}}>上一题</button>}
@@ -250,7 +250,11 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             const correct=wordPractice.answers[i]===q.answer
             return <article className="word-quiz-card word-review-card" key={i}>
               <h3 lang="en"><span className={correct?'word-review-correct':'word-review-wrong'}>{correct?'✓':'✕'} {i+1}.</span> {q.prompt.replace('___',q.choices[q.answer])}</h3>
-              <p>你的答案：{q.choices[wordPractice.answers[i]] ?? '未作答'} · 正确答案：{q.choices[q.answer]}</p>
+              <p>你的答案：{q.imageChoices?.[wordPractice.answers[i]]?.label ?? q.choices[wordPractice.answers[i]] ?? '未作答'} · 正确答案：{q.imageChoices?.[q.answer]?.label ?? q.choices[q.answer]}</p>
+              {q.imageChoices && <div style={{display:'grid',gridTemplateColumns:correct?'1fr':'repeat(2,minmax(0,1fr))',gap:8}}>
+                {!correct && q.imageChoices[wordPractice.answers[i]] && <div><small>你的选择</small><WordScene scene={q.imageChoices[wordPractice.answers[i]]}/></div>}
+                <div><small>正确图片</small><WordScene scene={q.imageChoices[q.answer]}/></div>
+              </div>}
               <p className="word-quiz-feedback">{q.explanation}</p>
             </article>
           })}
