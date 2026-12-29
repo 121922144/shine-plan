@@ -84,6 +84,42 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
     "text": "The apple is in the basket.",
     "file": "word-position-q9-answer-6487115b2cec.mp3"
   },
+  "word-position-q10": {
+    "text": "The ball is on the table.",
+    "file": "word-position-q10-8d4c3014bc5e.mp3"
+  },
+  "word-position-q10-answer": {
+    "text": "The ball is on the table.",
+    "file": "word-position-q10-answer-8d4c3014bc5e.mp3"
+  },
+  "word-vocab-a": {
+    "text": "a",
+    "file": "word-vocab-a-4e0d65dc3854.mp3"
+  },
+  "word-vocab-b": {
+    "text": "b",
+    "file": "word-vocab-b-74f8930b1913.mp3"
+  },
+  "word-vocab-c": {
+    "text": "c",
+    "file": "word-vocab-c-f37f2b619135.mp3"
+  },
+  "word-position-q11": {
+    "text": "The teddy bear is in the box.",
+    "file": "word-position-q11-f4f663c5b7cb.mp3"
+  },
+  "word-position-q11-answer": {
+    "text": "The teddy bear is in the box.",
+    "file": "word-position-q11-answer-f4f663c5b7cb.mp3"
+  },
+  "word-position-q12": {
+    "text": "The apple is under the chair.",
+    "file": "word-position-q12-95e13ec41e73.mp3"
+  },
+  "word-position-q12-answer": {
+    "text": "The apple is under the chair.",
+    "file": "word-position-q12-answer-95e13ec41e73.mp3"
+  },
   "word-ownership-q1": {
     "text": "I am Amy. I have a bag. This is blank bag.",
     "file": "word-ownership-q1-0e92d40841fe.mp3"
