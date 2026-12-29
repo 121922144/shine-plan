@@ -5336,8 +5336,8 @@ select:focus {
 .star-backup-more { margin: 8px 0 12px; width: 100%; }
 
 /* Completed jars use the existing warm treehouse dialog palette. */
-.star-collection-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #f3e6ca; border-radius: 14px; margin-bottom: 14px; }
-.star-collection-tabs button { min-width: 0; min-height: 38px; padding: 6px 5px; border: 0; border-radius: 10px; background: transparent; color: #926c44; font-weight: 700; font-size: 13px; cursor: pointer; }
+.star-collection-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #f3e6ca; border-radius: 999px; margin-bottom: 14px; }
+.star-collection-tabs button { min-width: 0; min-height: 38px; padding: 6px 5px; border: 0; border-radius: 999px; background: transparent; color: #926c44; font-weight: 700; font-size: 13px; cursor: pointer; }
 .star-collection-tabs button[aria-pressed="true"] { background: #fffaf0; color: #74310e; box-shadow: 0 2px 5px #8b54251a; }
 .star-collection-summary { display: flex; align-items: center; gap: 10px; background: #fff1cc; border: 1px solid #f4daa0; border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; }
 .star-collection-summary img { width: 54px; height: 64px; object-fit: contain; flex: none; }
