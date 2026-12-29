@@ -31,7 +31,6 @@ function AudioError({player,id}:{player:SpeechPlayer;id:string}) {
 }
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
-  const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
@@ -185,15 +184,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
     </section>
   }
-  const vocabulary = Array.from(new Map(exercises.flatMap(item => item.questions.flatMap(question => question.notes || [])).map(note => [note.word.toLocaleLowerCase(), note])).values())
   return <section className="schedule-page listening-page">
     <ListeningBanner />
     <div className="listening-content">
-      <div className="english-learning-switch" role="group" aria-label="英语学习内容">
-        <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => setLearningTab('listening')}><Headphones aria-hidden="true"/>听力</button>
-        <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
-      </div>
-      {learningTab === 'listening' ? <div className="listening-list">
+      <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
           const inProgress=e.questions.some(q=>typeof draft[q.id]==='boolean')
@@ -204,9 +198,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
-      </div> : <div className="english-word-grid" aria-label="课本词汇">
-        {vocabulary.map(note => <article key={note.word} className="english-word-card"><strong lang="en">{note.word}</strong><span>{note.meaning}</span></article>)}
-      </div>}
+      </div>
     </div>
   </section>
 }

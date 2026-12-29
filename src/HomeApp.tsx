@@ -136,7 +136,7 @@ function ScheduleSkeleton() {
 }
 
 function ListeningSkeleton() {
-  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语学习" aria-busy="true">
+  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语听力小屋" aria-busy="true">
     <ListeningBanner />
     <div className="listening-loading-content" aria-hidden="true">
       {Array.from({ length: 7 }, (_, index) => (
