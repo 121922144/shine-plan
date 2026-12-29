@@ -51,11 +51,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     return preloadAudio(currentExercise.id,currentExercise.questions.map(q=>q.id))
   },[isVisible,currentExercise,preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
-  const wordQuizOpen = learningTab === 'words' && wordPractice.kind === 'quiz'
   // Warm the result artwork while the child is answering, not after submission.
   // Keep the image alive across practice/result transitions to reuse decoded pixels.
   useEffect(() => {
-    if (!isVisible || (!practiceOpen && !wordQuizOpen) || resultBannerPreload.current) return
+    if (!isVisible || !practiceOpen || resultBannerPreload.current) return
     const image = new Image()
     image.fetchPriority = 'low'
     resultBannerPreload.current = image
@@ -64,7 +63,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     }
     image.onload = () => { void image.decode?.().catch(() => undefined) }
     image.src = RESULT_BANNER_SRC
-  }, [isVisible, practiceOpen, wordQuizOpen])
+  }, [isVisible, practiceOpen])
   useEffect(() => {
     onResultChange(resultOpen ? accountId : null)
   }, [resultOpen, accountId, onResultChange])
@@ -232,7 +231,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         </> : wordPractice.kind==='done' ? <>
           <article className="word-practice-result">
             <div className="word-result-scene">
-              <img className="word-result-art" src={RESULT_BANNER_SRC} alt="" width={1536} height={748} loading="eager" fetchPriority="high"/>
+              <div className="word-result-mascot"><span aria-hidden="true">✦</span><img className="word-result-art" src="/assets/star-jars/star-token.webp" alt="" width={192} height={192}/><span aria-hidden="true">✧</span></div>
               <div className="word-result-score" aria-label={`得分 ${wordScore} / ${wordTotal}，正确率 ${Math.round(wordScore / wordTotal * 100)}%`}>
                 <strong>{wordScore} <span>/</span> {wordTotal}</strong>
                 <span className="word-result-accuracy">正确率 {Math.round(wordScore / wordTotal * 100)}%</span>
@@ -240,7 +239,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </div>
             <div className="word-result-celebration">
               <h2><span aria-hidden="true">✦</span>{wordScore === wordTotal ? '全答对啦，真棒！' : '练习完成啦！'}<span aria-hidden="true">✦</span></h2>
-              <p>{wordScore === wordTotal ? '小松鼠为你鼓掌，继续闪闪发光吧！' : '每一次练习都是进步，再试一次吧！'}</p>
+              <p>{wordScore === wordTotal ? '小星星为你鼓掌，继续闪闪发光吧！' : '每一次练习都是进步，再试一次吧！'}</p>
               <button type="button" className="listening-primary word-result-retry" onClick={() => {player.stop();setWordPractice({ kind: 'quiz', id: activeWord.id, index: 0, answers: [] });scrollTop()}}><RotateCcw aria-hidden="true"/>再练一次</button>
             </div>
           </article>

@@ -5507,3 +5507,19 @@ select:focus {
 /* Retain English navigation and local UI state across bottom-tab switches. */
 .listening-tab-retained { display:contents; }
 .listening-tab-retained[hidden] { display:none !important; }
+
+/* Shared blue filled action style, based on the vocabulary retry button.
+   Preserve secondary/outline, icon, navigation and gold star-jar controls. */
+:root {
+  --shine-blue-button-bg:linear-gradient(180deg,#52bce8,#279fd3);
+  --shine-blue-button-border:#248fca;
+  --shine-blue-button-shadow:0 3px 0 #2286b6,0 5px 10px #3899c324,inset 0 1px 0 #ffffff70;
+  --shine-blue-button-pressed:0 1px 0 #2286b6,inset 0 1px 0 #ffffff70;
+}
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.backup-panel-actions .backup-primary):not(:disabled) {
+  color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
+  background:var(--shine-blue-button-bg); box-shadow:var(--shine-blue-button-shadow); font-weight:750;
+}
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.backup-panel-actions .backup-primary):not(:disabled):active {
+  transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
+}

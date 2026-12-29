@@ -739,22 +739,23 @@
 .word-quiz-feedback.is-correct { color:#28784b; background:#edf8f0; }
 .word-quiz-feedback.is-wrong { color:#895b31; background:#fff5e8; }
 .word-quiz-next { width:100%; margin-top:12px; }
-/* Vocabulary celebration: reuse the English treehouse mascot, with a blue
-   storybook footer and live score text. The artwork stays at its native ratio. */
-.word-practice-result { overflow:hidden; border:1px solid #d9e6ed; border-radius:23px; background:#f6fbfe; box-shadow:0 6px 18px #547b9512; text-align:center; }
-.word-result-scene { position:relative; isolation:isolate; container-type:inline-size; width:100%; aspect-ratio:1536/748; background:#9d6539; }
-.word-result-art { display:block; width:100%; height:100%; object-fit:contain; }
-.word-result-score { position:absolute; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
-.word-result-score strong { position:absolute; left:34.8%; top:49.3%; width:36%; transform:translate(-50%,-50%); color:#944616; font-size:clamp(24px,9.1cqw,46px); font-weight:850; line-height:1; letter-spacing:.015em; white-space:nowrap; text-shadow:0 1px 0 #ffe0a4; }
-.word-result-score strong span { font-weight:750; }
-.word-result-accuracy { position:absolute; left:35.1%; top:65.6%; width:25%; transform:translate(-50%,-50%); color:#944616; font-size:clamp(10px,2.95cqw,15px); font-weight:800; line-height:1.2; white-space:nowrap; }
-.word-result-celebration { position:relative; padding:15px 16px 16px; background:radial-gradient(ellipse at 50% 0,#fffdf4 0,transparent 68%),linear-gradient(180deg,#f5faff,#e9f5fb); }
+/* Lightweight vocabulary celebration with the existing star mascot. */
+.word-practice-result { overflow:hidden; border:1px solid #d9e6ed; border-radius:23px; background:linear-gradient(180deg,#fffefa,#eef8fd); box-shadow:0 6px 18px #547b9512; text-align:center; }
+.word-result-scene { display:flex; flex-direction:column; align-items:center; gap:2px; padding:18px 16px 0; }
+.word-result-mascot { display:flex; align-items:center; justify-content:center; gap:9px; color:#e9b34b; }
+.word-result-mascot span { font-size:23px; }
+.word-result-mascot span:last-child { align-self:flex-start; margin-top:12px; font-size:19px; }
+.word-result-art { display:block; width:88px; height:88px; object-fit:contain; filter:drop-shadow(0 5px 7px #e8b33c26); }
+.word-result-score { display:flex; flex-direction:column; align-items:center; gap:5px; font-variant-numeric:tabular-nums; }
+.word-result-score strong { color:#174f85; font-size:36px; font-weight:850; line-height:1.12; letter-spacing:.015em; white-space:nowrap; }
+.word-result-score strong span { color:#8bb4ce; font-weight:650; }
+.word-result-accuracy { color:#607c91; font-size:13px; font-weight:700; line-height:1.4; }
+.word-result-celebration { position:relative; padding:15px 16px 16px; background:transparent; }
 .word-result-celebration h2 { display:flex; align-items:center; justify-content:center; gap:9px; margin:0; color:#174f85; font-size:21px; font-weight:800; line-height:1.35; }
 .word-result-celebration h2 span { color:#e9b34b; font-size:17px; text-shadow:0 1px 0 #fff; }
 .word-result-celebration p { margin:5px 0 14px; color:#607c91; font-size:13px; line-height:1.5; }
-.word-practice-result .word-result-retry { width:100%; gap:8px; min-height:46px; color:#fff; border:1px solid #248fca; background:linear-gradient(180deg,#52bce8,#279fd3); box-shadow:0 3px 0 #2286b6,0 5px 10px #3899c324,inset 0 1px 0 #ffffff70; font-weight:750; }
+.word-practice-result .word-result-retry { width:100%; gap:8px; min-height:46px; }
 .word-result-retry svg { width:18px; height:18px; stroke-width:2.3; }
-.word-practice-result .word-result-retry:active { transform:translateY(2px); box-shadow:0 1px 0 #2286b6,inset 0 1px 0 #ffffff70; }
 @media (prefers-reduced-motion: no-preference) {
   .word-result-celebration h2 span { animation:word-result-twinkle .65s ease-out both; }
   .word-result-celebration h2 span:last-child { animation-delay:.12s; }
@@ -886,3 +887,12 @@
 .word-match-reset { border:0; background:transparent; color:#24799d; font-size:13px; font-weight:650; padding:6px 2px; }
 .word-match-reset:disabled { opacity:.45; }
 .word-match-review { margin:12px 0; }
+
+/* Blue primary actions only; keep the listening treehouse's gold theme. */
+.listening-page :is(.word-quiz-next,.word-result-retry).listening-primary:not(:disabled) {
+  color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
+  background:var(--shine-blue-button-bg); box-shadow:var(--shine-blue-button-shadow); font-weight:750;
+}
+.listening-page :is(.word-quiz-next,.word-result-retry).listening-primary:not(:disabled):active {
+  transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
+}
