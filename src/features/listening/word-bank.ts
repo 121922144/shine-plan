@@ -1,6 +1,6 @@
 import type { WordSceneSpec } from './WordScene'
 
-export type WordQuestion = { prompt: string; scene?: WordSceneSpec; choices: string[]; answer: number; explanation: string }
+export type WordQuestion = { prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
 export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
@@ -9,6 +9,9 @@ export function matchingCorrect(question: WordMatching, matches: number[] = []) 
 }
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
   return { prompt, scene, choices, answer: choices.indexOf(scene.relation), explanation }
+}
+function picture(prompt: string, scenes: WordSceneSpec[], answer: number, explanation: string): WordQuestion {
+  return { prompt, imageChoices: scenes, choices: scenes.map((_, i) => String.fromCharCode(65 + i)), answer, explanation }
 }
 function ownership(prompt: string, choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt, choices, answer: choices.indexOf(correct), explanation }
@@ -31,6 +34,21 @@ export const WORD_PRACTICES: WordPractice[] = [
     position('The teddy bear is ___ the table.', {object:'bear',place:'table',relation:'under',label:'小熊坐在桌子下面的地面上'}, ['on','under','in'], '小熊在桌子下面，用 under。'),
     position('The ball is ___ the table.', {object:'ball',place:'table',relation:'on',label:'球放在桌面上'}, ['in','under','on'], '球在桌面上，用 on。'),
     position('The apple is ___ the basket.', {object:'apple',place:'basket',relation:'in',label:'苹果放在篮子里面'}, ['in','under','on'], '苹果在篮子里面，用 in。'),
+    picture('The ball is on the table.', [
+      {object:'ball',place:'table',relation:'under',label:'球在桌子下面'},
+      {object:'ball',place:'table',relation:'on',label:'球在桌子上面'},
+      {object:'ball',place:'box',relation:'in',label:'球在盒子里面'},
+    ], 1, 'on 表示在物体上面，球在桌面上。'),
+    picture('The teddy bear is in the box.', [
+      {object:'bear',place:'chair',relation:'on',label:'小熊在椅子上面'},
+      {object:'bear',place:'table',relation:'under',label:'小熊在桌子下面'},
+      {object:'bear',place:'box',relation:'in',label:'小熊在盒子里面'},
+    ], 2, 'in 表示在物体里面，小熊在盒子里。'),
+    picture('The apple is under the chair.', [
+      {object:'apple',place:'chair',relation:'under',label:'苹果在椅子下面'},
+      {object:'apple',place:'chair',relation:'on',label:'苹果在椅子上面'},
+      {object:'apple',place:'basket',relation:'in',label:'苹果在篮子里面'},
+    ], 0, 'under 表示在物体下面，苹果在椅子下面。'),
   ]},
   { id:'ownership', word:'my / your / her / his', meaning:'读句子，辨别物品属于谁', group:'物主词', questions:[
     ownership('I am Amy. I have a bag. This is ___ bag.', ['your','his','my','her'], 'my', 'I 是“我”，自己的书包用 my bag。'),
