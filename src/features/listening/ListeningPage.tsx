@@ -246,7 +246,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </article>}
         </> : null}
       </section> : learningTab === 'words' ? <div className="word-practice-list">
-        <div className="word-list-intro"><h2>单词练一练</h2><p>把容易混淆的单词放在一起练习</p></div>
         {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true">{item.group === '位置词' ? '📍' : '👋'}</span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
