@@ -4,7 +4,7 @@ export type WordPerson = 'Andy' | 'Amy'
 export type WordObject = 'bag' | 'pencil' | 'car'
 export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
-export type WordQuestion = { ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
+export type WordQuestion = { listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
 export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
@@ -16,6 +16,21 @@ function position(prompt: string, scene: WordSceneSpec, choices: string[], expla
 }
 function picture(prompt: string, scenes: WordSceneSpec[], answer: number, explanation: string): WordQuestion {
   return { prompt, imageChoices: scenes, choices: scenes.map((_, i) => String.fromCharCode(65 + i)), answer, explanation }
+}
+const positionListeningScenes: WordSceneSpec[] = [
+  {object:'bear',place:'table',relation:'on',label:'小熊在桌子上面'},
+  {object:'doll',place:'box',relation:'in',label:'洋娃娃在箱子里面'},
+  {object:'car',place:'table',relation:'under',label:'小汽车在桌子下面'},
+  {object:'bear',place:'box',relation:'in',label:'小熊在箱子里面'},
+  {object:'doll',place:'chair',relation:'under',label:'洋娃娃在椅子下面'},
+  {object:'car',place:'chair',relation:'on',label:'小汽车在椅子上面'},
+  {object:'bear',place:'chair',relation:'under',label:'小熊在椅子下面'},
+  {object:'doll',place:'table',relation:'on',label:'洋娃娃在桌子上面'},
+  {object:'car',place:'box',relation:'in',label:'小汽车在箱子里面'},
+]
+function listenPicture(prompt: string, target: number, explanation: string, offset: number): WordQuestion {
+  const scenes = [...positionListeningScenes.slice(offset), ...positionListeningScenes.slice(0, offset)]
+  return { ...picture(prompt, scenes, (target - offset + scenes.length) % scenes.length, explanation), listenOnly: true }
 }
 function ownership(prompt: string, choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt, choices, answer: choices.indexOf(correct), explanation }
@@ -56,6 +71,9 @@ export const WORD_PRACTICES: WordPractice[] = [
       {object:'apple',place:'chair',relation:'on',label:'苹果在椅子上面'},
       {object:'apple',place:'basket',relation:'in',label:'苹果在篮子里面'},
     ], 0, 'under 表示在物体下面，苹果在椅子下面。'),
+    listenPicture('The teddy bear is under the chair.', 6, 'under 表示在物体下面，小熊在椅子下面。', 0),
+    listenPicture('The doll is on the table.', 7, 'on 表示在物体上面，洋娃娃在桌子上面。', 6),
+    listenPicture('The car is in the box.', 8, 'in 表示在物体里面，小汽车在箱子里。', 4),
   ]},
   { id:'ownership', word:'my / your / her / his', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
     ownership('I am Amy. I have a bag. This is ___ bag.', ['your','his','my','her'], 'my', 'I 是“我”，自己的书包用 my bag。'),
