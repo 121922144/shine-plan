@@ -4872,7 +4872,7 @@ select:focus {
 .backup-snapshot h3 { margin: 0 0 4px; font-size: 16px; color: #0b326c; }
 .backup-panel-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .backup-action-button:disabled, .backup-panel-close:disabled { opacity: .55; cursor: default; }
-.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: 12px; }
+.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: var(--app-control-radius); }
 .backup-panel-actions .backup-primary { color: #fff; background: #168fda; border-color: #168fda; }
 .backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; }
 .backup-advanced-trigger {
