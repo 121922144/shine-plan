@@ -1,5 +1,5 @@
 export type WordSceneSpec = {
-  object: 'bear' | 'ball' | 'apple'
+  object: 'bear' | 'ball' | 'apple' | 'doll' | 'car'
   place: 'box' | 'table' | 'chair' | 'book' | 'basket'
   relation: 'in' | 'on' | 'under'
   label: string
@@ -26,6 +26,28 @@ function Toy({object,x,y,scale=1}:{object:WordSceneSpec['object'];x:number;y:num
       <ellipse cy="-39" rx="5" ry="3.6" fill="#674235"/>
       <path d="M0 -36 Q-4 -31 -7 -35 M0 -36 Q4 -31 7 -35" fill="none" stroke="#674235" strokeWidth="1.5" strokeLinecap="round"/>
       <ellipse cx="-19" cy="-39" rx="4.5" ry="3" fill="#efad91"/><ellipse cx="19" cy="-39" rx="4.5" ry="3" fill="#efad91"/>
+    </> : object === 'doll' ? <>
+      <ellipse cx="0" cy="-3" rx="22" ry="5" fill="#a68b77" opacity=".2"/>
+      <rect x="-12" y="-17" width="9" height="15" rx="4" fill="#f4c9a5"/><rect x="3" y="-17" width="9" height="15" rx="4" fill="#f4c9a5"/>
+      <ellipse cx="-9" cy="-3" rx="8" ry="4" fill="#b87591"/><ellipse cx="9" cy="-3" rx="8" ry="4" fill="#b87591"/>
+      <path d="M-13 -37 Q0 -42 13 -37 L23 -15 Q0 -8 -23 -15Z" fill="#e89db4" stroke="#cc829d" strokeWidth="1.4"/>
+      <path d="M-12 -32 Q0 -27 12 -32" fill="none" stroke="#f9cfda" strokeWidth="3" strokeLinecap="round"/>
+      <ellipse cx="-17" cy="-28" rx="5" ry="11" fill="#f4c9a5" transform="rotate(27 -17 -28)"/><ellipse cx="17" cy="-28" rx="5" ry="11" fill="#f4c9a5" transform="rotate(-27 17 -28)"/>
+      <ellipse cx="-19" cy="-48" rx="8" ry="15" fill="#a87650"/><ellipse cx="19" cy="-48" rx="8" ry="15" fill="#a87650"/>
+      <ellipse cy="-49" rx="21" ry="22" fill="#f5cba6"/>
+      <path d="M-21 -48 Q-24 -70 0 -71 Q24 -70 21 -48 Q13 -51 8 -61 Q-2 -49 -21 -48Z" fill="#a87650"/>
+      <path d="M-15 -62 Q-8 -67 0 -66" stroke="#c99a6e" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      <path d="M15 -66 L25 -71 L25 -60Z M15 -66 L7 -71 L7 -60Z" fill="#e99cb3"/><circle cx="15" cy="-66" r="3" fill="#cc7896"/>
+      <circle cx="-7" cy="-47" r="2.5" fill="#594035"/><circle cx="7" cy="-47" r="2.5" fill="#594035"/>
+      <ellipse cx="-13" cy="-41" rx="4" ry="2.5" fill="#eba08f"/><ellipse cx="13" cy="-41" rx="4" ry="2.5" fill="#eba08f"/>
+      <path d="M-3 -40 Q0 -36 3 -40" fill="none" stroke="#985f50" strokeWidth="1.5" strokeLinecap="round"/>
+    </> : object === 'car' ? <>
+      <path d="M-35 -25 Q-33 -32 -20 -34 L-11 -49 Q-7 -54 2 -54 H13 Q21 -53 27 -35 L34 -30 Q40 -27 40 -16 V-8 H-40 V-17 Q-40 -23 -35 -25Z" fill="#83bcd9" stroke="#679ab7" strokeWidth="1.7" strokeLinejoin="round"/>
+      <path d="M-14 -35 L-7 -47 Q-5 -49 0 -49 H4 V-35Z M9 -49 H13 Q18 -48 22 -35 H9Z" fill="#e5f4f6"/>
+      <path d="M-31 -27 Q-12 -30 15 -29" stroke="#c4e5f0" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      <rect x="31" y="-24" width="9" height="7" rx="3" fill="#f5d98a"/><rect x="-40" y="-23" width="7" height="6" rx="2" fill="#e89a88"/>
+      <circle cx="-24" cy="-10" r="10" fill="#665b58"/><circle cx="24" cy="-10" r="10" fill="#665b58"/>
+      <circle cx="-24" cy="-10" r="5" fill="#d9d9d4"/><circle cx="24" cy="-10" r="5" fill="#d9d9d4"/>
     </> : object === 'ball' ? <>
       <circle cy="-26" r="26" fill="#f3c44e"/>
       <path d="M-21 -41 Q5 -49 22 -39 A26 26 0 0 1 24 -17 Q2 -31 -24 -14 A26 26 0 0 1 -21 -41" fill="#79bde2"/>
@@ -40,17 +62,17 @@ function Toy({object,x,y,scale=1}:{object:WordSceneSpec['object'];x:number;y:num
   </g>
 }
 
-export function WordScene({scene}:{scene:WordSceneSpec}) {
+export function WordScene({scene,compact=false}:{scene:WordSceneSpec;compact?:boolean}) {
   const {object,place,relation,label}=scene
   const toyY = relation==='under' ? 154 : place==='table' ? 72 : place==='chair' ? 100 : place==='book' ? 131 : 137
   const toyScale = place==='table' && relation==='on' ? .86 : place==='table' && relation==='under' ? .9 : place==='basket' ? 1.12 : 1
-  return <svg className="word-scene-art" viewBox="0 0 320 180" role="img" aria-label={label}>
-    <ellipse cx="160" cy="158" rx="112" ry="12" fill="#d9e7e9" opacity=".75"/>
+  return <svg className="word-scene-art" viewBox={compact ? '58 0 204 180' : '0 0 320 180'} role="img" aria-label={label}>
+    <ellipse cx="160" cy="158" rx={compact ? 100 : 112} ry="12" fill="#d9e7e9" opacity=".75"/>
     {place==='box' ? <>
       <path d="M89 91 L113 72 H207 L231 91 V140 H89Z" fill="#c78f58" stroke="#b47b48" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M89 91 L66 70 L113 72 L132 91Z M231 91 L254 70 L207 72 L188 91Z" fill="#e9b982" stroke="#c78f58" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M94 91 L116 77 H204 L226 91 L207 114 H113Z" fill="#9f7047"/>
-      <Toy object={object} x={160} y={toyY} scale={1.16}/>
+      <Toy object={object} x={160} y={object==='car' ? 118 : toyY} scale={1.16}/>
       <path d="M89 99 Q160 109 231 99 L224 153 Q160 163 96 153Z" fill="#e3b17a" stroke="#c58e56" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M89 99 Q160 109 231 99" stroke="#f5d2a1" strokeWidth="4" fill="none" strokeLinecap="round"/>
       <rect x="147" y="123" width="26" height="16" rx="4" fill="#f7d5a7" opacity=".85"/>
@@ -73,7 +95,7 @@ export function WordScene({scene}:{scene:WordSceneSpec}) {
       <rect x="116" y="49" width="12" height="105" rx="5" fill="#bc8a5c"/><rect x="192" y="49" width="12" height="105" rx="5" fill="#bc8a5c"/>
       <rect x="116" y="32" width="88" height="47" rx="12" fill="#dfb17e" stroke="#c38e5d" strokeWidth="2"/>
       <rect x="126" y="41" width="68" height="26" rx="8" fill="#efcca1"/>
-      {relation==='under' && <Toy object={object} x={160} y={toyY} scale={.8}/>}
+      {relation==='under' && <Toy object={object} x={160} y={toyY} scale={object==='bear' || object==='doll' ? .52 : .8}/>}
       <rect x="110" y="100" width="100" height="14" rx="6" fill="#e5b886" stroke="#c38e5d" strokeWidth="2"/>
       <rect x="112" y="111" width="11" height="43" rx="4" fill="#c38e5d"/><rect x="197" y="111" width="11" height="43" rx="4" fill="#c38e5d"/>
       {relation==='on' && <Toy object={object} x={160} y={toyY} scale={.9}/>}
