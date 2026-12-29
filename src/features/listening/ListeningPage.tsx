@@ -11,6 +11,46 @@ const RESULT_BANNER_SRC = '/assets/listening/result-english-treehouse.webp'
 const showPreviewPassage = import.meta.env.VITE_SHOW_LISTENING_PASSAGE === true
 const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
+type WordQuestion = { prompt: string; scene: string; sceneLabel: string; choices: string[]; answer: number; explanation: string }
+type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[] }
+type WordPracticeScreen = { kind: 'list' } | { kind: 'quiz'; id: string; index: number; answers: number[] } | { kind: 'done'; id: string; answers: number[] }
+const WORD_PRACTICES: WordPractice[] = [
+  { id:'in', word:'in', meaning:'在……里面', group:'位置词', questions:[
+    { prompt:'The teddy bear is ___ the box.', scene:'🧸 📦', sceneLabel:'小熊在盒子里面', choices:['in','under','on'], answer:0, explanation:'小熊在盒子里面，用 in。' },
+    { prompt:'The ball is ___ the bag.', scene:'⚽ 🎒', sceneLabel:'球在书包里面', choices:['on','in','under'], answer:1, explanation:'球在书包里面，用 in。' },
+    { prompt:'Look at the cat. It is ___ the basket.', scene:'🐱 🧺', sceneLabel:'小猫在篮子里面', choices:['under','on','in'], answer:2, explanation:'小猫在篮子里面，用 in。' },
+  ]},
+  { id:'under', word:'under', meaning:'在……下面', group:'位置词', questions:[
+    { prompt:'The cat is ___ the table.', scene:'🐱　🪑', sceneLabel:'小猫在桌子下面', choices:['on','under','in'], answer:1, explanation:'小猫在桌子下面，用 under。' },
+    { prompt:'The shoes are ___ the bed.', scene:'👟　🛏️', sceneLabel:'鞋子在床下面', choices:['under','in','on'], answer:0, explanation:'鞋子在床下面，用 under。' },
+    { prompt:'The ball is ___ the chair.', scene:'⚽　🪑', sceneLabel:'球在椅子下面', choices:['in','on','under'], answer:2, explanation:'球在椅子下面，用 under。' },
+  ]},
+  { id:'on', word:'on', meaning:'在……上面', group:'位置词', questions:[
+    { prompt:'The apple is ___ the book.', scene:'🍎 📘', sceneLabel:'苹果在书本上面', choices:['on','in','under'], answer:0, explanation:'苹果放在书本上面，用 on。' },
+    { prompt:'The doll is ___ the chair.', scene:'🧸 🪑', sceneLabel:'玩偶坐在椅子上面', choices:['under','on','in'], answer:1, explanation:'玩偶在椅子上面，用 on。' },
+    { prompt:'The cup is ___ the table.', scene:'☕ 🪵', sceneLabel:'杯子在桌面上', choices:['in','under','on'], answer:2, explanation:'杯子在桌面上，用 on。' },
+  ]},
+  { id:'my', word:'my', meaning:'我的', group:'物主词', questions:[
+    { prompt:'I am Amy. This is ___ bag.', scene:'👧🏻　🎒', sceneLabel:'Amy拿着自己的书包', choices:['your','my','his'], answer:1, explanation:'说自己的东西用 my：my bag。' },
+    { prompt:'I have a pencil. It is ___ pencil.', scene:'✏️ 🙋', sceneLabel:'我有一支铅笔', choices:['my','her','your'], answer:0, explanation:'“我的铅笔”是 my pencil。' },
+    { prompt:'This is ___ book. I like it.', scene:'📗 🙋', sceneLabel:'这是我的书', choices:['his','my','her'], answer:1, explanation:'说话人说自己的书，用 my。' },
+  ]},
+  { id:'your', word:'your', meaning:'你的；你们的', group:'物主词', questions:[
+    { prompt:'You are Ben. Is this ___ ruler?', scene:'🧒🏻　📏', sceneLabel:'问Ben这是不是他的尺子', choices:['my','your','her'], answer:1, explanation:'对着“你”说，用 your：your ruler。' },
+    { prompt:'Here is a new bag for you. It is ___ bag.', scene:'🎒 👉', sceneLabel:'把新书包递给你', choices:['your','his','my'], answer:0, explanation:'书包是给“你”的，用 your。' },
+    { prompt:'What is ___ name?', scene:'🙂 ❔', sceneLabel:'询问对方的名字', choices:['her','your','my'], answer:1, explanation:'问“你的名字”说 your name。' },
+  ]},
+  { id:'her', word:'her', meaning:'她的', group:'物主词', questions:[
+    { prompt:'Amy has a doll. It is ___ doll.', scene:'👧🏻　🧸', sceneLabel:'Amy有一个玩偶', choices:['his','her','my'], answer:1, explanation:'Amy是女孩，“她的玩偶”是 her doll。' },
+    { prompt:'This is Lily. ___ bag is pink.', scene:'👧🏻　🩷🎒', sceneLabel:'Lily和她的粉色书包', choices:['Her','His','Your'], answer:0, explanation:'Lily是女孩，“她的书包”是 her bag。' },
+    { prompt:'Anna likes ___ new book.', scene:'👧🏻　📘', sceneLabel:'Anna喜欢她的新书', choices:['my','her','his'], answer:1, explanation:'Anna的书，用 her 表示“她的”。' },
+  ]},
+  { id:'his', word:'his', meaning:'他的', group:'物主词', questions:[
+    { prompt:'Ben has a ball. It is ___ ball.', scene:'🧒🏻　⚽', sceneLabel:'Ben有一个球', choices:['her','his','your'], answer:1, explanation:'Ben是男孩，“他的球”是 his ball。' },
+    { prompt:'This is Tom. ___ toy is a car.', scene:'🧒🏻　🚗', sceneLabel:'Tom和他的玩具车', choices:['His','Her','My'], answer:0, explanation:'Tom是男孩，“他的玩具”是 his toy。' },
+    { prompt:'Jack likes ___ new bag.', scene:'🧒🏻　🎒', sceneLabel:'Jack喜欢他的新书包', choices:['his','your','her'], answer:0, explanation:'Jack的书包，用 his 表示“他的”。' },
+  ]},
+]
 function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function scrollPracticeTo(target: HTMLElement | null) {
@@ -32,6 +72,7 @@ function AudioError({player,id}:{player:SpeechPlayer;id:string}) {
 function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
+  const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
   const [screen,setScreen] = useState<Screen>({ kind: 'list' })
@@ -185,15 +226,29 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
     </section>
   }
-  const vocabulary = Array.from(new Map(exercises.flatMap(item => item.questions.flatMap(question => question.notes || [])).map(note => [note.word.toLocaleLowerCase(), note])).values())
+  const activeWord = wordPractice.kind === 'list' ? null : WORD_PRACTICES.find(item => item.id === wordPractice.id) || null
+  const wordQuestion = wordPractice.kind === 'quiz' && activeWord ? activeWord.questions[wordPractice.index] : null
+  const wordScore = wordPractice.kind === 'done' ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord?.questions[index].answer ? 1 : 0), 0) : 0
   return <section className="schedule-page listening-page">
     <ListeningBanner />
     <div className="listening-content">
       <div className="english-learning-switch" role="group" aria-label="英语学习内容">
-        <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => setLearningTab('listening')}><Headphones aria-hidden="true"/>听力</button>
+        <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => { setLearningTab('listening'); setWordPractice({ kind: 'list' }) }}><Headphones aria-hidden="true"/>听力</button>
         <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
       </div>
-      {learningTab === 'listening' ? <div className="listening-list">
+      {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
+        <button type="button" className="word-practice-back" onClick={() => setWordPractice({ kind: 'list' })}><span aria-hidden="true">←</span> 单词列表</button>
+        {wordPractice.kind === 'quiz' && wordQuestion ? <>
+          <div className="word-practice-heading"><span>{activeWord.group}</span><h2>{activeWord.word} <small>{activeWord.meaning}</small></h2><p>第 {wordPractice.index + 1} / {activeWord.questions.length} 题</p></div>
+          <div className="word-quiz-scene" role="img" aria-label={wordQuestion.sceneLabel}><span aria-hidden="true">{wordQuestion.scene}</span><small>{wordQuestion.sceneLabel}</small></div>
+          <article className="word-quiz-card"><h3>{wordQuestion.prompt}</h3><div className="word-quiz-options">{wordQuestion.choices.map((choice,index)=><button key={choice} type="button" aria-pressed={wordPractice.answers[wordPractice.index] === index} className={wordPractice.answers[wordPractice.index] === index ? (index === wordQuestion.answer ? 'is-correct' : 'is-wrong') : ''} onClick={() => setWordPractice(current => current.kind === 'quiz' ? { ...current, answers: current.answers.map((value,i) => i === current.index ? index : value) } : current)}>{choice}</button>)}</div>
+          {wordPractice.answers[wordPractice.index] !== undefined && <p className={wordPractice.answers[wordPractice.index] === wordQuestion.answer ? 'word-quiz-feedback is-correct' : 'word-quiz-feedback is-wrong'}>{wordPractice.answers[wordPractice.index] === wordQuestion.answer ? '答对啦！' : '再记一下：'}{wordQuestion.explanation}</p>}
+          <button type="button" className="listening-primary word-quiz-next" disabled={wordPractice.answers[wordPractice.index] === undefined} onClick={() => wordPractice.index + 1 < activeWord.questions.length ? setWordPractice({ ...wordPractice, index: wordPractice.index + 1 }) : setWordPractice({ kind: 'done', id: activeWord.id, answers: wordPractice.answers })}>{wordPractice.index + 1 === activeWord.questions.length ? '查看结果' : '下一题'}</button></article>
+        </> : <div className="word-practice-result"><div className="word-result-star" aria-hidden="true">{wordScore === activeWord.questions.length ? '🌟' : '✨'}</div><h2>{wordScore} / {activeWord.questions.length}</h2><p>{wordScore === activeWord.questions.length ? '全答对啦，真棒！' : '练习完成，再复习一下这些词吧。'}</p><button type="button" className="listening-primary" onClick={() => setWordPractice({ kind: 'quiz', id: activeWord.id, index: 0, answers: [] })}>再练一次</button></div>}
+      </section> : learningTab === 'words' ? <div className="word-practice-list">
+        <div className="word-list-intro"><h2>单词练一练</h2><p>点开一个单词，完成 3 道小练习</p></div>
+        {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] })}><span className="word-list-symbol" aria-hidden="true">{item.group === '位置词' ? '📍' : '👋'}</span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.meaning} · {item.group}</small></span><span className="word-list-count">3题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+      </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
           const inProgress=e.questions.some(q=>typeof draft[q.id]==='boolean')
@@ -204,8 +259,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
-      </div> : <div className="english-word-grid" aria-label="课本词汇">
-        {vocabulary.map(note => <article key={note.word} className="english-word-card"><strong lang="en">{note.word}</strong><span>{note.meaning}</span></article>)}
       </div>}
     </div>
   </section>
