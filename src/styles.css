@@ -5387,7 +5387,8 @@ select:focus {
 }
 .app-responsive-dialog[open] { display: flex; flex-direction: column; max-height: var(--app-dialog-max-height); }
 /* Frequent earning/adjusting must not resize the sheet as history grows. */
-.app-responsive-dialog.star-detail-dialog[open] { height: var(--app-dialog-max-height); }
+.app-responsive-dialog.star-detail-dialog[open],
+.app-responsive-dialog.star-collection-dialog[open] { height: var(--app-dialog-max-height); }
 .star-detail-dialog .star-dialog-scroll { overflow-anchor: none; }
 .app-responsive-dialog .backup-panel-header,
 .app-responsive-dialog .star-dialog-heading,
