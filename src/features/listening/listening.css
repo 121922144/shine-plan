@@ -852,3 +852,23 @@
 .word-review-correct { color:#28784b; }
 .word-review-wrong { color:#a3483d; }
 
+
+/* Matching question: same blue vocabulary palette, neutral connection colors before submission. */
+.word-match-card { padding:12px; }
+.word-match-board { display:grid; grid-template-columns:minmax(0, .9fr) minmax(48px, .65fr) minmax(0, 1.35fr); align-items:stretch; --match-row:108px; --match-gap:10px; }
+.word-match-column { display:grid; grid-auto-rows:var(--match-row); gap:var(--match-gap); min-width:0; align-items:center; }
+.word-match-lines { width:100%; height:100%; display:block; overflow:visible; pointer-events:none; }
+.word-match-node { position:relative; min-width:0; width:100%; border:1px solid #d7e3eb; border-radius:16px; background:#f7fbfd; color:#285777; padding:6px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+.word-match-word { min-height:56px; font-size:18px; font-weight:750; touch-action:none; }
+.word-match-picture { height:100%; background:radial-gradient(ellipse at 50% 25%,#fff,#f1f8fb); }
+.word-match-picture .word-scene-art { width:100%; max-height:100%; }
+.word-match-node[data-selected=true] { border-color:#5db7db; background:#e3f4fc; box-shadow:inset 0 0 0 1px #5db7db; }
+.word-match-node[data-connected=true] { border-color:var(--match-color); }
+.word-match-node:focus-visible { outline:2px solid #087cb8; outline-offset:3px; }
+.word-match-dot { position:absolute; top:50%; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:var(--match-color,#a7c7d9); box-shadow:0 0 0 1px var(--match-color,#a7c7d9); transform:translateY(-50%); pointer-events:none; }
+.word-match-word .word-match-dot { right:-6px; }
+.word-match-picture .word-match-dot { left:-6px; }
+.word-match-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 2px; color:#71869c; font-size:12px; }
+.word-match-reset { border:0; background:transparent; color:#24799d; font-size:13px; font-weight:650; padding:6px 2px; }
+.word-match-reset:disabled { opacity:.45; }
+.word-match-review { margin:12px 0; }

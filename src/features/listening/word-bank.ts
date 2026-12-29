@@ -1,7 +1,12 @@
 import type { WordSceneSpec } from './WordScene'
 
 export type WordQuestion = { prompt: string; scene?: WordSceneSpec; choices: string[]; answer: number; explanation: string }
-export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[] }
+export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
+export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
+export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
+export function matchingCorrect(question: WordMatching, matches: number[] = []) {
+  return question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
+}
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
   return { prompt, scene, choices, answer: choices.indexOf(scene.relation), explanation }
 }
@@ -9,7 +14,14 @@ function ownership(prompt: string, choices: string[], correct: string, explanati
   return { prompt, choices, answer: choices.indexOf(correct), explanation }
 }
 export const WORD_PRACTICES: WordPractice[] = [
-  { id:'position', word:'in / on / under', meaning:'看图辨别位置', group:'位置词', questions:[
+  { id:'position', word:'in / on / under', meaning:'看图辨别位置', group:'位置词', matching:{
+    words:['in','on','under'],
+    scenes:[
+      {object:'ball',place:'table',relation:'under',label:'球在桌子下面'},
+      {object:'bear',place:'box',relation:'in',label:'小熊在盒子里面'},
+      {object:'apple',place:'book',relation:'on',label:'苹果在书本上面'},
+    ],
+  }, questions:[
     position('The teddy bear is ___ the box.', {object:'bear',place:'box',relation:'in',label:'小熊坐在打开的盒子里面'}, ['on','in','under'], '小熊在盒子里面，用 in。'),
     position('The ball is ___ the table.', {object:'ball',place:'table',relation:'under',label:'球在桌子下面的地面上'}, ['in','on','under'], '球在桌子下面，用 under。'),
     position('The apple is ___ the book.', {object:'apple',place:'book',relation:'on',label:'苹果放在书本上面'}, ['on','under','in'], '苹果在书本上面，用 on。'),
