@@ -746,3 +746,10 @@
 .word-practice-result h2 { margin:4px 0; color:#0b4d94; font-size:30px; }
 .word-practice-result p { margin:0 0 16px; color:#71869c; font-size:14px; }
 .word-practice-result button { width:100%; }
+
+/* Keep the vocabulary drill focused on the question and mirror the listening practice header. */
+.word-practice-panel { padding-top:0; }
+.word-practice-subhead { grid-template-columns:var(--app-back-size) 1fr auto; min-height:var(--app-back-size); }
+.word-practice-subhead h1 { text-align:center; }
+.listening-page .word-practice-subhead button.app-back-button { color:#087cb8; border-color:#b8ddeb; background:linear-gradient(180deg,#f3fbff,#dceff8); box-shadow:0 3px 5px rgba(33,92,122,.20),inset 0 1px 1px #fff; }
+.word-practice-subhead .listening-practice-progress { justify-self:end; padding:5px 9px; border:1px solid #c9e2ee; border-radius:999px; color:#24799d; background:linear-gradient(180deg,#f4fbff,#e2f2f9); font-size:12px; font-weight:750; }

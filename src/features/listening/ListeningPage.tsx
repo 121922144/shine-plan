@@ -229,19 +229,20 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const activeWord = wordPractice.kind === 'list' ? null : WORD_PRACTICES.find(item => item.id === wordPractice.id) || null
   const wordQuestion = wordPractice.kind === 'quiz' && activeWord ? activeWord.questions[wordPractice.index] : null
   const wordScore = wordPractice.kind === 'done' ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord?.questions[index].answer ? 1 : 0), 0) : 0
+  const wordDetailOpen = learningTab === 'words' && wordPractice.kind !== 'list' && Boolean(activeWord)
   return <section className="schedule-page listening-page">
-    <ListeningBanner />
+    {!wordDetailOpen && <ListeningBanner />}
     <div className="listening-content">
-      <div className="english-learning-switch" role="group" aria-label="英语学习内容">
+      {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
         <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => { setLearningTab('listening'); setWordPractice({ kind: 'list' }) }}><Headphones aria-hidden="true"/>听力</button>
         <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
-      </div>
+      </div>}
       {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
-        <button type="button" className="word-practice-back" onClick={() => setWordPractice({ kind: 'list' })}><span aria-hidden="true">←</span> 单词列表</button>
+        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => setWordPractice({ kind: 'list' })} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress">{wordPractice.kind === 'quiz' ? (wordPractice.index + 1) + ' / ' + activeWord.questions.length : wordScore + ' / ' + activeWord.questions.length}</span></header>
         {wordPractice.kind === 'quiz' && wordQuestion ? <>
           <div className="word-practice-heading"><span>{activeWord.group}</span><h2>{activeWord.word} <small>{activeWord.meaning}</small></h2><p>第 {wordPractice.index + 1} / {activeWord.questions.length} 题</p></div>
           <div className="word-quiz-scene" role="img" aria-label={wordQuestion.sceneLabel}><span aria-hidden="true">{wordQuestion.scene}</span><small>{wordQuestion.sceneLabel}</small></div>
-          <article className="word-quiz-card"><h3>{wordQuestion.prompt}</h3><div className="word-quiz-options">{wordQuestion.choices.map((choice,index)=><button key={choice} type="button" aria-pressed={wordPractice.answers[wordPractice.index] === index} className={wordPractice.answers[wordPractice.index] === index ? (index === wordQuestion.answer ? 'is-correct' : 'is-wrong') : ''} onClick={() => setWordPractice(current => current.kind === 'quiz' ? { ...current, answers: current.answers.map((value,i) => i === current.index ? index : value) } : current)}>{choice}</button>)}</div>
+          <article className="word-quiz-card"><h3>{wordQuestion.prompt}</h3><div className="word-quiz-options">{wordQuestion.choices.map((choice,index)=><button key={choice} type="button" aria-pressed={wordPractice.answers[wordPractice.index] === index} className={wordPractice.answers[wordPractice.index] === index ? (index === wordQuestion.answer ? 'is-correct' : 'is-wrong') : ''} onClick={() => setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } })}>{choice}</button>)}</div>
           {wordPractice.answers[wordPractice.index] !== undefined && <p className={wordPractice.answers[wordPractice.index] === wordQuestion.answer ? 'word-quiz-feedback is-correct' : 'word-quiz-feedback is-wrong'}>{wordPractice.answers[wordPractice.index] === wordQuestion.answer ? '答对啦！' : '再记一下：'}{wordQuestion.explanation}</p>}
           <button type="button" className="listening-primary word-quiz-next" disabled={wordPractice.answers[wordPractice.index] === undefined} onClick={() => wordPractice.index + 1 < activeWord.questions.length ? setWordPractice({ ...wordPractice, index: wordPractice.index + 1 }) : setWordPractice({ kind: 'done', id: activeWord.id, answers: wordPractice.answers })}>{wordPractice.index + 1 === activeWord.questions.length ? '查看结果' : '下一题'}</button></article>
         </> : <div className="word-practice-result"><div className="word-result-star" aria-hidden="true">{wordScore === activeWord.questions.length ? '🌟' : '✨'}</div><h2>{wordScore} / {activeWord.questions.length}</h2><p>{wordScore === activeWord.questions.length ? '全答对啦，真棒！' : '练习完成，再复习一下这些词吧。'}</p><button type="button" className="listening-primary" onClick={() => setWordPractice({ kind: 'quiz', id: activeWord.id, index: 0, answers: [] })}>再练一次</button></div>}
