@@ -1,6 +1,10 @@
 import type { WordSceneSpec } from './WordScene'
 
-export type WordQuestion = { prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
+export type WordPerson = 'Andy' | 'Amy'
+export type WordObject = 'bag' | 'pencil' | 'car'
+export type OwnerChoice = { person: WordPerson; object: WordObject }
+export type DialogueTurn = { speaker: WordPerson; text: string }
+export type WordQuestion = { ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
 export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
@@ -15,6 +19,12 @@ function picture(prompt: string, scenes: WordSceneSpec[], answer: number, explan
 }
 function ownership(prompt: string, choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt, choices, answer: choices.indexOf(correct), explanation }
+}
+function findOwner(prompt: string, object: WordObject, people: WordPerson[], correct: WordPerson, explanation: string, speaker?: WordPerson): WordQuestion {
+  return { prompt, speaker, ownerChoices: people.map(person=>({person,object})), choices: people, answer: people.indexOf(correct), explanation }
+}
+function dialogue(turns: DialogueTurn[], choices: string[], correct: string, explanation: string): WordQuestion {
+  return { prompt: turns.map(t=>t.speaker+': '+t.text).join(' '), dialogue: turns, choices, answer: choices.indexOf(correct), explanation }
 }
 export const WORD_PRACTICES: WordPractice[] = [
   { id:'position', word:'in / on / under', meaning:'看图辨别位置', group:'位置词', matching:{
@@ -47,14 +57,16 @@ export const WORD_PRACTICES: WordPractice[] = [
       {object:'apple',place:'basket',relation:'in',label:'苹果在篮子里面'},
     ], 0, 'under 表示在物体下面，苹果在椅子下面。'),
   ]},
-  { id:'ownership', word:'my / your / her / his', meaning:'读句子，辨别物品属于谁', group:'物主词', questions:[
+  { id:'ownership', word:'my / your / her / his', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
     ownership('I am Amy. I have a bag. This is ___ bag.', ['your','his','my','her'], 'my', 'I 是“我”，自己的书包用 my bag。'),
-    ownership('Andy: Amy, you have a red pen. Is this ___ pen?', ['your','my','her','his'], 'your', 'Andy 正在问 Amy，面对“你”说 your pen。'),
     ownership('Amy has a doll. It is ___ doll.', ['my','his','her','your'], 'her', 'Amy 是女孩，她的玩偶用 her doll。'),
     ownership('Ben has a ball. It is ___ ball.', ['her','his','your','my'], 'his', 'Ben 是男孩，他的球用 his ball。'),
     ownership('You have a new book. I like ___ book.', ['my','her','his','your'], 'your', 'You 是“你”，你的书用 your book。'),
-    ownership('Lily is a girl. ___ bag is pink.', ['Her','His','My','Your'], 'Her', 'Lily 是女孩，她的书包用 her bag。'),
-    ownership('I have a toy car. It is ___ car.', ['his','my','your','her'], 'my', 'I have 表示“我有”，我的车用 my car。'),
-    ownership('Tom is a boy. ___ pencil is blue.', ['Your','My','His','Her'], 'His', 'Tom 是男孩，他的铅笔用 his pencil。'),
+    findOwner('This is her bag.', 'bag', ['Andy','Amy'], 'Amy', 'her 是“她的”，Amy 是女孩，所以选 Amy 的书包。'),
+    findOwner('This is his pencil.', 'pencil', ['Amy','Andy'], 'Andy', 'his 是“他的”，Andy 是男孩，所以选 Andy 的铅笔。'),
+    findOwner('This is my toy car.', 'car', ['Andy','Amy'], 'Andy', 'Andy 正在说话，my 是“我的”，所以选 Andy 自己的玩具车。', 'Andy'),
+    dialogue([{speaker:'Andy',text:'This is my pencil.'},{speaker:'Amy',text:'Yes, it is ___ pencil.'}], ['my','your','her','his'], 'your', 'Amy 正在对 Andy 说话，Andy 的铅笔对 Amy 来说是 your pencil。'),
+    dialogue([{speaker:'Andy',text:'Is this your bag, Amy?'},{speaker:'Amy',text:'Yes, it is ___ bag.'}], ['his','her','my','your'], 'my', 'Amy 在说自己的书包，所以用 my bag。'),
+    dialogue([{speaker:'Amy',text:'Ben has a blue ball.'},{speaker:'Andy',text:'I like ___ ball.'}], ['her','my','your','his'], 'his', 'Andy 在谈论男孩 Ben 的球，所以用 his ball。'),
   ]},
 ]

@@ -897,3 +897,25 @@ button.word-match-picture { touch-action:none; }
 .listening-page :is(.word-quiz-next,.word-result-retry).listening-primary:not(:disabled):active {
   transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
 }
+
+/* Ownership: clear speaker identity and tappable objects, no answer hints until review. */
+.word-owner-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.word-quiz-options.word-owner-options button { padding:9px 5px 10px; min-height:138px; }
+.word-owner-picture { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+.word-owner-picture svg { width:100%; max-width:152px; height:auto; display:block; }
+.word-owner-picture strong { font-size:15px; font-weight:750; }
+.word-person-portrait { width:52px; height:52px; flex:none; display:block; }
+.word-owner-speaker { display:flex; gap:10px; align-items:center; margin-bottom:14px; }
+.word-owner-speaker > div { flex:1; min-width:0; padding:9px 12px; border:1px solid #deebf2; border-radius:15px; background:#f0f8fc; }
+.word-owner-speaker small { color:#6b8195; font-size:12px; }
+.word-owner-speaker h3 { margin:4px 0 0; }
+.word-dialogue { display:grid; gap:13px; margin:0 0 16px; }
+.word-dialogue-turn { display:flex; gap:9px; align-items:flex-start; }
+.word-dialogue-turn[data-person=Amy] { flex-direction:row-reverse; }
+.word-dialogue-person { display:flex; flex-direction:column; align-items:center; gap:2px; color:#547087; font-size:12px; font-weight:750; }
+.word-dialogue-bubble { position:relative; margin-top:5px; padding:12px 13px; border:1px solid #dce8f0; background:#edf7fc; border-radius:4px 17px 17px 17px; color:#183f70; font-size:17px; line-height:1.5; font-weight:650; overflow-wrap:anywhere; }
+.word-dialogue-turn[data-person=Amy] .word-dialogue-bubble { background:#fff5de; border-color:#f1dfb7; border-radius:17px 4px 17px 17px; }
+.word-owner-review { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; margin:8px 0 12px; }
+.word-owner-review > div { padding:8px; border:1px solid #dce8f0; border-radius:14px; text-align:center; background:#f7fbfd; }
+.word-owner-review small { color:#71869c; font-size:12px; }
+.word-owner-review .word-owner-picture { margin-top:4px; }
