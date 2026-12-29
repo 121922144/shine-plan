@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pilotAudioReady } from './pilot-audio-ready'
+import { wordAudioReady } from './word-audio-ready'
 
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused'
 const LOAD_TIMEOUT = 10000
-function audioUrl(id: string) {
+function audioUrl(id: string, content?: string) {
+  const word = wordAudioReady[id]
+  if (word && (content === undefined || content === word.text)) return '/assets/listening/audio/words/'+word.file
+
   const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
   const folder = pilot && pilotAudioReady.includes(pilot) ? pilot
     : /^u5-amy-01(?:-q[1-5](?:-evidence)?)?$/.test(id) ? 'u5-amy-01' : null
@@ -59,7 +63,7 @@ export function useSpeechPlayer() {
   const preload = useCallback((exerciseId: string, questionIds: string[]) => {
     if(cacheExercise.current!==exerciseId){cache.current.clear();cacheExercise.current=exerciseId}
     const controller = new AbortController()
-    const urls = [exerciseId,...questionIds,...questionIds.map(id=>id+'-evidence')].map(audioUrl).filter((url):url is string=>!!url)
+    const urls = [exerciseId,...questionIds,...questionIds.map(id=>id+'-evidence')].map(id=>audioUrl(id)).filter((url):url is string=>!!url)
     async function run() {
       for(const url of urls){
         if(controller.signal.aborted)return
@@ -112,15 +116,15 @@ export function useSpeechPlayer() {
   const start=(id:string,content:string,speed=rateRef.current)=>{
     stop()
     const seq=token.current
-    const url=audioUrl(id)
+    const url=audioUrl(id,content)
     currentId.current=id;setActive(id)
-    if(!url && /^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id)){
+    if(!url && (/^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id) || id.startsWith('word-'))){
       if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         fail(seq,'当前设备不支持英语语音朗读');return
       }
       const synth=window.speechSynthesis
       const u=new SpeechSynthesisUtterance(content)
-      u.lang='en-US';u.rate=speed
+      u.lang='en-US';u.rate=id.startsWith('word-') ? speed*.88 : speed
       const voices=synth.getVoices()
       const voice=voices.find(v=>v.lang.toLowerCase()==='en-us'&&v.localService) || voices.find(v=>v.lang.toLowerCase()==='en-us') || voices.find(v=>v.lang.toLowerCase().startsWith('en'))
       if(voice){u.voice=voice;u.lang=voice.lang}
@@ -159,7 +163,7 @@ export function useSpeechPlayer() {
       }
       if(statusRef.current==='paused'){
         if(u){
-          if(u.rate!==rateRef.current){start(id,content);return}
+          if(u.rate!==(id.startsWith('word-') ? rateRef.current*.88 : rateRef.current)){start(id,content);return}
           waitForPlayback(token.current);window.speechSynthesis.resume();return
         }
         if(a){playMedia(a,token.current);return}
@@ -173,6 +177,6 @@ export function useSpeechPlayer() {
   },stop,setRate:(v:number)=>{
     rateRef.current=v;setRate(v)
     if(audio.current)audio.current.playbackRate=v
-    if(utterance.current&&statusRef.current==='playing'&&utterance.current.rate!==v)start(currentId.current,spokenText.current,v)
+    if(utterance.current&&statusRef.current==='playing'&&utterance.current.rate!==(currentId.current.startsWith('word-') ? v*.88 : v))start(currentId.current,spokenText.current,v)
   }}
 }

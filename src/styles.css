@@ -4872,7 +4872,7 @@ select:focus {
 .backup-snapshot h3 { margin: 0 0 4px; font-size: 16px; color: #0b326c; }
 .backup-panel-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .backup-action-button:disabled, .backup-panel-close:disabled { opacity: .55; cursor: default; }
-.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: 12px; }
+.backup-panel-actions .backup-action-button { min-width: 0; min-height: 43px; border-radius: var(--app-control-radius); }
 .backup-panel-actions .backup-primary { color: #fff; background: #168fda; border-color: #168fda; }
 .backup-code-row .backup-code-toggle { width: 36px; min-width: 36px; padding: 0; }
 .backup-advanced-trigger {
@@ -5481,6 +5481,12 @@ select:focus {
 .listening-banner .schedule-banner-copy { max-width: 62%; }
 .listening-banner .schedule-banner-copy h1 { white-space: nowrap; }
 .listening-loading-content { display:grid; gap:6px; padding:14px 0 20px; }
+/* Match the English learning switch before the lazy page and its styles load. */
+.listening-loading-switch { display:flex; gap:4px; padding:4px; margin:0 2px 6px; border:1px solid #dce8f0; border-radius:999px; background:#f3f8fb; }
+.listening-loading-switch > span { display:flex; flex:1; min-width:0; min-height:38px; align-items:center; justify-content:center; border-radius:999px; }
+.listening-loading-switch > span:first-child { background:#fff; box-shadow:0 2px 8px rgba(39,106,145,.12); }
+.listening-loading-switch i { display:block; width:58px; max-width:80%; height:16px; border-radius:999px; background-image:linear-gradient(100deg,#e8f3fc 25%,#fcfeff 42%,#e8f3fc 60%); background-size:300% 100%; animation:skeleton-shift 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) { .listening-loading-switch i { animation:none; } }
 .listening-loading-card { min-height:76px; display:grid; grid-template-columns:55px 42px minmax(0,1fr); align-items:center; gap:9px; padding:10px 11px; border:1px solid #dce8f0; border-radius:20px; background:linear-gradient(145deg,#fffefa,#fbfdff); box-shadow:0 5px 16px rgba(85,126,145,.055); }
 @media (max-width:365px) { .listening-loading-card { grid-template-columns:48px 36px minmax(0,1fr); gap:6px; padding:10px 8px; } }
 
@@ -5501,3 +5507,19 @@ select:focus {
 /* Retain English navigation and local UI state across bottom-tab switches. */
 .listening-tab-retained { display:contents; }
 .listening-tab-retained[hidden] { display:none !important; }
+
+/* Shared blue filled action style, based on the vocabulary retry button.
+   Preserve secondary/outline, icon, navigation and gold star-jar controls. */
+:root {
+  --shine-blue-button-bg:linear-gradient(180deg,#52bce8,#279fd3);
+  --shine-blue-button-border:#248fca;
+  --shine-blue-button-shadow:0 3px 0 #2286b6,0 5px 10px #3899c324,inset 0 1px 0 #ffffff70;
+  --shine-blue-button-pressed:0 1px 0 #2286b6,inset 0 1px 0 #ffffff70;
+}
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.account-card .account-login-trigger,.backup-panel-actions .backup-primary):not(:disabled) {
+  color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
+  background:var(--shine-blue-button-bg); box-shadow:var(--shine-blue-button-shadow); font-weight:750;
+}
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.account-card .account-login-trigger,.backup-panel-actions .backup-primary):not(:disabled):active {
+  transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
+}

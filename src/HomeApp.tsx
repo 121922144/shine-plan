@@ -10,7 +10,6 @@ import { useAccountSchedule } from './features/accountSync'
 import { DailyGoalsCard } from './components/home/DailyGoalsCard'
 import { HomeCourseCard } from './components/home/HomeCourseCard'
 import { resolveCourseIcon } from './features/home/courseIconMap'
-import { StarRewardBanner } from './components/home/StarRewardBanner'
 import { useStarJars } from './features/useStarJars'
 import { StarJarSkeleton } from './components/star-jars/StarTreehouseShell'
 import { earnedToday, localDay } from './features/starJarState'
@@ -136,9 +135,10 @@ function ScheduleSkeleton() {
 }
 
 function ListeningSkeleton() {
-  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语听力小屋" aria-busy="true">
+  return <section className="schedule-page schedule-skeleton" aria-label="正在打开英语学习" aria-busy="true">
     <ListeningBanner />
     <div className="listening-loading-content" aria-hidden="true">
+      <div className="listening-loading-switch"><span><i /></span><span><i /></span></div>
       {Array.from({ length: 7 }, (_, index) => (
         <div key={index} className="listening-loading-card schedule-skeleton-course"><span className="schedule-skeleton-badge" /><span className="schedule-skeleton-icon" /><span className="schedule-skeleton-lines"><i /><i /></span></div>
       ))}
@@ -188,10 +188,9 @@ function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport, onOpenStarJ
             <span className="shine-course-empty-privacy"><Sparkles size={13} />图片只在你的设备上识别，不会上传保存</span>
           </article>
         )) : (
-          <><ul className="shine-course-list schedule-course-list">{slots.map((slot) => <HomeCourseCard key={slot.id} slot={slot} iconSrc={resolveCourseIcon(slot.name)} status={courseStatusAt(slot, target.date, now)} />)}</ul><p className="shine-course-caption">按上课顺序 · 共 {slots.length} 节课<span>时间可在课表页修改</span></p></>
+          <><ul className="shine-course-list schedule-course-list">{slots.map((slot) => <HomeCourseCard key={slot.id} slot={slot} iconSrc={resolveCourseIcon(slot.name)} status={courseStatusAt(slot, target.date, now)} />)}</ul><p className="shine-course-caption">按上课顺序 · 共 {slots.length} 节课</p></>
         )}
 
-        <StarRewardBanner todayStars={todayStars} />
       </div>
     </section>
   )
