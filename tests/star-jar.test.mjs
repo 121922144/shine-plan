@@ -62,24 +62,29 @@ test('duplicate record cannot add points twice', () => {
   assert.deepEqual(award(state,5), state)
 })
 
-test('eight illustrated states preserve initial literal rewards and grow with progress', () => {
+test('eleven illustrated states preserve initial literal rewards and grow with progress', () => {
   for (const n of [0,1,2]) assert.equal(jarArtLevel({ points:n, target:200 }), n)
   assert.equal(jarArtLevel({ points:3, target:200 }),25)
   assert.equal(jarArtLevel({ points:4, target:200 }),4)
-  assert.equal(jarArtLevel({ points:5, target:200 }),50)
-  assert.equal(jarArtLevel({ points:75, target:200 }),50)
-  assert.equal(jarArtLevel({ points:99, target:200 }),50)
+  assert.equal(jarArtLevel({ points:5, target:200 }),10)
+  assert.equal(jarArtLevel({ points:49, target:200 }),10)
+  assert.equal(jarArtLevel({ points:50, target:200 }),30)
+  assert.equal(jarArtLevel({ points:75, target:200 }),30)
+  assert.equal(jarArtLevel({ points:99, target:200 }),30)
   assert.equal(jarArtLevel({ points:3, target:3 }),100)
   assert.equal(jarArtLevel({ points:4, target:4 }),100)
   assert.equal(jarArtLevel({ points:5, target:5 }),100)
   assert.equal(jarArtLevel({ points:100, target:200 }),50)
-  assert.equal(jarArtLevel({ points:148, target:200 }),50)
+  assert.equal(jarArtLevel({ points:149, target:200 }),50)
   assert.equal(jarArtLevel({ points:150, target:200 }),75)
+  assert.equal(jarArtLevel({ points:179, target:200 }),75)
+  assert.equal(jarArtLevel({ points:180, target:200 }),90)
+  assert.equal(jarArtLevel({ points:199, target:200 }),90)
   assert.equal(jarArtLevel({ points:200, target:200 }),100)
   assert.equal(jarArtLevel({ points:220, target:200 }),100)
   assert.equal(jarArtLevel({ points:1, target:1 }),100)
   assert.equal(jarArtLevel({ points:2, target:2 }),100)
-  const stages = [0,1,2,25,4,50,75,100]
+  const stages = [0,1,2,25,4,10,30,50,75,90,100]
   let last = 0
   for (let points=0; points<=220; points++) {
     const level=stages.indexOf(jarArtLevel({ points, target:200 }))
@@ -101,6 +106,7 @@ test('full artwork takes priority for all small targets and overfilled jars', ()
   assert.equal(jarArtLevel({ points:4, target:5 }),4)
   assert.equal(jarArtLevel({ points:5, target:10 }),50)
   assert.equal(jarArtLevel({ points:8, target:10 }),75)
+  assert.equal(jarArtLevel({ points:9, target:10 }),90)
   assert.equal(jarArtLevel({ points:10, target:10 }),100)
 })
 
