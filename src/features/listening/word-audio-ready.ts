@@ -96,6 +96,54 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
     "text": "The apple is under the chair.",
     "file": "word-position-q9-answer-95e13ec41e73.mp3"
   },
+  "word-position-q10": {
+    "text": "The teddy bear is under the chair.",
+    "file": "word-position-q10-8db122af5275.mp3"
+  },
+  "word-position-q10-answer": {
+    "text": "The teddy bear is under the chair.",
+    "file": "word-position-q10-answer-8db122af5275.mp3"
+  },
+  "word-vocab-d": {
+    "text": "d",
+    "file": "word-vocab-d-5f7b79f2aa4e.mp3"
+  },
+  "word-vocab-e": {
+    "text": "e",
+    "file": "word-vocab-e-154988e1a0e4.mp3"
+  },
+  "word-vocab-f": {
+    "text": "f",
+    "file": "word-vocab-f-219721ba254a.mp3"
+  },
+  "word-vocab-g": {
+    "text": "g",
+    "file": "word-vocab-g-0796e0a6bab2.mp3"
+  },
+  "word-vocab-h": {
+    "text": "h",
+    "file": "word-vocab-h-3088eb118ceb.mp3"
+  },
+  "word-vocab-i": {
+    "text": "i",
+    "file": "word-vocab-i-12c34fe09a1f.mp3"
+  },
+  "word-position-q11": {
+    "text": "The doll is on the table.",
+    "file": "word-position-q11-1ee33d436f58.mp3"
+  },
+  "word-position-q11-answer": {
+    "text": "The doll is on the table.",
+    "file": "word-position-q11-answer-1ee33d436f58.mp3"
+  },
+  "word-position-q12": {
+    "text": "The car is in the box.",
+    "file": "word-position-q12-17e61a6ede80.mp3"
+  },
+  "word-position-q12-answer": {
+    "text": "The car is in the box.",
+    "file": "word-position-q12-answer-17e61a6ede80.mp3"
+  },
   "word-ownership-q1": {
     "text": "I am Amy. I have a bag. This is blank bag.",
     "file": "word-ownership-q1-0e92d40841fe.mp3"
@@ -121,59 +169,83 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
     "file": "word-vocab-her-97d81c39619e.mp3"
   },
   "word-ownership-q2": {
-    "text": "Andy: Amy, you have a red pen. Is this blank pen?",
-    "file": "word-ownership-q2-ae595e40a478.mp3"
+    "text": "Amy has a doll. It is blank doll.",
+    "file": "word-ownership-q2-468c7dbc8cfa.mp3"
   },
   "word-ownership-q2-answer": {
-    "text": "Andy: Amy, you have a red pen. Is this your pen?",
-    "file": "word-ownership-q2-answer-f3b2ad544db2.mp3"
+    "text": "Amy has a doll. It is her doll.",
+    "file": "word-ownership-q2-answer-74d17055a8ff.mp3"
   },
   "word-ownership-q3": {
-    "text": "Amy has a doll. It is blank doll.",
-    "file": "word-ownership-q3-468c7dbc8cfa.mp3"
+    "text": "Ben has a ball. It is blank ball.",
+    "file": "word-ownership-q3-ccee27857a6d.mp3"
   },
   "word-ownership-q3-answer": {
-    "text": "Amy has a doll. It is her doll.",
-    "file": "word-ownership-q3-answer-74d17055a8ff.mp3"
+    "text": "Ben has a ball. It is his ball.",
+    "file": "word-ownership-q3-answer-7d82f02d7ccb.mp3"
   },
   "word-ownership-q4": {
-    "text": "Ben has a ball. It is blank ball.",
-    "file": "word-ownership-q4-ccee27857a6d.mp3"
+    "text": "You have a new book. I like blank book.",
+    "file": "word-ownership-q4-3af8c0d22da7.mp3"
   },
   "word-ownership-q4-answer": {
-    "text": "Ben has a ball. It is his ball.",
-    "file": "word-ownership-q4-answer-7d82f02d7ccb.mp3"
+    "text": "You have a new book. I like your book.",
+    "file": "word-ownership-q4-answer-2c0e300e373d.mp3"
   },
   "word-ownership-q5": {
-    "text": "You have a new book. I like blank book.",
-    "file": "word-ownership-q5-3af8c0d22da7.mp3"
+    "text": "This is her bag.",
+    "file": "word-ownership-q5-47f9e276e2b9.mp3"
   },
   "word-ownership-q5-answer": {
-    "text": "You have a new book. I like your book.",
-    "file": "word-ownership-q5-answer-2c0e300e373d.mp3"
+    "text": "This is her bag.",
+    "file": "word-ownership-q5-answer-47f9e276e2b9.mp3"
+  },
+  "word-vocab-andy": {
+    "text": "andy",
+    "file": "word-vocab-andy-51fbba91a42e.mp3"
+  },
+  "word-vocab-amy": {
+    "text": "amy",
+    "file": "word-vocab-amy-2ea1926c109a.mp3"
   },
   "word-ownership-q6": {
-    "text": "Lily is a girl. blank bag is pink.",
-    "file": "word-ownership-q6-89833d6b0668.mp3"
+    "text": "This is his pencil.",
+    "file": "word-ownership-q6-fc152889ae10.mp3"
   },
   "word-ownership-q6-answer": {
-    "text": "Lily is a girl. Her bag is pink.",
-    "file": "word-ownership-q6-answer-b6cdc1590df1.mp3"
+    "text": "This is his pencil.",
+    "file": "word-ownership-q6-answer-fc152889ae10.mp3"
   },
   "word-ownership-q7": {
-    "text": "I have a toy car. It is blank car.",
-    "file": "word-ownership-q7-e10881904b72.mp3"
+    "text": "This is my toy car.",
+    "file": "word-ownership-q7-a61b1069c47a.mp3"
   },
   "word-ownership-q7-answer": {
-    "text": "I have a toy car. It is my car.",
-    "file": "word-ownership-q7-answer-45315f8bb403.mp3"
+    "text": "This is my toy car.",
+    "file": "word-ownership-q7-answer-a61b1069c47a.mp3"
   },
   "word-ownership-q8": {
-    "text": "Tom is a boy. blank pencil is blue.",
-    "file": "word-ownership-q8-df22f1a43aa2.mp3"
+    "text": "Andy: This is my pencil. Amy: Yes, it is blank pencil.",
+    "file": "word-ownership-q8-8b0ea9e16de5.mp3"
   },
   "word-ownership-q8-answer": {
-    "text": "Tom is a boy. His pencil is blue.",
-    "file": "word-ownership-q8-answer-01d4897d86dc.mp3"
+    "text": "Andy: This is my pencil. Amy: Yes, it is your pencil.",
+    "file": "word-ownership-q8-answer-8706f40e3273.mp3"
+  },
+  "word-ownership-q9": {
+    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is blank bag.",
+    "file": "word-ownership-q9-ef484d4d74e2.mp3"
+  },
+  "word-ownership-q9-answer": {
+    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is my bag.",
+    "file": "word-ownership-q9-answer-55aa10fd5709.mp3"
+  },
+  "word-ownership-q10": {
+    "text": "Amy: Ben has a blue ball. Andy: I like blank ball.",
+    "file": "word-ownership-q10-665a07a93f87.mp3"
+  },
+  "word-ownership-q10-answer": {
+    "text": "Amy: Ben has a blue ball. Andy: I like his ball.",
+    "file": "word-ownership-q10-answer-6cddc30185d3.mp3"
   }
 }
