@@ -5516,10 +5516,10 @@ select:focus {
   --shine-blue-button-shadow:0 3px 0 #2286b6,0 5px 10px #3899c324,inset 0 1px 0 #ffffff70;
   --shine-blue-button-pressed:0 1px 0 #2286b6,inset 0 1px 0 #ffffff70;
 }
-:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.backup-panel-actions .backup-primary):not(:disabled) {
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.account-card .account-login-trigger,.backup-panel-actions .backup-primary):not(:disabled) {
   color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
   background:var(--shine-blue-button-bg); box-shadow:var(--shine-blue-button-shadow); font-weight:750;
 }
-:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.backup-panel-actions .backup-primary):not(:disabled):active {
+:is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.account-card .account-login-trigger,.backup-panel-actions .backup-primary):not(:disabled):active {
   transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
 }
