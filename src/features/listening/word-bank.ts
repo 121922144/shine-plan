@@ -25,14 +25,11 @@ export const WORD_PRACTICES: WordPractice[] = [
       {object:'apple',place:'book',relation:'on',label:'苹果在书本上面'},
     ],
   }, questions:[
-    position('The teddy bear is ___ the box.', {object:'bear',place:'box',relation:'in',label:'小熊坐在打开的盒子里面'}, ['on','in','under'], '小熊在盒子里面，用 in。'),
     position('The ball is ___ the table.', {object:'ball',place:'table',relation:'under',label:'球在桌子下面的地面上'}, ['in','on','under'], '球在桌子下面，用 under。'),
     position('The apple is ___ the book.', {object:'apple',place:'book',relation:'on',label:'苹果放在书本上面'}, ['on','under','in'], '苹果在书本上面，用 on。'),
     position('The ball is ___ the box.', {object:'ball',place:'box',relation:'in',label:'球在打开的盒子里面'}, ['under','on','in'], '球在盒子里面，用 in。'),
     position('The teddy bear is ___ the chair.', {object:'bear',place:'chair',relation:'on',label:'小熊坐在椅子座面上'}, ['under','on','in'], '小熊坐在椅子上，用 on。'),
-    position('The apple is ___ the chair.', {object:'apple',place:'chair',relation:'under',label:'苹果在椅子座面下面的地面上'}, ['under','in','on'], '苹果在椅子下面，用 under。'),
     position('The teddy bear is ___ the table.', {object:'bear',place:'table',relation:'under',label:'小熊坐在桌子下面的地面上'}, ['on','under','in'], '小熊在桌子下面，用 under。'),
-    position('The ball is ___ the table.', {object:'ball',place:'table',relation:'on',label:'球放在桌面上'}, ['in','under','on'], '球在桌面上，用 on。'),
     position('The apple is ___ the basket.', {object:'apple',place:'basket',relation:'in',label:'苹果放在篮子里面'}, ['in','under','on'], '苹果在篮子里面，用 in。'),
     picture('The ball is on the table.', [
       {object:'ball',place:'table',relation:'under',label:'球在桌子下面'},
