@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install edge-tts imageio-ffmpeg
-      - name: Render clear Aria and Ana speech with a lead-in
+      - name: Render Andy as Andrew, Amy as Ana, and Aria narration
         shell: bash
         run: |
           python - <<'PY'
@@ -30,30 +30,38 @@ jobs:
           output = Path('public/assets/listening/audio/micro')
           output.mkdir(parents=True, exist_ok=True)
           clips = json.loads(source.read_text(encoding='utf-8'))
+          ready_path = Path('src/features/listening/micro-audio-ready.ts')
+          previous = json.loads(ready_path.read_text(encoding='utf-8').split(' = ',1)[1]) if ready_path.exists() else {}
           ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
           limit = asyncio.Semaphore(3)
-          async def synthesize(text, voice, filename):
+          async def synthesize(text, voice, filename, pitch='+0Hz'):
               for attempt in range(3):
                   try:
-                      await edge_tts.Communicate(text, voice, rate='-15%').save(str(filename))
+                      await edge_tts.Communicate(text, voice, rate='-15%', pitch=pitch).save(str(filename))
                       return
                   except Exception:
                       if attempt == 2:
                           raise
                       await asyncio.sleep(attempt + 2)
           async def render(key, original):
+              dialogue = any(re.match(r'^(Andy|Amy):', line) for line in original.splitlines())
+              name = key + ('-roles-v2.mp3' if dialogue else '-clear-v1.mp3')
+              existing = previous.get(key)
+              if existing and existing['text'] == original and existing['file'] == name and (output / name).exists():
+                  return key, existing
               async with limit:
                   with tempfile.TemporaryDirectory() as folder:
                       parts = []
                       for i, line in enumerate(original.splitlines()):
-                          voice = 'en-US-AriaNeural'
+                          voice, pitch = 'en-US-AriaNeural', '+0Hz'
                           if line.startswith('Andy:'):
+                              voice, pitch = 'en-US-AndrewNeural', '+15Hz'
+                          elif line.startswith('Amy:'):
                               voice = 'en-US-AnaNeural'
                           text = re.sub(r'^(Andy|Amy):\s*', '', line)
                           tmp = Path(folder) / f'{i}.mp3'
-                          await synthesize(text, voice, tmp)
+                          await synthesize(text, voice, tmp, pitch)
                           parts.append(tmp)
-                      name = key + '-clear-v1.mp3'
                       target = output / name
                       command = [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y']
                       for part in parts:
@@ -62,6 +70,7 @@ jobs:
                       filters += ';' + ''.join(f'[a{i}]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=0:a=1[out]'
                       command += ['-filter_complex', filters, '-map', '[out]', '-codec:a', 'libmp3lame', '-q:a', '4', str(target)]
                       await asyncio.to_thread(subprocess.run, command, check=True)
+                      await asyncio.to_thread(subprocess.run, [ffmpeg,'-hide_banner','-loglevel','error','-i',str(target),'-f','null','-'], check=True)
                       return key, {'file': name, 'text': original}
           async def main():
               return await asyncio.gather(*(render(k, v) for k,v in clips.items()))
@@ -73,6 +82,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add public/assets/listening/audio/micro src/features/listening/micro-audio-ready.ts
-          git commit -m "Add clear Level 1 listening and question word audio" || exit 0
+          git commit -m "Correct Andy and Amy dialogue voice assignments" || exit 0
           git pull --rebase origin feat/dismissal-reminders
           git push origin HEAD:feat/dismissal-reminders
