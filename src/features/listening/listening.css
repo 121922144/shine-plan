@@ -1031,7 +1031,7 @@ button.word-match-picture { touch-action:none; }
 .listening-page .word-quiz-card button.word-listening-mode {
   -webkit-appearance:none; appearance:none; box-sizing:border-box; width:100%; min-width:0;
   display:flex; align-items:center; justify-content:center; gap:7px;
-  min-height:46px; padding:7px 8px; border:1px solid #c4dce8; border-radius:15px;
+  min-height:46px; padding:7px 8px; border:1px solid #c4dce8; border-radius:999px;
   background:linear-gradient(180deg,#f8fcfe,#e9f3f8); color:#36617c;
   font-family:inherit; font-size:14px; font-weight:700; line-height:1.25;
   white-space:nowrap; box-shadow:0 2px 0 #d9e6ed,inset 0 1px 0 #fff;

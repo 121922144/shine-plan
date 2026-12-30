@@ -433,8 +433,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         </> : null}
           </div>
         </div>
-        {wordPractice.kind==='quiz' && (wordPractice.index===wordTotal-1||allWordAnswered) && <div className="word-swipe-footer">
-          <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>
+        {wordPractice.kind==='quiz' && <div className="word-swipe-footer" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,marginTop:12}}>
+          <button type="button" className="word-quiz-prev" style={{fontWeight:400}} disabled={wordPractice.index===0} onClick={()=>{goWord(wordPractice.index-1);scrollTop()}}>上一题</button>
+          <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button>
+          {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
       </section> : learningTab === 'words' ? <div className="word-practice-list">
         {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
