@@ -318,6 +318,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
             <div className="word-progress-actions" role="group" aria-label="题目切换">
               <button type="button" className="word-progress-arrow" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}><ChevronLeft aria-hidden="true"/></button>
+              <span className="word-current-count" aria-live="polite" aria-label={`当前第 ${wordPractice.index+1} 题，共 ${wordTotal} 题`}>{wordPractice.index+1} / {wordTotal}</span>
               <button type="button" className="word-progress-arrow" disabled={wordPractice.index===wordTotal-1} aria-label="下一题" onClick={()=>goWord(wordPractice.index+1)}><ChevronRight aria-hidden="true"/></button>
             </div>
           </div>
@@ -330,7 +331,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
               const answered = wordAnswered(i)
               const current = wordPractice.index === i
               return <button key={i} type="button" className={['word-capsule-step',answered?'answered':'',current?'current':''].filter(Boolean).join(' ')} aria-current={current?'step':undefined} aria-label={`第 ${i+1} 题，${answered?'已完成':'未完成'}`} title={`第 ${i+1} 题`} onClick={()=>goWord(i)}>
-                {answered && <Check aria-hidden="true"/>}
+                {answered ? <Check aria-hidden="true"/> : !current ? <Star className="word-capsule-pending-star" aria-hidden="true"/> : null}
               </button>
             })}
           </div>
@@ -417,9 +418,8 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         </> : null}
           </div>
         </div>
-        {wordPractice.kind==='quiz' && <div className="word-swipe-footer">
-          <span>{wordPractice.index+1} / {wordTotal}</span>
-          {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
+        {wordPractice.kind==='quiz' && (wordPractice.index===wordTotal-1||allWordAnswered) && <div className="word-swipe-footer">
+          <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>
         </div>}
       </section> : learningTab === 'words' ? <div className="word-practice-list">
         {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
