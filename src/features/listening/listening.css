@@ -934,3 +934,15 @@ button.word-match-picture { touch-action:none; }
 .word-swipe-footer .word-quiz-prev { min-height:36px; padding:0; font-size:25px; line-height:1; }
 .word-swipe-footer .word-quiz-prev:disabled { opacity:.35; }
 .word-swipe-submit { grid-column:1/-1; width:100%; margin-top:4px; }
+
+/* Follow the finger without shifting the fixed header or progress navigation. */
+.word-swipe-area { overflow:hidden; overflow:clip; touch-action:pan-y; }
+.word-swipe-track { min-width:0; will-change:transform; }
+.word-listening-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 0 14px; }
+.word-listening-mode { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border:1px solid #d2e2eb; border-radius:999px; background:#edf6fa; color:#27668a; font:inherit; font-size:14px; font-weight:700; }
+.word-listening-mode:first-child { background:var(--shine-blue-button-bg,#369ed2); border-color:var(--shine-blue-button-border,#369ed2); color:#fff; }
+.word-listening-mode svg { width:18px; height:18px; flex:none; }
+.word-listening-mode[data-audio-state=loading] svg { animation:word-listening-spin .8s linear infinite; }
+.word-listening-mode[data-audio-state=playing] { box-shadow:0 0 0 2px #a9d4e8; }
+@keyframes word-listening-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .word-swipe-track { will-change:auto; } }
