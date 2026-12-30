@@ -766,7 +766,7 @@
 .word-practice-panel { padding-top:0; }
 .word-practice-subhead { grid-template-columns:var(--app-back-size) 1fr auto; min-height:var(--app-back-size); }
 .word-practice-subhead h1 { text-align:center; }
-.listening-page .word-practice-subhead button.app-back-button { color:#087cb8; border-color:#b8ddeb; background:linear-gradient(180deg,#f3fbff,#dceff8); box-shadow:0 3px 5px rgba(33,92,122,.20),inset 0 1px 1px #fff; }
+.listening-page .word-practice-subhead button.app-back-button { color:#087cb8; border-color:#e6ebed; background:#fffefa; box-shadow:0 2px 5px rgba(71,96,108,.08); }
 .word-practice-subhead .listening-practice-progress { justify-self:end; padding:5px 9px; border:1px solid #c9e2ee; border-radius:999px; color:#24799d; background:linear-gradient(180deg,#f4fbff,#e2f2f9); font-size:12px; font-weight:750; }
 
 /* The star jar header is 854:510. Its top offsets of 6% and 7.3%
