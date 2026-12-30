@@ -331,7 +331,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
               const answered = wordAnswered(i)
               const current = wordPractice.index === i
               return <button key={i} type="button" className={['word-capsule-step',answered?'answered':'',current?'current':''].filter(Boolean).join(' ')} aria-current={current?'step':undefined} aria-label={`第 ${i+1} 题，${answered?'已完成':'未完成'}`} title={`第 ${i+1} 题`} onClick={()=>goWord(i)}>
-                {answered ? <Check aria-hidden="true"/> : !current ? <Star className="word-capsule-pending-star" aria-hidden="true"/> : null}
+                {answered ? <Star className="word-capsule-completed-star" aria-hidden="true"/> : !current ? <Star className="word-capsule-pending-star" aria-hidden="true"/> : null}
               </button>
             })}
           </div>
