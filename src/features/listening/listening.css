@@ -1083,3 +1083,9 @@ button.word-match-picture { touch-action:none; }
 .question-word-review-audio { display:flex; align-items:center; gap:8px; }
 .question-word-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#cde8f8; color:#2586bb; font-size:25px; font-weight:600; }
 @media(max-width:365px) { .listening-card:not(:has(.listening-review)) { grid-template-columns:53px 36px minmax(0,1fr); } .listening-unit { font-size:11px; } }
+
+/* Context artwork stays compact and uses the existing practice illustrations. */
+.word-quiz-scene.word-context-scene { min-height:0; height:154px; overflow:hidden; padding:6px 12px; box-sizing:border-box; }
+.word-context-scene .word-scene-art { width:auto; height:100%; max-width:100%; }
+.word-context-scene[data-art-kind=person] .word-person-portrait { width:122px; height:122px; }
+.word-context-scene[data-art-kind=toy] .word-scene-art { height:130px; }

@@ -4,7 +4,8 @@ export type WordPerson = 'Andy' | 'Amy'
 export type WordObject = 'bag' | 'pencil' | 'car'
 export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
-export type WordQuestion = { questionWord?: boolean; context?: boolean; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
+export type WordContextArt = { kind:'scene'; scene:WordSceneSpec } | { kind:'person'; person:WordPerson } | { kind:'toy'; object:WordSceneSpec['object'] }
+export type WordQuestion = { questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
 export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
@@ -124,7 +125,8 @@ export const WORD_PRACTICES: WordPractice[] = [
       "answer": 2,
       "explanation": "回答是 in the box（在盒子里），所以问位置用 Where。",
       "questionWord": true,
-      "context": true
+      "context": true,
+      "contextArt": {"kind":"scene","scene":{"object":"ball","place":"box","relation":"in","label":"球在盒子里面"}}
     },
     {
       "prompt": "___ is he?\nHe's Andy.",
@@ -136,7 +138,8 @@ export const WORD_PRACTICES: WordPractice[] = [
       "answer": 0,
       "explanation": "回答是 Andy（人名），所以问谁用 Who。",
       "questionWord": true,
-      "context": true
+      "context": true,
+      "contextArt": {"kind":"person","person":"Andy"}
     },
     {
       "prompt": "___ is it?\nIt's a car.",
@@ -148,7 +151,8 @@ export const WORD_PRACTICES: WordPractice[] = [
       "answer": 1,
       "explanation": "回答是 a car（一辆小汽车），所以问是什么用 What。",
       "questionWord": true,
-      "context": true
+      "context": true,
+      "contextArt": {"kind":"toy","object":"car"}
     }
   ]
 },

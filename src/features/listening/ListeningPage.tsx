@@ -304,7 +304,9 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </article>
         </> : wordQuestion ? <>
           <div className="word-practice-heading"><h2>{wordQuestion.questionWord ? (wordQuestion.context ? '根据回答选择疑问词' : '听懂疑问词') : wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.questionWord ? (wordQuestion.context ? '读问句和回答，选择合适的单词' : '听一听，选出正确的意思') : wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
-          {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
+          {wordQuestion.contextArt ? <div className="word-quiz-scene word-context-scene" data-art-kind={wordQuestion.contextArt.kind}>
+            {wordQuestion.contextArt.kind==='scene' ? <WordScene scene={wordQuestion.contextArt.scene}/> : wordQuestion.contextArt.kind==='person' ? <PersonPortrait person={wordQuestion.contextArt.person}/> : <WordToy object={wordQuestion.contextArt.object}/>}
+          </div> : wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
             {wordQuestion.listenOnly ? <WordAudioControls player={player} id={`word-${activeWord.id}-q${questionIndex+1}`} content={wordQuestion.prompt}/> : wordQuestion.questionWord ? <>
               <div className="question-word-prompt"><h3 lang="en">{wordQuestion.prompt}</h3></div>
