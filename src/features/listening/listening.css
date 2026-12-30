@@ -930,7 +930,7 @@ button.word-match-picture { touch-action:none; }
   appearance:none; position:relative; isolation:isolate; display:grid; place-items:center;
   min-width:0; width:100%; height:40px; padding:0; border:0; background:transparent;
   font:inherit; font-size:14px; font-weight:400; font-variant-numeric:tabular-nums;
-  color:#536f82; cursor:pointer; border-radius:12px; -webkit-tap-highlight-color:transparent;
+  color:#536f82; cursor:pointer; border-radius:999px; -webkit-tap-highlight-color:transparent;
 }
 .word-progress-dot::before {
   content:""; position:absolute; z-index:-1; inset:3px 2px;
@@ -962,7 +962,7 @@ button.word-match-picture { touch-action:none; }
 }
 .word-detail-page .word-swipe-footer .word-quiz-prev {
   appearance:none; display:flex; align-items:center; justify-content:center; gap:6px;
-  min-height:46px; min-width:0; padding:0 6px; border-radius:12px; border:1px solid #c4dce8;
+  min-height:46px; min-width:0; padding:0 10px; border-radius:999px; border:1px solid #c4dce8;
   font-family:inherit; font-weight:400; font-size:15px; line-height:1.2; white-space:nowrap;
   color:#36617c; background:linear-gradient(#f8fcfe,#e9f3f8);
   box-shadow:0 2px 0 #d9e6ed,inset 0 1px 0 white; cursor:pointer;
