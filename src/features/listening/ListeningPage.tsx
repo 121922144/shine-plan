@@ -71,7 +71,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   useEffect(() => {
     if (!isVisible || !wordAudioGroup) return
     const practice = WORD_PRACTICES.find(item => item.id === wordAudioGroup)
-    const ids = practice?.questions.flatMap((question, index) => question.listenOnly || (question.questionWord && !question.context) ? [`word-${wordAudioGroup}-q${index + 1}`] : []) ?? []
+    const ids = practice?.questions.flatMap((question, index) => question.listenOnly ? [`word-${wordAudioGroup}-q${index + 1}`, `word-${wordAudioGroup}-q${index + 1}-slow`] : (question.questionWord && !question.context) ? [`word-${wordAudioGroup}-q${index + 1}`] : []) ?? []
     return preloadAudio('word-'+wordAudioGroup, ids)
   }, [isVisible, wordAudioGroup, preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
@@ -168,7 +168,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听情境，选图片</strong>{player.active===e.id&&<small>{player.status==='loading'?'正在加载…':player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
           <AudioButton player={player} id={e.id} content={e.passage} label="播放情境" primary />
           <button type="button" className="listening-icon-button" aria-disabled={player.active===e.id&&player.status==='loading'} onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放情境"><RotateCcw /></button>
-          <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
+          <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.65} onClick={()=>player.setRate(0.65)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
           </div>
         </div>
         </div>
@@ -294,7 +294,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <article className="word-quiz-card">
             {wordQuestion.listenOnly ? <>
               <div className="word-listening-controls">
-                {[{label:'播放句子',speed:1,suffix:''},{label:'慢速播放',speed:.8,suffix:'-slow'}].map(mode=>{
+                {[{label:'播放句子',speed:1,suffix:''},{label:'慢速播放',speed:.65,suffix:'-slow'}].map(mode=>{
                   const id=`word-position-q${questionIndex+1}${mode.suffix}`
                   const status=player.active===id?player.status:'idle'
                   const Icon=status==='loading'?LoaderCircle:status==='playing'?Pause:status==='paused'?Play:mode.speed===1?Volume2:Clock3

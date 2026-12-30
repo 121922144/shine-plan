@@ -1,0 +1,47 @@
+name: Generate distinct slow position audio
+on:
+  push:
+    branches: [feat/dismissal-reminders]
+    paths: ['.github/workflows/word-position-slow-audio.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install imageio-ffmpeg
+      - name: Render pitch-preserving 65 percent speed clips
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          import imageio_ffmpeg
+          ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+          root = Path('public/assets/listening/audio/words')
+          ready_path = Path('src/features/listening/word-audio-ready.ts')
+          existing = json.loads(ready_path.read_text(encoding='utf-8').split(' = ',1)[1])
+          ready = {}
+          for i in (10,11,12):
+              key = f'word-position-q{i}'
+              clip = existing[key]
+              source = root / clip['file']
+              filename = key + '-aria-slow65-v1.mp3'
+              target = root / filename
+              subprocess.run([ffmpeg,'-hide_banner','-loglevel','error','-y','-i',str(source),'-af','atrim=start=0.4,asetpts=PTS-STARTPTS,atempo=0.65,adelay=400:all=1','-codec:a','libmp3lame','-q:a','4',str(target)],check=True)
+              subprocess.run([ffmpeg,'-hide_banner','-loglevel','error','-i',str(target),'-f','null','-'],check=True)
+              ready[key+'-slow'] = {'text':clip['text'],'file':filename}
+          Path('src/features/listening/word-slow-audio-ready.ts').write_text('export const wordSlowAudioReady: Readonly<Record<string,{text:string;file:string}>> = '+json.dumps(ready,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+      - name: Publish slow recordings to preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/listening/audio/words/word-position-q*-aria-slow65-v1.mp3 src/features/listening/word-slow-audio-ready.ts
+          git commit -m "Add pitch-preserving slow 65 percent position recordings" || exit 0
+          git pull --rebase origin feat/dismissal-reminders
+          git push origin HEAD:feat/dismissal-reminders
