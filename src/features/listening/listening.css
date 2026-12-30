@@ -1100,12 +1100,18 @@ button.word-match-picture { touch-action:none; }
 .word-train-number {
   width:34px; height:34px; border-radius:13px;
 }
-.word-train-track .word-progress-dot::after { content:none; }
-.word-progress-connector {
-  flex:0 0 6px; height:3px; margin:0 2px; border-radius:3px;
-  background:#dce5e9; transition:background-color .18s ease;
+.word-train-track .word-progress-dot::after {
+  content:""; position:absolute; z-index:1; left:50%; bottom:-3px;
+  width:7px; height:3px; border-radius:3px; transform:translateX(-9px);
+  background:#d7e1e5; box-shadow:11px 0 0 #d7e1e5;
 }
-.word-progress-connector[data-complete=true] { background:#87bfd9; }
+.word-detail-page .word-train-track button.word-progress-dot.answered::after {
+  background:#77b7d0; box-shadow:11px 0 0 #77b7d0;
+}
+.word-detail-page .word-train-track button.word-progress-dot.current::after {
+  background:#377e9f; box-shadow:11px 0 0 #377e9f;
+}
+.word-progress-connector { display:none; }
 .word-detail-page .word-train-track button.word-progress-dot.current .word-train-number {
   background:linear-gradient(#438ab3,#256990); border-color:#286c94;
   box-shadow:0 2px 0 #205d80,0 0 0 2px #daedf7;
@@ -1116,5 +1122,5 @@ button.word-match-picture { touch-action:none; }
 @media(max-width:360px) {
   .word-detail-page .word-train-track button.word-progress-dot { flex-basis:34px; width:34px; }
   .word-train-number { width:30px; height:32px; }
-  .word-progress-connector { flex-basis:4px; margin-inline:1px; }
+  
 }
