@@ -189,16 +189,19 @@ export const WORD_PRACTICES: WordPractice[] = [
     listenPicture('The doll is on the table.', 7, 'on 表示在物体上面，洋娃娃在桌子上面。', 6),
     listenPicture('The car is in the box.', 8, 'in 表示在物体里面，小汽车在箱子里。', 4),
   ]},
-  { id:'ownership', word:'my / your / her / his', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
+  { id:'ownership', word:'my / your / her / his / its', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
     ownership('I am Amy. I have a bag. This is ___ bag.', ['your','his','my','her'], 'my', 'I 是“我”，自己的书包用 my bag。'),
     ownership('Amy has a doll. It is ___ doll.', ['my','his','her','your'], 'her', 'Amy 是女孩，她的玩偶用 her doll。'),
     ownership('Ben has a ball. It is ___ ball.', ['her','his','your','my'], 'his', 'Ben 是男孩，他的球用 his ball。'),
     ownership('You have a new book. I like ___ book.', ['my','her','his','your'], 'your', 'You 是“你”，你的书用 your book。'),
+    ownership('Look at the cat. ___ tail is long.', ['his','its','her','my'], 'its', '这里说的是小猫的尾巴，不区分公母，用 its tail（它的尾巴）。'),
+    ownership('This is a dog. ___ ears are big.', ['its','your','his','her'], 'its', '这里说的是小狗的耳朵，不区分公母，用 its ears（它的耳朵）。'),
     findOwner('This is her bag.', 'bag', ['Andy','Amy'], 'Amy', 'her 是“她的”，Amy 是女孩，所以选 Amy 的书包。'),
     findOwner('This is his pencil.', 'pencil', ['Amy','Andy'], 'Andy', 'his 是“他的”，Andy 是男孩，所以选 Andy 的铅笔。'),
     findOwner('This is my toy car.', 'car', ['Andy','Amy'], 'Andy', 'Andy 正在说话，my 是“我的”，所以选 Andy 自己的玩具车。', 'Andy'),
     dialogue([{speaker:'Andy',text:'This is my pencil.'},{speaker:'Amy',text:'Yes, it is ___ pencil.'}], ['my','your','her','his'], 'your', 'Amy 正在对 Andy 说话，Andy 的铅笔对 Amy 来说是 your pencil。'),
     dialogue([{speaker:'Andy',text:'Is this your bag, Amy?'},{speaker:'Amy',text:'Yes, it is ___ bag.'}], ['his','her','my','your'], 'my', 'Amy 在说自己的书包，所以用 my bag。'),
+    dialogue([{speaker:'Andy',text:'Look at the rabbit!'},{speaker:'Amy',text:'___ nose is pink.'}], ['my','her','its','your'], 'its', '这里说的是兔子的鼻子，不区分公母，用 its nose（它的鼻子）。'),
     dialogue([{speaker:'Amy',text:'Ben has a blue ball.'},{speaker:'Andy',text:'I like ___ ball.'}], ['her','my','your','his'], 'his', 'Andy 在谈论男孩 Ben 的球，所以用 his ball。'),
   ]},
 ]
