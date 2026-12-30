@@ -53,6 +53,15 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     if(!isVisible || !currentExercise)return
     return preloadAudio(currentExercise.id,currentExercise.questions.map(q=>q.id))
   },[isVisible,currentExercise,preloadAudio])
+  // Warm the short position-listening clips as soon as the word practice opens.
+  // Depend on the practice ID rather than the answer/index to retain the cache.
+  const wordAudioGroup = learningTab === 'words' && wordPractice.kind !== 'list' ? wordPractice.id : null
+  useEffect(() => {
+    if (!isVisible || wordAudioGroup !== 'position') return
+    const practice = WORD_PRACTICES.find(item => item.id === wordAudioGroup)
+    const ids = practice?.questions.flatMap((question, index) => question.listenOnly ? [`word-position-q${index + 1}`] : []) ?? []
+    return preloadAudio('word-position', ids)
+  }, [isVisible, wordAudioGroup, preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
   // Warm the result artwork while the child is answering, not after submission.
   // Keep the image alive across practice/result transitions to reuse decoded pixels.
