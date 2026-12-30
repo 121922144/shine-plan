@@ -6,11 +6,13 @@ export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
 export type WordContextArt = { kind:'scene'; scene:WordSceneSpec } | { kind:'person'; person:WordPerson } | { kind:'toy'; object:WordSceneSpec['object'] }
 export type WordQuestion = { audioKey?: string; questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
-export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
+export type WordMatching = { words: string[]; scenes: WordSceneSpec[]; worksheet?: {image:string; labels:string[]; answers:number[]} }
+export function matchingComplete(q:WordMatching,m:number[]=[]){return q.words.every((_,i)=>Number.isInteger(m[i])&&m[i]>=0&&m[i]<(q.worksheet?.labels.length??q.scenes.length)) && new Set(q.words.map((_,i)=>m[i])).size===q.words.length}
+export function matchingPairs(q:WordMatching){return q.words.map((w,i)=>w+' — '+(q.worksheet?q.worksheet.labels[q.worksheet.answers[i]]:q.scenes.find(s=>s.relation===w)?.label)).join('；')}
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
 export function matchingCorrect(question: WordMatching, matches: number[] = []) {
-  return question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
+  return question.worksheet ? question.worksheet.answers.every((answer,i)=>matches[i]===answer) : question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
 }
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
   return { prompt, scene, choices, answer: choices.indexOf(scene.relation), explanation }
@@ -43,6 +45,7 @@ function dialogue(turns: DialogueTurn[], choices: string[], correct: string, exp
   return { prompt: turns.map(t=>t.speaker+': '+t.text).join(' '), dialogue: turns, choices, answer: choices.indexOf(correct), explanation }
 }
 export const WORD_PRACTICES: WordPractice[] = [
+  {id:'animals-unit6',word:'Animals · I can jump',group:'教材连线',meaning:'Unit 6 · 第85页',questions:[],matching:{words:['It is a lion. It can run.','It is a rabbit. It can run and jump.','It is a dog. It can run.','It is a kangaroo. It can jump.','It is an elephant. It can walk.'],scenes:[],worksheet:{image:'/assets/listening/worksheets/unit6-page85.jpeg',labels:['elephant','rabbit','dog','lion','kangaroo'],answers:[3,1,2,4,0]}}},
   {
   "id": "question-words",
   "word": "where / who / what",
