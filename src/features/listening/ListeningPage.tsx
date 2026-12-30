@@ -220,6 +220,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     return !!wordMatching && wordMatching.words.every((_, i) => !!wordMatching.scenes[wordPractice.matches?.[i] ?? -1])
   }
   const allWordAnswered = wordTotal > 0 && Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).every(Boolean)
+  useEffect(()=>{currentWordDot.current?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})},[wordPractice.kind==='quiz'?wordPractice.index:-1])
   const goWord = (index: number, animated = true) => {
     if (wordPractice.kind !== 'quiz' || wordSwipeBusy.current || index < 0 || index >= wordTotal || index === wordPractice.index) return
     player.stop()
@@ -315,8 +316,12 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
         {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
           <div className="word-progress-caption"><span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span></div>
-          <div className="word-progress-grid" role="group" aria-label="题目进度">
-            {Array.from({length:wordTotal}, (_, i) => <button key={i} type="button" className={['word-progress-dot',wordAnswered(i)?'answered':'',wordPractice.index===i?'current':''].filter(Boolean).join(' ')} aria-current={wordPractice.index===i?'step':undefined} aria-label={`第 ${i+1} 题，${wordAnswered(i)?'已完成':'未完成'}`} onClick={()=>goWord(i)}>{i+1}{wordAnswered(i) && <span className="word-done-mark" aria-hidden="true"><Check/></span>}</button>)}
+          <div className="word-train-nav" role="group" aria-label="题目切换">
+            <button type="button" className="word-train-arrow" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}><ChevronLeft aria-hidden="true"/></button>
+            <div className="word-train-track" role="group" aria-label="选择题目">
+              {Array.from({length:wordTotal}, (_, i) => <button ref={wordPractice.index===i?currentWordDot:undefined} key={i} type="button" className={['word-progress-dot',wordAnswered(i)?'answered':'',wordPractice.index===i?'current':''].filter(Boolean).join(' ')} aria-current={wordPractice.index===i?'step':undefined} aria-label={`第 ${i+1} 题，${wordAnswered(i)?'已完成':'未完成'}`} onClick={()=>goWord(i)}><span className="word-train-number">{i+1}</span>{wordAnswered(i) && <span className="word-done-mark" aria-hidden="true"><Check/></span>}</button>)}
+            </div>
+            <button type="button" className="word-train-arrow" disabled={wordPractice.index===wordTotal-1} aria-label="下一题" onClick={()=>goWord(wordPractice.index+1)}><ChevronRight aria-hidden="true"/></button>
           </div>
         </div>}
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
@@ -402,9 +407,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </div>
         </div>
         {wordPractice.kind==='quiz' && <div className="word-swipe-footer">
-          <button type="button" className="word-quiz-prev" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}><ChevronLeft aria-hidden="true"/>上一题</button>
           <span>{wordPractice.index+1} / {wordTotal}</span>
-          <button type="button" className="word-quiz-prev word-nav-next" disabled={wordPractice.index===wordTotal-1} aria-label="下一题" onClick={()=>goWord(wordPractice.index+1)}>下一题<ChevronRight aria-hidden="true"/></button>
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
       </section> : learningTab === 'words' ? <div className="word-practice-list">
