@@ -96,6 +96,10 @@ def stage_gift_revision():
     return True
 
 async def main():
+    # The old pilot bank is retired; Level 1 uses micro-listening-audio instead.
+    if 'all-pilot-04' not in (ROOT / "src/features/listening/bank.ts").read_text(encoding="utf-8"):
+        print("Pilot exercises retired; no pilot audio to generate.")
+        return
     gift_revision = stage_gift_revision()
     # Read the actual app content rather than maintain a second, drifting question bank.
     data = json.loads(subprocess.check_output(

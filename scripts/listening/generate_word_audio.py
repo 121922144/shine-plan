@@ -18,6 +18,9 @@ async def main():
     voice = json.loads((HERE / "voices.json").read_text(encoding="utf-8"))["jenny"]
     clips = {}
     for group in bank:
+        # The question-word group has its own clear Aria clips and Chinese choices.
+        if group["id"] == "question-words":
+            continue
         for i, q in enumerate(group["questions"], 1):
             key = f'word-{group["id"]}-q{i}'
             clips[key] = q["prompt"].replace("___", "blank")
@@ -25,8 +28,14 @@ async def main():
             for choice in q["choices"]:
                 clips["word-vocab-"+choice.lower()] = choice.lower()
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    ready_file = ROOT / "src/features/listening/word-audio-ready.ts"
+    previous = json.loads(ready_file.read_text(encoding="utf-8").split(" = ", 1)[1]) if ready_file.exists() else {}
     ready = {}
     for key, words in clips.items():
+        existing = previous.get(key)
+        if existing and existing["text"] == words and (OUTPUT / existing["file"]).exists():
+            ready[key] = existing
+            continue
         digest = hashlib.sha256(json.dumps([words,voice],sort_keys=True).encode()).hexdigest()[:12]
         name = f"{key}-{digest}.mp3"
         path = OUTPUT / name
