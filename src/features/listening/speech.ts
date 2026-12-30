@@ -3,11 +3,12 @@ import { pilotAudioReady } from './pilot-audio-ready'
 import { wordAudioReady } from './word-audio-ready'
 import { microAudioReady } from './micro-audio-ready'
 import { wordSlowAudioReady } from './word-slow-audio-ready'
+import { wordPictureAudioReady } from './word-picture-audio-ready'
 
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused'
 const LOAD_TIMEOUT = 10000
 function slowWordAudio(id: string, content?: string) {
-  const clip = wordSlowAudioReady[id]
+  const clip = wordSlowAudioReady[id] ?? (id.endsWith('-slow') ? wordPictureAudioReady[id] : undefined)
   return clip && (content === undefined || content === clip.text) ? clip : null
 }
 function setMediaRate(a: HTMLAudioElement, speed: number) {
@@ -17,6 +18,8 @@ function setMediaRate(a: HTMLAudioElement, speed: number) {
 function audioUrl(id: string, content?: string) {
   const slow = slowWordAudio(id,content)
   if (slow) return '/assets/listening/audio/words/'+slow.file
+  const picture = wordPictureAudioReady[id.replace(/-slow$/, '')]
+  if (picture && (content === undefined || content === picture.text)) return '/assets/listening/audio/words/'+picture.file
   const clip = microAudioReady[id.replace(/-slow$/, '')]
   if (clip && (content === undefined || content === clip.text)) return '/assets/listening/audio/micro/'+clip.file
   const word = wordAudioReady[id.replace(/-slow$/, '')]

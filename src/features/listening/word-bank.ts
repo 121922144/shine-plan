@@ -5,7 +5,7 @@ export type WordObject = 'bag' | 'pencil' | 'car'
 export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
 export type WordContextArt = { kind:'scene'; scene:WordSceneSpec } | { kind:'person'; person:WordPerson } | { kind:'toy'; object:WordSceneSpec['object'] }
-export type WordQuestion = { questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
+export type WordQuestion = { audioKey?: string; questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
 export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
@@ -15,8 +15,8 @@ export function matchingCorrect(question: WordMatching, matches: number[] = []) 
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
   return { prompt, scene, choices, answer: choices.indexOf(scene.relation), explanation }
 }
-function picture(prompt: string, scenes: WordSceneSpec[], answer: number, explanation: string): WordQuestion {
-  return { prompt, imageChoices: scenes, choices: scenes.map((_, i) => String.fromCharCode(65 + i)), answer, explanation }
+function picture(prompt: string, scenes: WordSceneSpec[], answer: number, explanation: string, audioKey?: string): WordQuestion {
+  return { prompt, audioKey, imageChoices: scenes, choices: scenes.map((_, i) => String.fromCharCode(65 + i)), answer, explanation }
 }
 const positionListeningScenes: WordSceneSpec[] = [
   {object:'bear',place:'table',relation:'on',label:'小熊在桌子上面'},
@@ -164,27 +164,27 @@ export const WORD_PRACTICES: WordPractice[] = [
       {object:'apple',place:'book',relation:'on',label:'苹果在书本上面'},
     ],
   }, questions:[
+    picture('The ball is on the table.', [
+      {object:'ball',place:'table',relation:'under',label:'球在桌子下面'},
+      {object:'ball',place:'table',relation:'on',label:'球在桌子上面'},
+      {object:'ball',place:'box',relation:'in',label:'球在盒子里面'},
+    ], 1, 'on 表示在物体上面，球在桌面上。', 'word-position-picture-ball-on-table'),
+    picture('The teddy bear is in the box.', [
+      {object:'bear',place:'chair',relation:'on',label:'小熊在椅子上面'},
+      {object:'bear',place:'table',relation:'under',label:'小熊在桌子下面'},
+      {object:'bear',place:'box',relation:'in',label:'小熊在盒子里面'},
+    ], 2, 'in 表示在物体里面，小熊在盒子里。', 'word-position-picture-bear-in-box'),
+    picture('The apple is under the chair.', [
+      {object:'apple',place:'chair',relation:'under',label:'苹果在椅子下面'},
+      {object:'apple',place:'chair',relation:'on',label:'苹果在椅子上面'},
+      {object:'apple',place:'basket',relation:'in',label:'苹果在篮子里面'},
+    ], 0, 'under 表示在物体下面，苹果在椅子下面。', 'word-position-picture-apple-under-chair'),
     position('The ball is ___ the table.', {object:'ball',place:'table',relation:'under',label:'球在桌子下面的地面上'}, ['in','on','under'], '球在桌子下面，用 under。'),
     position('The apple is ___ the book.', {object:'apple',place:'book',relation:'on',label:'苹果放在书本上面'}, ['on','under','in'], '苹果在书本上面，用 on。'),
     position('The ball is ___ the box.', {object:'ball',place:'box',relation:'in',label:'球在打开的盒子里面'}, ['under','on','in'], '球在盒子里面，用 in。'),
     position('The teddy bear is ___ the chair.', {object:'bear',place:'chair',relation:'on',label:'小熊坐在椅子座面上'}, ['under','on','in'], '小熊坐在椅子上，用 on。'),
     position('The teddy bear is ___ the table.', {object:'bear',place:'table',relation:'under',label:'小熊坐在桌子下面的地面上'}, ['on','under','in'], '小熊在桌子下面，用 under。'),
     position('The apple is ___ the basket.', {object:'apple',place:'basket',relation:'in',label:'苹果放在篮子里面'}, ['in','under','on'], '苹果在篮子里面，用 in。'),
-    picture('The ball is on the table.', [
-      {object:'ball',place:'table',relation:'under',label:'球在桌子下面'},
-      {object:'ball',place:'table',relation:'on',label:'球在桌子上面'},
-      {object:'ball',place:'box',relation:'in',label:'球在盒子里面'},
-    ], 1, 'on 表示在物体上面，球在桌面上。'),
-    picture('The teddy bear is in the box.', [
-      {object:'bear',place:'chair',relation:'on',label:'小熊在椅子上面'},
-      {object:'bear',place:'table',relation:'under',label:'小熊在桌子下面'},
-      {object:'bear',place:'box',relation:'in',label:'小熊在盒子里面'},
-    ], 2, 'in 表示在物体里面，小熊在盒子里。'),
-    picture('The apple is under the chair.', [
-      {object:'apple',place:'chair',relation:'under',label:'苹果在椅子下面'},
-      {object:'apple',place:'chair',relation:'on',label:'苹果在椅子上面'},
-      {object:'apple',place:'basket',relation:'in',label:'苹果在篮子里面'},
-    ], 0, 'under 表示在物体下面，苹果在椅子下面。'),
     listenPicture('The teddy bear is under the chair.', 6, 'under 表示在物体下面，小熊在椅子下面。', 0),
     listenPicture('The doll is on the table.', 7, 'on 表示在物体上面，洋娃娃在桌子上面。', 6),
     listenPicture('The car is in the box.', 8, 'in 表示在物体里面，小汽车在箱子里。', 4),
