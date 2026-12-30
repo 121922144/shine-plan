@@ -40,7 +40,12 @@ function label(value: boolean | undefined) { return value === true ? 'True · �
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
-  const wordSwipe = useRef<{x:number;y:number}|null>(null)
+  const wordSwipe = useRef<{x:number;y:number;axis?:'x'|'y'}|null>(null)
+  const wordSwipeTrack = useRef<HTMLDivElement>(null)
+  const wordSwipeAnimation = useRef<Animation|null>(null)
+  const wordSwipeBusy = useRef(false)
+  const wordSwipeFrame = useRef(0)
+  useEffect(()=>()=>{wordSwipeAnimation.current?.cancel();cancelAnimationFrame(wordSwipeFrame.current)},[])
   const wordSuppressClick = useRef(false)
   const key = storageKey(accountId)
   const [state, setState] = useState<ListeningState>(() => readListening(key))
@@ -217,9 +222,33 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     return !!wordMatching && wordMatching.words.every((_, i) => !!wordMatching.scenes[wordPractice.matches?.[i] ?? -1])
   }
   const allWordAnswered = wordTotal > 0 && Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).every(Boolean)
-  const goWord = (index: number) => {
+  const goWord = (index: number, animated = false) => {
     if (wordPractice.kind !== 'quiz' || index < 0 || index >= wordTotal || index === wordPractice.index) return
     player.stop()
+    const track = wordSwipeTrack.current
+    wordSwipeAnimation.current?.cancel()
+    if (animated && track && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof track.animate==='function') {
+      const direction=index>wordPractice.index?1:-1
+      wordSwipeBusy.current=true
+      const animation=track.animate([{transform:track.style.transform||'translateX(0)'},{transform:`translateX(${-direction*100}%)`,opacity:.45}],{duration:150,easing:'ease-out',fill:'forwards'})
+      wordSwipeAnimation.current=animation
+      animation.onfinish=()=>{
+        track.style.transform=''
+        animation.cancel()
+        setWordPractice(current=>current.kind==='quiz'?{...current,index}:current)
+        scrollTop()
+        wordSwipeFrame.current=requestAnimationFrame(()=>{
+          if(!track.isConnected){wordSwipeBusy.current=false;return}
+          const incoming=track.animate([{transform:`translateX(${direction*35}%)`,opacity:.45},{transform:'translateX(0)',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.75,.25,1)'})
+          wordSwipeAnimation.current=incoming
+          incoming.onfinish=()=>{wordSwipeBusy.current=false}
+          incoming.oncancel=()=>{wordSwipeBusy.current=false}
+        })
+      }
+      animation.oncancel=()=>{wordSwipeBusy.current=false}
+      return
+    }
+    if(track)track.style.transform=''
     setWordPractice(current => current.kind === 'quiz' ? {...current,index} : current)
     scrollTop()
   }
@@ -237,9 +266,9 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
       </div>}
       {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
-        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress">{wordPractice.kind === 'quiz' ? (wordPractice.index + 1) + ' / ' + wordTotal : wordScore + ' / ' + wordTotal}</span></header>
+        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
         {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
-          <div className="word-progress-caption"><span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span><span>左右滑动切换</span></div>
+          <div className="word-progress-caption"><span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span></div>
           <div className="word-progress-grid" role="group" aria-label="题目进度">
             {Array.from({length:wordTotal}, (_, i) => <button key={i} type="button" className={['word-progress-dot',wordAnswered(i)?'answered':'',wordPractice.index===i?'current':''].filter(Boolean).join(' ')} aria-current={wordPractice.index===i?'step':undefined} aria-label={`第 ${i+1} 题，${wordAnswered(i)?'已完成':'未完成'}`} onClick={()=>goWord(i)}>{i+1}</button>)}
           </div>
@@ -247,19 +276,38 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
           onTouchStart={event=>{
             wordSuppressClick.current=false
-            if(wordPractice.kind!=='quiz'||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
+            if(wordPractice.kind!=='quiz'||wordSwipeBusy.current||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
+            wordSwipeAnimation.current?.cancel()
             const t=event.touches[0];wordSwipe.current={x:t.clientX,y:t.clientY}
           }}
-          onTouchCancel={()=>{wordSwipe.current=null}}
+          onTouchMove={event=>{
+            const start=wordSwipe.current,track=wordSwipeTrack.current
+            if(!start||!track||wordPractice.kind!=='quiz'||event.touches.length!==1)return
+            const t=event.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y
+            if(!start.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10) {
+              if(Math.abs(dx)>Math.abs(dy)*1.8)start.axis='x'
+              else if(Math.abs(dy)>Math.abs(dx))start.axis='y'
+            }
+            if(start.axis!=='x')return
+            const edge=(dx>0&&wordPractice.index===0)||(dx<0&&wordPractice.index===wordTotal-1)
+            track.style.transform=`translateX(${dx*(edge ? .18 : .72)}px)`
+          }}
+          onTouchCancel={()=>{wordSwipe.current=null;const track=wordSwipeTrack.current;if(track){track.style.transform=''}}}
           onTouchEnd={event=>{
             const start=wordSwipe.current;wordSwipe.current=null
+            const track=wordSwipeTrack.current
             if(!start||wordPractice.kind!=='quiz'||!event.changedTouches.length)return
             const t=event.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y
-            if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return
-            wordSuppressClick.current=true
-            goWord(wordPractice.index+(dx<0?1:-1))
+            const next=wordPractice.index+(dx<0?1:-1)
+            if(start.axis==='x')wordSuppressClick.current=true
+            if(start.axis==='x'&&Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*1.8&&next>=0&&next<wordTotal){goWord(next,true);return}
+            if(track&&track.style.transform){
+              const from=track.style.transform;track.style.transform=''
+              if(typeof track.animate==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)wordSwipeAnimation.current=track.animate([{transform:from},{transform:'translateX(0)'}],{duration:200,easing:'ease-out'})
+            }
           }}
           onClickCapture={event=>{if(wordSuppressClick.current){wordSuppressClick.current=false;event.preventDefault();event.stopPropagation()}}}>
+          <div ref={wordSwipeTrack} className={wordPractice.kind==='quiz'?'word-swipe-track':undefined}>
         {wordPractice.kind === 'quiz' && isMatchingQuestion && wordMatching ? <>
           <div className="word-practice-heading"><h2>位置词连线</h2><p>把单词和对应的图片连起来</p></div>
           <article className="word-quiz-card word-match-card">
@@ -269,7 +317,17 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <div className="word-practice-heading"><h2>{wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
           {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
-            {wordQuestion.listenOnly ? <><div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:12,marginBottom:12}}><AudioButton player={player} id={`word-position-q${wordPractice.index+1}`} content={wordQuestion.prompt} label="播放句子" primary/><strong>点击播放句子</strong></div><AudioError player={player} id={`word-position-q${wordPractice.index+1}`}/></> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
+            {wordQuestion.listenOnly ? <>
+              <div className="word-listening-controls">
+                {[{label:'播放句子',speed:1,suffix:''},{label:'慢速播放',speed:.8,suffix:'-slow'}].map(mode=>{
+                  const id=`word-position-q${wordPractice.index+1}${mode.suffix}`
+                  const status=player.active===id?player.status:'idle'
+                  const Icon=status==='loading'?LoaderCircle:status==='playing'?Pause:Play
+                  return <button key={mode.label} type="button" className="word-listening-mode" data-audio-state={status} aria-busy={status==='loading'} onClick={()=>player.play(id,wordQuestion.prompt,mode.speed)}><Icon aria-hidden="true"/><span>{mode.label}</span></button>
+                })}
+              </div>
+              <AudioError player={player} id={`word-position-q${wordPractice.index+1}`}/><AudioError player={player} id={`word-position-q${wordPractice.index+1}-slow`}/>
+            </> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
             <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
               {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[wordPractice.index] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz') return current; const answers = [...current.answers]; answers[current.index] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
             </div>
@@ -315,6 +373,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             <p className="word-quiz-feedback">正确配对：{wordMatching.words.map(word=>word+' — '+wordMatching.scenes.find(scene=>scene.relation===word)?.label).join('；')}</p>
           </article>}
         </> : null}
+          </div>
         </div>
         {wordPractice.kind==='quiz' && <div className="word-swipe-footer">
           <button type="button" className="word-quiz-prev" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}>‹</button>
