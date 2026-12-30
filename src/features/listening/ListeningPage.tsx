@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
 import { useSpeechPlayer } from './speech'
@@ -43,7 +43,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
   const wordSwipe = useRef<{x:number;y:number;axis?:'x'|'y'}|null>(null)
   const wordSwipeTrack = useRef<HTMLDivElement>(null)
-  const currentWordDot = useRef<HTMLButtonElement | null>(null)
   const wordSwipeAnimation = useRef<Animation|null>(null)
   const wordSwipeBusy = useRef(false)
   useEffect(()=>()=>{wordSwipeAnimation.current?.cancel()},[])
@@ -221,7 +220,6 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     return !!wordMatching && wordMatching.words.every((_, i) => !!wordMatching.scenes[wordPractice.matches?.[i] ?? -1])
   }
   const allWordAnswered = wordTotal > 0 && Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).every(Boolean)
-  useEffect(()=>{currentWordDot.current?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})},[wordPractice.kind==='quiz'?wordPractice.index:-1])
   const goWord = (index: number, animated = true) => {
     if (wordPractice.kind !== 'quiz' || wordSwipeBusy.current || index < 0 || index >= wordTotal || index === wordPractice.index) return
     player.stop()
@@ -316,13 +314,25 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
         <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
         {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
-          <div className="word-progress-caption"><span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span></div>
-          <div className="word-train-nav" role="group" aria-label="题目切换">
-            <button type="button" className="word-train-arrow" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}><ChevronLeft aria-hidden="true"/></button>
-            <div className="word-train-track" role="group" aria-label="选择题目">
-              {Array.from({length:wordTotal}, (_, i) => <button ref={wordPractice.index===i?currentWordDot:undefined} key={i} type="button" className={['word-progress-dot',wordAnswered(i)?'answered':'',wordPractice.index===i?'current':''].filter(Boolean).join(' ')} aria-current={wordPractice.index===i?'step':undefined} aria-label={`第 ${i+1} 题，${wordAnswered(i)?'已完成':'未完成'}`} onClick={()=>goWord(i)}><span className="word-train-number">{i+1}</span>{wordAnswered(i) && <span className="word-done-mark" aria-hidden="true"><Check/></span>}</button>)}
+          <div className="word-progress-caption">
+            <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
+            <div className="word-progress-actions" role="group" aria-label="题目切换">
+              <button type="button" className="word-progress-arrow" disabled={wordPractice.index===0} aria-label="上一题" onClick={()=>goWord(wordPractice.index-1)}><ChevronLeft aria-hidden="true"/></button>
+              <button type="button" className="word-progress-arrow" disabled={wordPractice.index===wordTotal-1} aria-label="下一题" onClick={()=>goWord(wordPractice.index+1)}><ChevronRight aria-hidden="true"/></button>
             </div>
-            <button type="button" className="word-train-arrow" disabled={wordPractice.index===wordTotal-1} aria-label="下一题" onClick={()=>goWord(wordPractice.index+1)}><ChevronRight aria-hidden="true"/></button>
+          </div>
+          <div className="word-capsule-grid" role="group" aria-label="选择题目">
+            <span className="word-capsule-star" aria-hidden="true" style={{
+              left:`calc(${(wordPractice.index % 7 + .5) / 7 * 100}% + ${(wordPractice.index % 7 - 3) / 7 * 6}px)`,
+              top:`calc(${Math.floor(wordPractice.index / 7)} * (var(--word-capsule-height) + var(--word-capsule-row-gap)))`
+            }}><Star fill="currentColor" strokeWidth={1.5}/></span>
+            {Array.from({length:wordTotal}, (_, i) => {
+              const answered = wordAnswered(i)
+              const current = wordPractice.index === i
+              return <button key={i} type="button" className={['word-capsule-step',answered?'answered':'',current?'current':''].filter(Boolean).join(' ')} aria-current={current?'step':undefined} aria-label={`第 ${i+1} 题，${answered?'已完成':'未完成'}`} title={`第 ${i+1} 题`} onClick={()=>goWord(i)}>
+                {answered && <Check aria-hidden="true"/>}
+              </button>
+            })}
           </div>
         </div>}
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
