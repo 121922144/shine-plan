@@ -193,12 +193,32 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
     "file": "word-ownership-q4-answer-2c0e300e373d.mp3"
   },
   "word-ownership-q5": {
-    "text": "This is her bag.",
-    "file": "word-ownership-q5-47f9e276e2b9.mp3"
+    "text": "Look at the cat. blank tail is long.",
+    "file": "word-ownership-q5-4d03c8e2110c.mp3"
   },
   "word-ownership-q5-answer": {
+    "text": "Look at the cat. its tail is long.",
+    "file": "word-ownership-q5-answer-301ff3f4ece0.mp3"
+  },
+  "word-vocab-its": {
+    "text": "its",
+    "file": "word-vocab-its-34f06d8e0c08.mp3"
+  },
+  "word-ownership-q6": {
+    "text": "This is a dog. blank ears are big.",
+    "file": "word-ownership-q6-97438b2e8638.mp3"
+  },
+  "word-ownership-q6-answer": {
+    "text": "This is a dog. its ears are big.",
+    "file": "word-ownership-q6-answer-c1a4230eca59.mp3"
+  },
+  "word-ownership-q7": {
     "text": "This is her bag.",
-    "file": "word-ownership-q5-answer-47f9e276e2b9.mp3"
+    "file": "word-ownership-q7-47f9e276e2b9.mp3"
+  },
+  "word-ownership-q7-answer": {
+    "text": "This is her bag.",
+    "file": "word-ownership-q7-answer-47f9e276e2b9.mp3"
   },
   "word-vocab-andy": {
     "text": "andy",
@@ -208,44 +228,52 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
     "text": "amy",
     "file": "word-vocab-amy-2ea1926c109a.mp3"
   },
-  "word-ownership-q6": {
-    "text": "This is his pencil.",
-    "file": "word-ownership-q6-fc152889ae10.mp3"
-  },
-  "word-ownership-q6-answer": {
-    "text": "This is his pencil.",
-    "file": "word-ownership-q6-answer-fc152889ae10.mp3"
-  },
-  "word-ownership-q7": {
-    "text": "This is my toy car.",
-    "file": "word-ownership-q7-a61b1069c47a.mp3"
-  },
-  "word-ownership-q7-answer": {
-    "text": "This is my toy car.",
-    "file": "word-ownership-q7-answer-a61b1069c47a.mp3"
-  },
   "word-ownership-q8": {
-    "text": "Andy: This is my pencil. Amy: Yes, it is blank pencil.",
-    "file": "word-ownership-q8-8b0ea9e16de5.mp3"
+    "text": "This is his pencil.",
+    "file": "word-ownership-q8-fc152889ae10.mp3"
   },
   "word-ownership-q8-answer": {
-    "text": "Andy: This is my pencil. Amy: Yes, it is your pencil.",
-    "file": "word-ownership-q8-answer-8706f40e3273.mp3"
+    "text": "This is his pencil.",
+    "file": "word-ownership-q8-answer-fc152889ae10.mp3"
   },
   "word-ownership-q9": {
-    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is blank bag.",
-    "file": "word-ownership-q9-ef484d4d74e2.mp3"
+    "text": "This is my toy car.",
+    "file": "word-ownership-q9-a61b1069c47a.mp3"
   },
   "word-ownership-q9-answer": {
-    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is my bag.",
-    "file": "word-ownership-q9-answer-55aa10fd5709.mp3"
+    "text": "This is my toy car.",
+    "file": "word-ownership-q9-answer-a61b1069c47a.mp3"
   },
   "word-ownership-q10": {
-    "text": "Amy: Ben has a blue ball. Andy: I like blank ball.",
-    "file": "word-ownership-q10-665a07a93f87.mp3"
+    "text": "Andy: This is my pencil. Amy: Yes, it is blank pencil.",
+    "file": "word-ownership-q10-8b0ea9e16de5.mp3"
   },
   "word-ownership-q10-answer": {
+    "text": "Andy: This is my pencil. Amy: Yes, it is your pencil.",
+    "file": "word-ownership-q10-answer-8706f40e3273.mp3"
+  },
+  "word-ownership-q11": {
+    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is blank bag.",
+    "file": "word-ownership-q11-ef484d4d74e2.mp3"
+  },
+  "word-ownership-q11-answer": {
+    "text": "Andy: Is this your bag, Amy? Amy: Yes, it is my bag.",
+    "file": "word-ownership-q11-answer-55aa10fd5709.mp3"
+  },
+  "word-ownership-q12": {
+    "text": "Andy: Look at the rabbit! Amy: blank nose is pink.",
+    "file": "word-ownership-q12-ec1df4b004bd.mp3"
+  },
+  "word-ownership-q12-answer": {
+    "text": "Andy: Look at the rabbit! Amy: its nose is pink.",
+    "file": "word-ownership-q12-answer-6ce6579a0627.mp3"
+  },
+  "word-ownership-q13": {
+    "text": "Amy: Ben has a blue ball. Andy: I like blank ball.",
+    "file": "word-ownership-q13-665a07a93f87.mp3"
+  },
+  "word-ownership-q13-answer": {
     "text": "Amy: Ben has a blue ball. Andy: I like his ball.",
-    "file": "word-ownership-q10-answer-6cddc30185d3.mp3"
+    "file": "word-ownership-q13-answer-6cddc30185d3.mp3"
   }
 }
