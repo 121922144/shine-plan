@@ -38,6 +38,19 @@ function AudioButton({ player, id, content, label, primary = false }: { player: 
 function AudioError({player,id}:{player:SpeechPlayer;id:string}) {
   return player.failedId===id && player.error ? <p role="alert" className="listening-error listening-audio-error">{player.error}</p> : null
 }
+function WordAudioControls({player,id,content,normalLabel='播放句子'}:{player:SpeechPlayer;id:string;content:string;normalLabel?:string}) {
+  return <>
+    <div className="word-listening-controls">
+      {[{label:normalLabel,speed:1,suffix:''},{label:'慢速播放',speed:.65,suffix:'-slow'}].map(mode=>{
+        const audioId=id+mode.suffix
+        const status=player.active===audioId?player.status:'idle'
+        const Icon=status==='loading'?LoaderCircle:status==='playing'?Pause:status==='paused'?Play:mode.speed===1?Volume2:Clock3
+        return <button key={mode.suffix} type="button" className={`word-listening-mode ${mode.speed===1?'word-listening-normal':'word-listening-slow'}`} data-audio-state={status} aria-busy={status==='loading'} aria-label={status==='playing'?'暂停'+mode.label:status==='paused'?'继续'+mode.label:mode.label} onClick={()=>player.play(audioId,content,mode.speed)}><span className="word-listening-icon"><Icon aria-hidden="true"/></span><span>{mode.label}</span></button>
+      })}
+    </div>
+    <AudioError player={player} id={id}/><AudioError player={player} id={id+'-slow'}/>
+  </>
+}
 function label(choices: MicroChoice[], value: number | boolean | undefined) { return typeof value === 'number' ? choices[value]?.label ?? '未作答' : '未作答' }
 function ListeningChoice({choice}:{choice:MicroChoice}) {
   return <span className="micro-choice-picture" aria-hidden="true">
@@ -72,7 +85,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   useEffect(() => {
     if (!isVisible || !wordAudioGroup) return
     const practice = WORD_PRACTICES.find(item => item.id === wordAudioGroup)
-    const ids = practice?.questions.flatMap((question, index) => question.listenOnly ? [`word-${wordAudioGroup}-q${index + 1}`, `word-${wordAudioGroup}-q${index + 1}-slow`] : (question.questionWord && !question.context) ? [`word-${wordAudioGroup}-q${index + 1}`] : []) ?? []
+    const ids = practice?.questions.flatMap((question, index) => question.listenOnly || (question.questionWord && !question.context) ? [`word-${wordAudioGroup}-q${index + 1}`, `word-${wordAudioGroup}-q${index + 1}-slow`] : []) ?? []
     return preloadAudio('word-'+wordAudioGroup, ids)
   }, [isVisible, wordAudioGroup, preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
@@ -293,17 +306,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <div className="word-practice-heading"><h2>{wordQuestion.questionWord ? (wordQuestion.context ? '根据回答选择疑问词' : '听懂疑问词') : wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.questionWord ? (wordQuestion.context ? '读问句和回答，选择合适的单词' : '听一听，选出正确的意思') : wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
           {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
-            {wordQuestion.listenOnly ? <>
-              <div className="word-listening-controls">
-                {[{label:'播放句子',speed:1,suffix:''},{label:'慢速播放',speed:.65,suffix:'-slow'}].map(mode=>{
-                  const id=`word-position-q${questionIndex+1}${mode.suffix}`
-                  const status=player.active===id?player.status:'idle'
-                  const Icon=status==='loading'?LoaderCircle:status==='playing'?Pause:status==='paused'?Play:mode.speed===1?Volume2:Clock3
-                  return <button key={mode.label} type="button" className={`word-listening-mode ${mode.speed===1?'word-listening-normal':'word-listening-slow'}`} data-audio-state={status} aria-busy={status==='loading'} aria-label={status==='playing'?'暂停'+mode.label:status==='paused'?'继续'+mode.label:mode.label} onClick={()=>player.play(id,wordQuestion.prompt,mode.speed)}><span className="word-listening-icon"><Icon aria-hidden="true"/></span><span>{mode.label}</span></button>
-                })}
-              </div>
-              <AudioError player={player} id={`word-position-q${questionIndex+1}`}/><AudioError player={player} id={`word-position-q${questionIndex+1}-slow`}/>
-            </> : wordQuestion.questionWord ? <div className="question-word-prompt"><h3 lang="en">{wordQuestion.prompt}</h3>{!wordQuestion.context && <><AudioButton player={player} id={`word-${activeWord.id}-q${questionIndex+1}`} content={wordQuestion.prompt} label="朗读题目"/><AudioError player={player} id={`word-${activeWord.id}-q${questionIndex+1}`}/></>}</div> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
+            {wordQuestion.listenOnly ? <WordAudioControls player={player} id={`word-${activeWord.id}-q${questionIndex+1}`} content={wordQuestion.prompt}/> : wordQuestion.questionWord ? <>
+              <div className="question-word-prompt"><h3 lang="en">{wordQuestion.prompt}</h3></div>
+              {!wordQuestion.context && <WordAudioControls player={player} id={`word-${activeWord.id}-q${questionIndex+1}`} content={wordQuestion.prompt} normalLabel={wordQuestion.prompt.trim().includes(' ') ? '播放句子' : '播放单词'}/>}
+            </> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
             <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.questionWord && !wordQuestion.context && wordQuestion.choices.some(choice=>choice.length>4) ? {gridTemplateColumns:'1fr'} : wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
               {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
             </div>
