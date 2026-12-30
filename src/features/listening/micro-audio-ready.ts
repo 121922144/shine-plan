@@ -1,6 +1,6 @@
 export const microAudioReady: Record<string, { file: string; text: string }> = {
   "micro-pencil": {
-    "file": "micro-pencil-clear-v1.mp3",
+    "file": "micro-pencil-roles-v2.mp3",
     "text": "Andy: Where is my pencil?\nAmy: It's under the table. It's green.\nAndy: Thank you!"
   },
   "micro-pencil-q1": {
@@ -100,7 +100,7 @@ export const microAudioReady: Record<string, { file: string; text: string }> = {
     "text": "Amy can swim."
   },
   "micro-apple": {
-    "file": "micro-apple-clear-v1.mp3",
+    "file": "micro-apple-roles-v2.mp3",
     "text": "Amy: Look at the apple!\nAndy: It's red.\nAmy: It's on the table."
   },
   "micro-apple-q1": {
