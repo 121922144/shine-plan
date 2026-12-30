@@ -98,11 +98,11 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
   },
   "word-position-q10": {
     "text": "The teddy bear is under the chair.",
-    "file": "word-position-q10-8db122af5275.mp3"
+    "file": "word-position-q10-8db122af5275-lead408.mp3"
   },
   "word-position-q10-answer": {
     "text": "The teddy bear is under the chair.",
-    "file": "word-position-q10-answer-8db122af5275.mp3"
+    "file": "word-position-q10-8db122af5275-lead408.mp3"
   },
   "word-vocab-d": {
     "text": "d",
@@ -130,19 +130,19 @@ export const wordAudioReady: Readonly<Record<string, {text:string;file:string}>>
   },
   "word-position-q11": {
     "text": "The doll is on the table.",
-    "file": "word-position-q11-1ee33d436f58.mp3"
+    "file": "word-position-q11-1ee33d436f58-lead408.mp3"
   },
   "word-position-q11-answer": {
     "text": "The doll is on the table.",
-    "file": "word-position-q11-answer-1ee33d436f58.mp3"
+    "file": "word-position-q11-1ee33d436f58-lead408.mp3"
   },
   "word-position-q12": {
     "text": "The car is in the box.",
-    "file": "word-position-q12-17e61a6ede80.mp3"
+    "file": "word-position-q12-17e61a6ede80-lead408.mp3"
   },
   "word-position-q12-answer": {
     "text": "The car is in the box.",
-    "file": "word-position-q12-answer-17e61a6ede80.mp3"
+    "file": "word-position-q12-17e61a6ede80-lead408.mp3"
   },
   "word-ownership-q1": {
     "text": "I am Amy. I have a bag. This is blank bag.",
