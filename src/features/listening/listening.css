@@ -919,3 +919,18 @@ button.word-match-picture { touch-action:none; }
 .word-owner-review > div { padding:8px; border:1px solid #dce8f0; border-radius:14px; text-align:center; background:#f7fbfd; }
 .word-owner-review small { color:#71869c; font-size:12px; }
 .word-owner-review .word-owner-picture { margin-top:4px; }
+
+/* Word practice: compact progress and swipe navigation */
+.word-progress-panel { display:grid; gap:8px; margin: 12px 0 18px; }
+.word-progress-caption { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#788b9b; }
+.word-progress-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.word-progress-dot { display:grid; place-items:center; min-height:32px; padding:0; border:1px solid #dbe5ea; border-radius:11px; background:#f5f8f9; color:#8796a3; font-size:13px; font-weight:700; }
+.word-progress-dot.answered { background:#e3f1e7; color:#4a805a; border-color:#b8d8c0; }
+.word-progress-dot.current { border:2px solid #64aaca; color:#27698c; box-shadow:0 0 0 2px #e4f2f8; }
+.word-progress-dot.current.answered { color:#4a805a; }
+.word-swipe-area { touch-action:pan-y; }
+.word-swipe-area .word-match-board { touch-action:none; }
+.word-swipe-footer { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; gap:10px; margin:14px 0 0; text-align:center; color:#788b9b; font-size:13px; }
+.word-swipe-footer .word-quiz-prev { min-height:36px; padding:0; font-size:25px; line-height:1; }
+.word-swipe-footer .word-quiz-prev:disabled { opacity:.35; }
+.word-swipe-submit { grid-column:1/-1; width:100%; margin-top:4px; }
