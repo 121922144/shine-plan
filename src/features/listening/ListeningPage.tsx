@@ -313,7 +313,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const wordQuestion = activeWord.questions[questionIndex]
     const isMatchingQuestion = Boolean(wordMatching) && questionIndex === activeWord.questions.length
     return isMatchingQuestion && wordMatching ? <>
-          <div className="word-practice-heading"><h2>{wordMatching.worksheet?'教材原图连线':'位置词连线'}</h2><p>{wordMatching.worksheet?'读卡片上的句子，与对应的小动物连线':'把单词和对应的图片连起来'}</p></div>
+          <div className="word-practice-heading"><h2>{wordMatching.colouring?'读单词涂颜色':wordMatching.worksheet?'教材原图连线':'位置词连线'}</h2><p>{wordMatching.colouring?'选择喜欢的颜色，按照 can → Here’s → my 找到爱心之路':wordMatching.worksheet?'读卡片上的句子，与对应的小动物连线':'把单词和对应的图片连起来'}</p></div>
           <article className="word-quiz-card word-match-card">
             <WordMatchingBoard question={wordMatching} matches={wordPractice.matches ?? []} onChange={matches=>setWordPractice(current=>current.kind==='quiz' && current.index===questionIndex ? {...current,matches} : current)}/>
           </article>
@@ -442,9 +442,9 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </article>
           })}
           {wordMatching && <article className="word-quiz-card word-review-card word-match-card">
-            <h3><span className={matchingCorrect(wordMatching,wordPractice.matches)?'word-review-correct':'word-review-wrong'}>{matchingCorrect(wordMatching,wordPractice.matches)?'✓':'✕'} {wordTotal}.</span> {wordMatching.worksheet?'教材原图连线':'位置词连线'}</h3>
+            <h3><span className={matchingCorrect(wordMatching,wordPractice.matches)?'word-review-correct':'word-review-wrong'}>{matchingCorrect(wordMatching,wordPractice.matches)?'✓':'✕'} {wordTotal}.</span> {wordMatching.colouring?'读单词涂颜色':wordMatching.worksheet?'教材原图连线':'位置词连线'}</h3>
             <WordMatchingBoard question={wordMatching} matches={wordPractice.matches ?? []} review/>
-            <p className="word-quiz-feedback">正确配对：{matchingPairs(wordMatching)}</p>
+            <p className="word-quiz-feedback">{wordMatching.colouring?(matchingCorrect(wordMatching,wordPractice.matches)?'成功找到爱心之路！':'从左上角 can 出发，按照 can → Here’s → my 循环选择相邻爱心，到达右下角。'):'正确配对：'+matchingPairs(wordMatching)}</p>
           </article>}
         </> : null}
           </div>
@@ -455,7 +455,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
       </section> : learningTab !== 'listening' ? <div className="word-practice-list">
-        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' || item.id === 'animals-unit6' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' || item.id === 'animals-unit6' || item.id === 'day8-colour' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}

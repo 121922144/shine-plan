@@ -6,12 +6,13 @@ export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
 export type WordContextArt = { kind:'scene'; scene:WordSceneSpec } | { kind:'person'; person:WordPerson } | { kind:'toy'; object:WordSceneSpec['object'] }
 export type WordQuestion = { audioKey?: string; questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
-export type WordMatching = { words: string[]; scenes: WordSceneSpec[]; worksheet?: {image:string; labels:string[]; answers:number[]} }
-export function matchingComplete(q:WordMatching,m:number[]=[]){return q.words.every((_,i)=>Number.isInteger(m[i])&&m[i]>=0&&m[i]<(q.worksheet?.labels.length??q.scenes.length)) && new Set(q.words.map((_,i)=>m[i])).size===q.words.length}
+export type WordMatching = { words: string[]; scenes: WordSceneSpec[]; worksheet?: {image:string; labels:string[]; answers:number[]}; colouring?: boolean }
+export function matchingComplete(q:WordMatching,m:number[]=[]){return q.colouring ? m.some(v=>v>0) : q.words.every((_,i)=>Number.isInteger(m[i])&&m[i]>=0&&m[i]<(q.worksheet?.labels.length??q.scenes.length)) && new Set(q.words.map((_,i)=>m[i])).size===q.words.length}
 export function matchingPairs(q:WordMatching){return q.words.map((w,i)=>w+' — '+(q.worksheet?q.worksheet.labels[q.worksheet.answers[i]]:q.scenes.find(s=>s.relation===w)?.label)).join('；')}
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
 export function matchingCorrect(question: WordMatching, matches: number[] = []) {
+  if(question.colouring) return colourPathCorrect(matches)
   return question.worksheet ? question.worksheet.answers.every((answer,i)=>matches[i]===answer) : question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
 }
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
@@ -44,7 +45,24 @@ function findOwner(prompt: string, object: WordObject, people: WordPerson[], cor
 function dialogue(turns: DialogueTurn[], choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt: turns.map(t=>t.speaker+': '+t.text).join(' '), dialogue: turns, choices, answer: choices.indexOf(correct), explanation }
 }
+export const colourRows=[['can','an','can',"Here's",'like'],["Here's",'the','my','do','my',"I'm"],['my',"Here's",'have','can','and'],['one','can','little','you',"Here's",'my']]
+export const colourCells=colourRows.flatMap((row,r)=>row.map((word,c)=>({word,r,c,x:(r%2===0?318:264)+c*109,y:773+r*80+(r>=2?10:0)})))
+export function colourPathCorrect(m:number[]){
+ const painted=colourCells.map((_,i)=>i).filter(i=>m[i]>0)
+ const order=['can',"Here's",'my']
+ if(!painted.includes(0)||!painted.includes(21)||painted.length<3)return false
+ function walk(i:number,seen:Set<number>):boolean{
+  if(i===21)return seen.size===painted.length
+  const a=colourCells[i]
+  for(const j of painted){if(seen.has(j))continue;const z=colourCells[j];if(z.word!==order[seen.size%3])continue
+   if(!((a.r===z.r&&Math.abs(a.c-z.c)===1)||(Math.abs(a.r-z.r)===1&&Math.abs(a.x-z.x)<60)))continue
+   const next=new Set(seen);next.add(j);if(walk(j,next))return true
+  }return false
+ }
+ return painted.every(i=>order.includes(colourCells[i].word))&&walk(0,new Set([0]))
+}
 export const HOMEWORK_PRACTICES: WordPractice[] = [
+  {id:'day8-colour',word:'Day 8 · Read and colour',group:'教材涂色',meaning:'第90页 · 单词迷宫',questions:[],matching:{words:colourCells.map(c=>c.word),scenes:[],colouring:true}},
   {id:'animals-unit6',word:'Animals · I can jump',group:'教材连线',meaning:'Unit 6 · 第85页',questions:[],matching:{words:['It is a lion. It can run.','It is a rabbit. It can run and jump.','It is a dog. It can run.','It is a kangaroo. It can jump.','It is an elephant. It can walk.'],scenes:[],worksheet:{image:'/assets/listening/worksheets/unit6-page85.jpeg',labels:['elephant','rabbit','dog','lion','kangaroo'],answers:[3,1,2,4,0]}}},
  ]
 export const WORD_PRACTICES: WordPractice[] = [
