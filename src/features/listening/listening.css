@@ -1092,24 +1092,22 @@ button.word-match-picture { touch-action:none; }
 }
 
 
-/* Compact segmented progress navigation with visible dash marks under each step. */
-.word-detail-page .word-train-track { gap:0; padding:3px 2px 7px; }
+/* Compact segmented progress navigation with clearly separated marks for each step. */
+.word-detail-page .word-train-track { gap:0; padding:3px 2px 8px; }
 .word-detail-page .word-train-track button.word-progress-dot {
   flex:0 0 38px; width:38px; height:36px; border-radius:13px;
 }
-.word-train-number {
-  width:34px; height:34px; border-radius:13px;
-}
+.word-train-number { width:34px; height:34px; border-radius:13px; }
 .word-detail-page .word-train-track button.word-progress-dot::after {
-  content:""; position:absolute; z-index:1; left:50%; bottom:-5px;
-  width:22px; height:4px; border-radius:999px; transform:translateX(-50%);
-  background:linear-gradient(to right,#d7e1e5 0 5px,transparent 5px 8px,#d7e1e5 8px 13px,transparent 13px 16px,#d7e1e5 16px 22px);
+  content:""; position:absolute; z-index:1; left:50%; bottom:-6px;
+  width:24px; height:4px; border-radius:999px; transform:translateX(-50%);
+  background:linear-gradient(to right,#d7e1e5 0 6px,transparent 6px 9px,#d7e1e5 9px 15px,transparent 15px 18px,#d7e1e5 18px 24px);
 }
 .word-detail-page .word-train-track button.word-progress-dot.answered::after {
-  background:linear-gradient(to right,#77b7d0 0 5px,transparent 5px 8px,#77b7d0 8px 13px,transparent 13px 16px,#77b7d0 16px 22px);
+  background:linear-gradient(to right,#77b7d0 0 6px,transparent 6px 9px,#77b7d0 9px 15px,transparent 15px 18px,#77b7d0 18px 24px);
 }
 .word-detail-page .word-train-track button.word-progress-dot.current::after {
-  background:linear-gradient(to right,#377e9f 0 5px,transparent 5px 8px,#377e9f 8px 13px,transparent 13px 16px,#377e9f 16px 22px);
+  background:linear-gradient(to right,#377e9f 0 6px,transparent 6px 9px,#377e9f 9px 15px,transparent 15px 18px,#377e9f 18px 24px);
 }
 .word-progress-connector { display:none; }
 .word-detail-page .word-train-track button.word-progress-dot.current .word-train-number {
@@ -1122,14 +1120,14 @@ button.word-match-picture { touch-action:none; }
 @media(max-width:360px) {
   .word-detail-page .word-train-track button.word-progress-dot { flex-basis:34px; width:34px; }
   .word-train-number { width:30px; height:32px; }
-  .word-detail-page .word-train-track button.word-progress-dot::after { width:20px; }
+  .word-detail-page .word-train-track button.word-progress-dot::after { width:21px; }
   .word-detail-page .word-train-track button.word-progress-dot.answered::after {
-    background:linear-gradient(to right,#77b7d0 0 4px,transparent 4px 7px,#77b7d0 7px 12px,transparent 12px 15px,#77b7d0 15px 20px);
+    background:linear-gradient(to right,#77b7d0 0 5px,transparent 5px 8px,#77b7d0 8px 13px,transparent 13px 16px,#77b7d0 16px 21px);
   }
   .word-detail-page .word-train-track button.word-progress-dot.current::after {
-    background:linear-gradient(to right,#377e9f 0 4px,transparent 4px 7px,#377e9f 7px 12px,transparent 12px 15px,#377e9f 15px 20px);
+    background:linear-gradient(to right,#377e9f 0 5px,transparent 5px 8px,#377e9f 8px 13px,transparent 13px 16px,#377e9f 16px 21px);
   }
   .word-detail-page .word-train-track button.word-progress-dot:not(.answered):not(.current)::after {
-    background:linear-gradient(to right,#d7e1e5 0 4px,transparent 4px 7px,#d7e1e5 7px 12px,transparent 12px 15px,#d7e1e5 15px 20px);
+    background:linear-gradient(to right,#d7e1e5 0 5px,transparent 5px 8px,#d7e1e5 8px 13px,transparent 13px 16px,#d7e1e5 16px 21px);
   }
 }
