@@ -44,8 +44,10 @@ function findOwner(prompt: string, object: WordObject, people: WordPerson[], cor
 function dialogue(turns: DialogueTurn[], choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt: turns.map(t=>t.speaker+': '+t.text).join(' '), dialogue: turns, choices, answer: choices.indexOf(correct), explanation }
 }
-export const WORD_PRACTICES: WordPractice[] = [
+export const HOMEWORK_PRACTICES: WordPractice[] = [
   {id:'animals-unit6',word:'Animals · I can jump',group:'教材连线',meaning:'Unit 6 · 第85页',questions:[],matching:{words:['It is a lion. It can run.','It is a rabbit. It can run and jump.','It is a dog. It can run.','It is a kangaroo. It can jump.','It is an elephant. It can walk.'],scenes:[],worksheet:{image:'/assets/listening/worksheets/unit6-page85.jpeg',labels:['elephant','rabbit','dog','lion','kangaroo'],answers:[3,1,2,4,0]}}},
+ ]
+export const WORD_PRACTICES: WordPractice[] = [
   {
   "id": "question-words",
   "word": "where / who / what",

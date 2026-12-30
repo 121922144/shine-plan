@@ -1,13 +1,13 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ClipboardList, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise, type MicroChoice } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
-import { WORD_PRACTICES, wordQuestionCount, matchingCorrect, matchingComplete, matchingPairs } from './word-bank'
+import { WORD_PRACTICES, HOMEWORK_PRACTICES, wordQuestionCount, matchingCorrect, matchingComplete, matchingPairs } from './word-bank'
 import { WordMatchingBoard } from './WordMatchingBoard'
 import { WordScene, WordToy } from './WordScene'
 import { PersonPortrait, OwnerPicture, DialogueBubbles } from './WordOwnershipScene'
@@ -72,7 +72,7 @@ function ListeningChoice({choice}:{choice:MicroChoice}) {
   </span>
 }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
-  const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
+  const [learningTab, setLearningTab] = useState<'listening' | 'words' | 'homework'>('listening')
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
   const wordSwipe = useRef<{x:number;y:number;axis?:'x'|'y'}|null>(null)
   const wordSwipeTrack = useRef<HTMLDivElement>(null)
@@ -242,11 +242,12 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
     </section>
   }
-  const activeWord = wordPractice.kind === 'list' ? null : WORD_PRACTICES.find(item => item.id === wordPractice.id) || null
+  const visiblePractices = learningTab === 'homework' ? HOMEWORK_PRACTICES : WORD_PRACTICES
+  const activeWord = wordPractice.kind === 'list' ? null : visiblePractices.find(item => item.id === wordPractice.id) || null
   const wordTotal = activeWord ? wordQuestionCount(activeWord) : 0
   const wordMatching = activeWord?.matching
   const wordScore = wordPractice.kind === 'done' && activeWord ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord.questions[index]?.answer ? 1 : 0), 0) + (wordMatching && matchingCorrect(wordMatching, wordPractice.matches) ? 1 : 0) : 0
-  const wordDetailOpen = learningTab === 'words' && wordPractice.kind !== 'list' && Boolean(activeWord)
+  const wordDetailOpen = learningTab !== 'listening' && wordPractice.kind !== 'list' && Boolean(activeWord)
   const wordAnswered = (index: number) => {
     if (wordPractice.kind !== 'quiz' || !activeWord) return false
     if (index < activeWord.questions.length) return wordPractice.answers[index] !== undefined
@@ -338,10 +339,11 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     <div className="listening-content">
       {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
         <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => { player.stop(); setLearningTab('listening'); setWordPractice({ kind: 'list' }) }}><Headphones aria-hidden="true"/>听力</button>
-        <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
+        <button type="button" aria-pressed={learningTab === 'words'} onClick={() => {player.stop();setWordPractice({kind:'list'});setLearningTab('words')}}><BookOpen aria-hidden="true"/>单词</button>
+        <button type="button" aria-pressed={learningTab === 'homework'} onClick={() => {player.stop();setWordPractice({kind:'list'});setLearningTab('homework')}}><ClipboardList aria-hidden="true"/>作业</button>
       </div>}
-      {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
-        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
+      {learningTab !== 'listening' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
+        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label={learningTab==='homework'?'返回作业列表':'返回单词列表'}><ArrowLeft aria-hidden="true" /></button><h1>{learningTab==='homework'?'作业练习':'单词练习'}</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
         {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
           <div className="word-progress-caption">
             <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
@@ -452,8 +454,8 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button>
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
-      </section> : learningTab === 'words' ? <div className="word-practice-list">
-        {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' || item.id === 'animals-unit6' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+      </section> : learningTab !== 'listening' ? <div className="word-practice-list">
+        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' || item.id === 'animals-unit6' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
