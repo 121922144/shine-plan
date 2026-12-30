@@ -13,17 +13,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install edge-tts
+      - run: pip install edge-tts imageio-ffmpeg
       - name: Generate comparison clips
         shell: bash
         run: |
           set -euo pipefail
           out=public/assets/listening/audio/position-voice-preview
           mkdir -p "$out"
+          ffmpeg_bin="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
           for voice in Aria Emma Ana; do
             python -m edge_tts --voice "en-US-${voice}Neural" --rate=-15% --text "The teddy bear is under the chair." --write-media "/tmp/${voice}.mp3"
-            ffmpeg -hide_banner -loglevel error -y -i "/tmp/${voice}.mp3" -af adelay=400:all=1 -codec:a libmp3lame -q:a 4 "$out/${voice}.mp3"
-            ffprobe -v error -show_entries format=duration -of csv=p=0 "$out/${voice}.mp3"
+            "$ffmpeg_bin" -hide_banner -loglevel error -y -i "/tmp/${voice}.mp3" -af adelay=400:all=1 -codec:a libmp3lame -q:a 4 "$out/${voice}.mp3"
+            "$ffmpeg_bin" -hide_banner -loglevel error -i "$out/${voice}.mp3" -f null -
           done
           cat > "$out/index.html" <<'EOF'
           <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>闪闪计划 · 音色试听</title><style>body{font:16px system-ui,sans-serif;background:#faf8f1;color:#34566b;max-width:480px;margin:auto;padding:24px}article{background:#fff;border:1px solid #dce5e8;border-radius:20px;margin:14px 0;padding:18px}audio{width:100%}h1{font-size:25px}h2{font-size:18px;margin-top:0}p{line-height:1.6}</style><h1>闪闪计划 · 音色试听</h1><p>The teddy bear is under the chair.</p><p>三种美式女声 · 85% 语速 · 400ms 前置静音</p><article><h2>01 · Aria</h2><audio controls preload="metadata" src="Aria.mp3"></audio></article><article><h2>02 · Emma</h2><audio controls preload="metadata" src="Emma.mp3"></audio></article><article><h2>03 · Ana</h2><audio controls preload="metadata" src="Ana.mp3"></audio></article><script>document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()}),true)</script></html>
@@ -38,4 +39,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add public/assets/listening/audio/position-voice-preview
           git commit -m "Add three position voice comparison samples" || exit 0
+          git pull --rebase origin feat/dismissal-reminders
           git push origin HEAD:feat/dismissal-reminders
