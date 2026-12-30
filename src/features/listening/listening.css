@@ -1064,3 +1064,22 @@ button.word-match-picture { touch-action:none; }
 }
 
 .word-detail-page .word-swipe-footer { margin-top:4px; min-height:18px; }
+
+/* Compact Level 1 picture choices with the existing soft blue practice palette. */
+.listening-card:not(:has(.listening-review)) { grid-template-columns:60px 42px minmax(0,1fr); }
+.listening-unit { font-size:12px; font-weight:500; }
+.listening-practice .micro-listening-options { gap:8px; }
+.listening-practice .micro-listening-options button { min-width:0; min-height:96px; padding:6px 3px; background:#f8fbfc; border-radius:16px; border:1px solid #d9e6eb; }
+.micro-choice-picture { width:100%; min-width:0; min-height:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.listening-practice .micro-listening-options button .micro-choice-picture svg { width:100%; height:84px; max-width:110px; stroke-width:initial; }
+.listening-practice .micro-listening-options button .micro-choice-picture .word-person-portrait { width:58px; height:58px; }
+.listening-practice .micro-listening-options button .micro-person-name { color:#285777; font-size:14px; font-weight:400; }
+.micro-color-chip { display:block; width:48px; height:48px; border-radius:50%; box-shadow:inset 0 3px 7px #ffffff70,0 3px 6px #37607819; }
+.micro-question-hint { color:#718da1; font-size:12px; }
+.micro-question-hint summary { cursor:pointer; }
+.micro-question-hint small { display:block; margin-top:4px; }
+.question-word-prompt { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.question-word-prompt h3 { white-space:pre-line; margin:0; }
+.question-word-review-audio { display:flex; align-items:center; gap:8px; }
+.question-word-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#cde8f8; color:#2586bb; font-size:25px; font-weight:600; }
+@media(max-width:365px) { .listening-card:not(:has(.listening-review)) { grid-template-columns:53px 36px minmax(0,1fr); } .listening-unit { font-size:11px; } }

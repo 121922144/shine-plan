@@ -1,5 +1,5 @@
 import { exerciseFor, exercises, type Exercise } from './bank'
-export type Answers = Record<string, boolean>
+export type Answers = Record<string, number | boolean>
 export type Attempt = { id: string; exerciseId: string; exerciseVersion: number; answers: Answers; completedAt: number; day: string; correctCount: number }
 export type ListeningState = { version: 1; attempts: Attempt[]; drafts: Record<string, Answers>; recommendation?: { day: string; exerciseId: string } }
 const empty = (): ListeningState => ({ version: 1, attempts: [], drafts: {} })

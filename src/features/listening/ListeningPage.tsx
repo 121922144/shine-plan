@@ -2,24 +2,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
-import { exercises, type Exercise } from './bank'
-import { completed, score, storageKey, readListening, type ListeningState, type Attempt, type Answers } from './state'
+import { exercises, type Exercise, type MicroChoice } from './bank'
+import { completed, score, storageKey, readListening, type ListeningState, type Attempt } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 import { WORD_PRACTICES, wordQuestionCount, matchingCorrect } from './word-bank'
 import { WordMatchingBoard } from './WordMatchingBoard'
-import { WordScene } from './WordScene'
+import { WordScene, WordToy } from './WordScene'
 import { PersonPortrait, OwnerPicture, DialogueBubbles } from './WordOwnershipScene'
 
 const WORD_POSITION_ICON = 'data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABwFQCdASpgAGAAPtFep06oJSMiKBHNCQAaCWYAwcTMynFN0LQobgDzAecvpqplcjYVlc3JvGfZguvBYRbGLPernDlkhwDa+FCHJ+ZhB5gy/6FxphhkfJsS88RTZQ4NwersRa/bcmY1SOQMmC8WFhTPWG9OInvZv0tJZxtUT3gG/+R83Q7HC6CnyqrCqCANZSHYl/4ZZjr3fl1jvjZTy0OLd8YdsvM73kvP6v/uGdQk4HaCZeAA/voTijtFc8Tjzx+M4Qaw4JuPic0HLbXWTctkjLqLIY0NTy/nsGWY75vmsmrcCBzuiqFLl20vxfG7prEMS2XYZUiARkpVmGiFOxtjTvViSS9xmljvRtngsUFWTvHHLyIeVev5f/zV+KxTPdYwbJxl/jmfgIPaJx83jOAclJNj3s8E6UkoH8+uFfzv/2vj6B0Muma2/Fc8QZgYj7cZl39PbCm9HRx6RMHb5QyoDP4L2T+f2WNXIYNImbfmR8gX20IjJNVRWoev1AnizogPRWrJvzqkwgYts4clBNjkyBWCc13T8NKnLtwfGbF6KmogH0slfhPKGWDL9Z6QAYESv6j7UAnlXZe/dHS/r8hA5ibvwVMpiBYeKqB2JPxm/u8aLnhpjf7tRWm5YmOyY/hJPBfM7DK1DBYSulQiUWyT5kvf30d0QM9N4NYu9Uy11RTxJ3T2nW/HF5UyJJLYXp8342aSXvMYkpFU5PD5Fq5/Gzi2vydqGNRGsXGGosEd5C6wapkVIzMbUBEuTQ009z8f2YHaZnvmfl3EK+a0vpHRCr8pfBmbh9Ky4BelEtaN+zgsV2bH/ixApHL/Zb5kjzryW6NUOGePNGDU/HpBzaNKXLNeSGmctNo9I9DBuctbwWu92YA2OogxuxSFfXmztrztqziAfr//BggE9U/jw+8ih1oqfwz+7iZCyLKtD3Dy6eSu7B5FKMM94NYRcfWwI6bz0QsMwPUY8XMRF9Z9XJPN3AikgHFNGOGiLekmSoJJHsV9KfQAAA=='
 const WORD_PEOPLE_ICON = 'data:image/webp;base64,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'
 const RESULT_BANNER_SRC = '/assets/listening/result-english-treehouse.webp'
 const showPreviewPassage = import.meta.env.VITE_SHOW_LISTENING_PASSAGE === true
-const activeExercises = exercises.filter(e => e.id === 'u5-amy-01' || /^all-pilot-0[1-6]$/.test(e.id))
+const activeExercises = exercises
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 type WordPracticeScreen = { kind: 'list' } | { kind: 'quiz'; id: string; index: number; answers: number[]; matches?: number[] } | { kind: 'done'; id: string; answers: number[]; matches?: number[] }
-function exerciseBadge(e: Exercise) { return `No.${activeExercises.findIndex(item=>item.id===e.id)+1}` }
+function exerciseBadge(e: Exercise) { return `Level ${e.level}` }
 function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
 function scrollPracticeTo(target: HTMLElement | null) {
   const container = document.querySelector<HTMLElement>('.phone-frame > .page-content')
@@ -37,7 +37,12 @@ function AudioButton({ player, id, content, label, primary = false }: { player: 
 function AudioError({player,id}:{player:SpeechPlayer;id:string}) {
   return player.failedId===id && player.error ? <p role="alert" className="listening-error listening-audio-error">{player.error}</p> : null
 }
-function label(value: boolean | undefined) { return value === true ? 'True · 正确' : value === false ? 'False · 错误' : '未作答' }
+function label(choices: MicroChoice[], value: number | boolean | undefined) { return typeof value === 'number' ? choices[value]?.label ?? '未作答' : '未作答' }
+function ListeningChoice({choice}:{choice:MicroChoice}) {
+  return <span className="micro-choice-picture" aria-hidden="true">
+    {choice.kind==='scene' ? <WordScene scene={choice.scene} compact/> : choice.kind==='toy' ? <WordToy object={choice.object}/> : choice.kind==='color' ? <span className="micro-color-chip" style={{backgroundColor:choice.color}}/> : <><PersonPortrait person={choice.person}/><span className="micro-person-name">{choice.person}</span></>}
+  </span>
+}
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
   const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
@@ -64,10 +69,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   // Depend on the practice ID rather than the answer/index to retain the cache.
   const wordAudioGroup = learningTab === 'words' && wordPractice.kind !== 'list' ? wordPractice.id : null
   useEffect(() => {
-    if (!isVisible || wordAudioGroup !== 'position') return
+    if (!isVisible || !wordAudioGroup) return
     const practice = WORD_PRACTICES.find(item => item.id === wordAudioGroup)
-    const ids = practice?.questions.flatMap((question, index) => question.listenOnly ? [`word-position-q${index + 1}`] : []) ?? []
-    return preloadAudio('word-position', ids)
+    const ids = practice?.questions.flatMap((question, index) => question.listenOnly || (question.questionWord && !question.context) ? [`word-${wordAudioGroup}-q${index + 1}`] : []) ?? []
+    return preloadAudio('word-'+wordAudioGroup, ids)
   }, [isVisible, wordAudioGroup, preloadAudio])
   const resultBannerPreload = useRef<HTMLImageElement | null>(null)
   // Warm the result artwork while the child is answering, not after submission.
@@ -124,14 +129,14 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   }
   const visible = activeExercises
   if (screen.kind === 'practice') {
-    const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='boolean').length
+    const e=screen.exercise, answers=state.drafts[e.id] || {}, count=e.questions.filter(q=>typeof answers[q.id]==='number').length
     const goToQuestion = (index: number) => {
       const question = e.questions[index]
       if (!question) return
       setFocusedQuestion(index)
       scrollPracticeTo(document.getElementById(question.id))
     }
-    const choose = (id: string, value: boolean) => {
+    const choose = (id: string, value: number) => {
       const index = e.questions.findIndex(q => q.id === id)
       if (index < 0) return
       const nextAnswers = { ...answers, [id]: value }
@@ -140,7 +145,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         goToQuestion(index + 1)
       } else {
         setFocusedQuestion(index)
-        if (e.questions.every(q => typeof nextAnswers[q.id] === 'boolean')) {
+        if (e.questions.every(q => typeof nextAnswers[q.id] === 'number')) {
           scrollPracticeTo(document.querySelector<HTMLElement>('.listening-practice > .listening-primary'))
         }
       }
@@ -160,15 +165,15 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <header className="listening-subhead"><button type="button" className="app-back-button" onClick={back} aria-label="返回练习列表"><ArrowLeft /></button><h1>听力练习</h1><span className="listening-practice-progress">{count} / {e.questions.length}</span></header>
         <div className="listening-practice-title" data-long-title={e.title.length > 16}><small>{exerciseBadge(e)}</small><h2 title={e.title}>{e.title}</h2></div>
         <div className="listening-player">
-          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听短文，判断对错</strong>{player.active===e.id&&<small>{player.status==='loading'?'正在加载…':player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
-          <AudioButton player={player} id={e.id} content={e.passage} label="播放短文" primary />
-          <button type="button" className="listening-icon-button" aria-disabled={player.active===e.id&&player.status==='loading'} onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放短文"><RotateCcw /></button>
+          <img className="listening-art listening-headphones" src="/assets/listening/headphones.webp" alt="" width={126} height={126}/><div className="listening-player-copy"><strong>听情境，选图片</strong>{player.active===e.id&&<small>{player.status==='loading'?'正在加载…':player.status==='paused'?'已暂停':'正在播放…'}</small>}</div>
+          <AudioButton player={player} id={e.id} content={e.passage} label="播放情境" primary />
+          <button type="button" className="listening-icon-button" aria-disabled={player.active===e.id&&player.status==='loading'} onClick={()=>player.replay(e.id,e.passage)} aria-label="重新播放情境"><RotateCcw /></button>
           <div className="listening-audio-options"><button type="button" aria-pressed={player.rate===0.75} onClick={()=>player.setRate(0.75)}>慢速</button><button type="button" aria-pressed={player.rate===1} onClick={()=>player.setRate(1)}>标准</button>
           </div>
         </div>
         </div>
         <AudioError player={player} id={e.id}/>
-        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='boolean'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}{showPreviewPassage&&<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>}</div>
+        <div className="listening-question-nav">{e.questions.map((q,i)=><button key={q.id} type="button" aria-label={'第'+(i+1)+'题'} className={[typeof answers[q.id]==='number'?'answered':'',focusedQuestion===i?'focused':''].filter(Boolean).join(' ')} aria-current={focusedQuestion===i?'step':undefined} onClick={()=>goToQuestion(i)}>{i+1}</button>)}{showPreviewPassage&&<button type="button" className="listening-passage-toggle" aria-expanded={showPassage} aria-controls="listening-preview-passage" onClick={()=>setShowPassage(v=>!v)}>{showPassage?'隐藏原文':'显示原文'}</button>}</div>
       </div>
       {/* Temporary preview-only aid for comparing external TTS voices. */}
       {showPreviewPassage&&showPassage&&<div className="listening-passage-preview" id="listening-preview-passage">
@@ -179,10 +184,10 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <header><span className="listening-question-badge">第 {i+1} 题</span><AudioButton player={player} id={q.id} content={q.statement} label={'朗读第'+(i+1)+'题'}/></header>
         <AudioError player={player} id={q.id}/>
         <div className="listening-question-body">
-          <div className="listening-question-text"><p lang="en">{q.statement}</p>{q.notes?.length ? <small>{q.notes.map(n=>n.word+'（'+n.meaning+'）').join(' · ')}</small> : null}</div>
+          <div className="listening-question-text"><p lang="en">{q.statement}</p><details className="micro-question-hint"><summary>题目提示</summary><small>{q.meaning}</small></details></div>
           <span className="listening-question-decoration" aria-hidden="true" />
         </div>
-        <div className="listening-options">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={answers[q.id]===v} onClick={()=>choose(q.id,v)}>{v?<Check/>:<X/>}<strong>{v?'True':'False'}</strong><span>{v?'正确':'错误'}</span></button>)}</div>
+        <div className="listening-options micro-listening-options" style={{gridTemplateColumns:`repeat(${q.choices.length},minmax(0,1fr))`}}>{q.choices.map((choice,index)=><button type="button" key={index} aria-label={choice.label} aria-pressed={answers[q.id]===index} onClick={()=>choose(q.id,index)}><ListeningChoice choice={choice}/></button>)}</div>
       </article>)}</div>
       <button className="listening-primary" type="button" disabled={count!==e.questions.length} onClick={submit}>提交答案（{count}/{e.questions.length}）</button>
     </section>
@@ -203,7 +208,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
       <div className="listening-result-content">
       <h2 className="listening-heading listening-review-heading"><BookOpen aria-hidden="true"/>答题回顾</h2>
-      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(a.answers[q.id])}<br/>正确答案：{label(q.answer)}</p><p className="listening-evidence"><AudioButton player={player} id={q.id+'-evidence'} content={q.evidence} label="朗读原文依据"/>{q.evidence}</p><AudioError player={player} id={q.id+'-evidence'}/><p className="listening-explanation">{q.explanation}</p></details>)}
+      {e.questions.map((q,i)=><details key={q.id} className="listening-question listening-review-card" open={a.answers[q.id]!==q.answer?true:undefined}><summary><span className="listening-review-number">{i+1}</span><span className="listening-review-statement" lang="en">{q.statement}</span><span className={a.answers[q.id]===q.answer?'correct':'incorrect'} aria-label={a.answers[q.id]===q.answer?'答对':'答错'}>{a.answers[q.id]===q.answer?<Check/>:<X/>}</span><ChevronDown className="listening-review-chevron" aria-hidden="true"/></summary><p className="listening-explanation">你的答案：{label(q.choices,a.answers[q.id])}<br/>正确答案：{label(q.choices,q.answer)}</p><p className="listening-evidence"><AudioButton player={player} id={q.id+'-evidence'} content={q.evidence} label="朗读原文依据"/>{q.evidence}</p><AudioError player={player} id={q.id+'-evidence'}/><p className="listening-explanation">{q.explanation}</p></details>)}
       <article className="listening-question listening-result-passage"><header><h2><Headphones aria-hidden="true"/>听力原文</h2><AudioButton player={player} id={e.id} content={e.passage} label="朗读原文"/></header><AudioError player={player} id={e.id}/><p lang="en">{e.passage}</p><div className="listening-result-translation"><h2>中文翻译</h2><p className="listening-explanation">{e.translation}</p></div></article>
       <div className="listening-result-actions"><button type="button" className="listening-secondary" onClick={()=>open(e)}>重新练习</button><button type="button" className="listening-primary" onClick={()=>next?open(next):back()}>{next?'下一篇练习':'返回列表'}</button></div>
       </div>
@@ -284,7 +289,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             <WordMatchingBoard question={wordMatching} matches={wordPractice.matches ?? []} onChange={matches=>setWordPractice(current=>current.kind==='quiz' && current.index===questionIndex ? {...current,matches} : current)}/>
           </article>
         </> : wordQuestion ? <>
-          <div className="word-practice-heading"><h2>{wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
+          <div className="word-practice-heading"><h2>{wordQuestion.questionWord ? (wordQuestion.context ? '根据回答选择疑问词' : '听懂疑问词') : wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.questionWord ? (wordQuestion.context ? '读问句和回答，选择合适的单词' : '听一听，选出正确的意思') : wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? '读句子，选择正确的图片' : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
           {wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
             {wordQuestion.listenOnly ? <>
@@ -297,8 +302,8 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
                 })}
               </div>
               <AudioError player={player} id={`word-position-q${questionIndex+1}`}/><AudioError player={player} id={`word-position-q${questionIndex+1}-slow`}/>
-            </> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
-            <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
+            </> : wordQuestion.questionWord ? <div className="question-word-prompt"><h3 lang="en">{wordQuestion.prompt}</h3>{!wordQuestion.context && <><AudioButton player={player} id={`word-${activeWord.id}-q${questionIndex+1}`} content={wordQuestion.prompt} label="朗读题目"/><AudioError player={player} id={`word-${activeWord.id}-q${questionIndex+1}`}/></>}</div> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
+            <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.questionWord && !wordQuestion.context && wordQuestion.choices.some(choice=>choice.length>4) ? {gridTemplateColumns:'1fr'} : wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
               {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
             </div>
           </article>
@@ -397,7 +402,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
               <h3 lang="en"><span className={correct?'word-review-correct':'word-review-wrong'}>{correct?'✓':'✕'} {i+1}.</span> {q.dialogue ? '情景对话填空' : q.prompt.replace('___',q.choices[q.answer])}</h3>
               {q.dialogue && <DialogueBubbles turns={q.dialogue.map(t=>({...t,text:t.text.replace('___',q.choices[q.answer])}))}/>}
               {q.listenOnly && <div style={{display:'flex',alignItems:'center',gap:8}}><AudioButton player={player} id={`word-position-q${i+1}`} content={q.prompt} label="重听句子"/><AudioError player={player} id={`word-position-q${i+1}`}/></div>}
-              {q.speaker && <p>{q.speaker} 正在说这句话。</p>}
+              {q.questionWord && !q.context && <div className="question-word-review-audio"><AudioButton player={player} id={`word-${activeWord.id}-q${i+1}`} content={q.prompt} label="重听题目"/><AudioError player={player} id={`word-${activeWord.id}-q${i+1}`}/></div>}{q.speaker && <p>{q.speaker} 正在说这句话。</p>}
               {q.ownerChoices && <div className="word-owner-review">
                 {!correct && q.ownerChoices[wordPractice.answers[i]] && <div><small>你的选择</small><OwnerPicture choice={q.ownerChoices[wordPractice.answers[i]]}/></div>}
                 <div><small>正确图片</small><OwnerPicture choice={q.ownerChoices[q.answer]}/></div>
@@ -422,16 +427,16 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>
         </div>}
       </section> : learningTab === 'words' ? <div className="word-practice-list">
-        {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+        {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true">{item.id==='question-words'?<span className="question-word-icon">?</span>:<img src={item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} />}</span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
-          const inProgress=e.questions.some(q=>typeof draft[q.id]==='boolean')
+          const inProgress=e.questions.some(q=>typeof draft[q.id]==='number')
           const done=completed(state,e)
           const status=inProgress?'进行中':done?'已完成':'未练习'
           return <button key={e.id} type="button" className="listening-card" onClick={()=>open(e)} aria-label={e.title+'，'+status}>
             <span className="listening-unit">{exerciseBadge(e)}</span><span className="listening-art listening-list-headphones" aria-hidden="true" style={{backgroundPosition:`${(index % 3) * 50}% ${Math.floor((index % 6) / 3) * 100}%`}} />
-            <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>5道判断题 · 约{e.minutes}分钟</small></span>
+            <span className="listening-card-copy"><strong>{e.title}</strong><small><Clock3/>{e.questions.length}道图片选择题 · 约{e.minutes}分钟</small></span>
           </button>
         })}
       </div>}
