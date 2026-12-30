@@ -1090,3 +1090,31 @@ button.word-match-picture { touch-action:none; }
 @media(prefers-reduced-motion:reduce) {
   .word-detail-page .word-train-track { scroll-behavior:auto; }
 }
+
+
+/* Compact segmented progress navigation. */
+.word-detail-page .word-train-track { gap:0; padding:3px 2px 4px; }
+.word-detail-page .word-train-track button.word-progress-dot {
+  flex:0 0 38px; width:38px; height:36px; border-radius:13px;
+}
+.word-train-number {
+  width:34px; height:34px; border-radius:13px;
+}
+.word-train-track .word-progress-dot::after { content:none; }
+.word-progress-connector {
+  flex:0 0 6px; height:3px; margin:0 2px; border-radius:3px;
+  background:#dce5e9; transition:background-color .18s ease;
+}
+.word-progress-connector[data-complete=true] { background:#87bfd9; }
+.word-detail-page .word-train-track button.word-progress-dot.current .word-train-number {
+  background:linear-gradient(#438ab3,#256990); border-color:#286c94;
+  box-shadow:0 2px 0 #205d80,0 0 0 2px #daedf7;
+}
+.word-detail-page .word-train-track button.word-progress-dot.current.answered .word-train-number {
+  background:linear-gradient(#438ab3,#256990); border-color:#286c94;
+}
+@media(max-width:360px) {
+  .word-detail-page .word-train-track button.word-progress-dot { flex-basis:34px; width:34px; }
+  .word-train-number { width:30px; height:32px; }
+  .word-progress-connector { flex-basis:4px; margin-inline:1px; }
+}
