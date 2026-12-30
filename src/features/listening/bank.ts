@@ -16,172 +16,422 @@ export const textbook = {
   ],
 } as const
 export type UnitId = typeof textbook.units[number]['id']
-export type Question = { id: string; statement: string; answer: boolean; evidence: string; explanation: string; notes?: { word: string; meaning: string }[] }
-export type Exercise = { id: string; version: number; textbookId: string; unitId: UnitId; title: string; minutes: number; icon: number; passage: string; translation: string; questions: Question[] }
-type QuestionInput = [statement: string, answer: boolean, evidence: string, explanation: string, notes?: Question['notes']]
-function exercise(id: string, unitId: UnitId, title: string, icon: number, passage: string, translation: string, items: QuestionInput[], minutes = 3): Exercise {
-  return { id, version: 1, textbookId: textbook.id, unitId, title, icon, minutes, passage, translation, questions: items.map(([statement, answer, evidence, explanation, notes], index) => ({ id: id+'-q'+(index+1), statement, answer, evidence, explanation, notes })) }
-}
+import type { WordSceneSpec } from './WordScene'
+import type { WordPerson } from './word-bank'
+export type MicroChoice = { kind: 'scene'; scene: WordSceneSpec; label: string } | { kind: 'toy'; object: WordSceneSpec['object']; label: string } | { kind: 'color'; color: string; label: string } | { kind: 'person'; person: WordPerson; label: string }
+export type Question = { id: string; statement: string; meaning: string; choices: MicroChoice[]; answer: number; evidence: string; explanation: string }
+export type Exercise = { id: string; version: number; textbookId: string; unitId: UnitId; title: string; minutes: number; icon: number; level: number; passage: string; translation: string; questions: Question[] }
+// Latest releases go at the beginning of the list.
 export const exercises: Exercise[] = [
-  exercise('u1-01','u1','Good Morning',0,
-    "Good morning! I’m Andy. What’s your name? Hello, Andy! My name is Amy. Good morning, Amy! I’m Mr Leo.",
-    '早上好！我是Andy。你叫什么名字？你好，Andy！我叫Amy。早上好，Amy！我是Leo老师。',
-    [
-      ["Andy says, 'Good morning.'",true,'Good morning! I’m Andy.','Andy用早上好问候大家。',[{word:'says',meaning:'说'}]],
-      ["Amy says, 'My name is Koto.'",false,'My name is Amy.','Amy介绍自己的名字是Amy，不是Koto。'],
-      ["Amy says, 'Hello, Andy!'",true,'Hello, Andy! My name is Amy.','Amy向Andy打招呼。'],
-      ["Mr Leo says, 'I’m Bobby.'",false,'I’m Mr Leo.','Leo老师介绍的是自己。'],
-      ["Mr Leo says, 'Good morning, Amy!'",true,'Good morning, Amy! I’m Mr Leo.','Leo老师向Amy说早上好。'],
-    ]),
-  exercise('u2-01','u2','My School Bag',1,
-    "Hello! My name is Amy. I have a new bag. I have a book and a pencil. I have a ruler. I have an eraser.",
-    '你好！我叫Amy。我有一个新书包。我有一本书和一支铅笔。我有一把尺子。我有一块橡皮。',
-    [
-      ['Her name is Andy.',false,'My name is Amy.','她叫Amy，不是Andy。',[{word:'Her',meaning:'她的'}]],
-      ['Amy has a new bag.',true,'I have a new bag.','Amy有一个新书包。',[{word:'has',meaning:'有'}]],
-      ['Amy has a book.',true,'I have a book and a pencil.','Amy有一本书。'],
-      ['Amy has no ruler.',false,'I have a ruler.','她说自己有尺子。',[{word:'no',meaning:'没有'}]],
-      ['Amy has an eraser.',true,'I have an eraser.','她还有一块橡皮。'],
-    ]),
-  exercise('u3-01','u3','Let’s Count',2,
-    "Hello! I’m Bobby. I have two dolls and one teddy bear. I have four pencils. I have three books. My teddy bear is little.",
-    '你好！我是Bobby。我有两个娃娃和一只泰迪熊。我有四支铅笔、三本书。我的泰迪熊很小。',
-    [
-      ['Bobby has three dolls.',false,'I have two dolls and one teddy bear.','娃娃有两个，不是三个。',[{word:'has',meaning:'有'}]],
-      ['Bobby has one teddy bear.',true,'I have two dolls and one teddy bear.','泰迪熊有一只。'],
-      ['Bobby has four pencils.',true,'I have four pencils.','铅笔有四支。'],
-      ['Bobby has five books.',false,'I have three books.','书有三本。'],
-      ['The teddy bear is little.',true,'My teddy bear is little.','泰迪熊很小。'],
-    ],4),
-  exercise('r1-01','r1','Andy and Amy',3,
-    "Hello, I’m Andy. I have a new bag and two books. Good morning, Andy! I’m Amy. I have three dolls and a little cat. My bag is new, too.",
-    '你好，我是Andy。我有一个新书包和两本书。早上好，Andy！我是Amy。我有三个娃娃和一只小猫。我的书包也是新的。',
-    [
-      ['Andy has two books.',true,'I have a new bag and two books.','Andy有两本书。',[{word:'has',meaning:'有'}]],
-      ['Amy has four dolls.',false,'I have three dolls and a little cat.','Amy有三个娃娃。'],
-      ['Amy has a little cat.',true,'I have three dolls and a little cat.','Amy有一只小猫。'],
-      ['Andy has an old bag.',false,'I have a new bag and two books.','Andy的书包是新的。',[{word:'old',meaning:'旧的'}]],
-      ['Amy’s bag is new.',true,'My bag is new, too.','Amy的书包也是新的。'],
-    ],4),
-  exercise('u4-01','u4','My Favourite Colours',1,
-    "Hello! I’m Koto. I have a new bag. My bag is green and yellow. I have two blue pencils and a pink eraser. I like purple.",
-    '你好！我是Koto。我有一个新书包。我的书包是绿色和黄色的。我有两支蓝色铅笔和一块粉色橡皮。我喜欢紫色。',
-    [
-      ['Koto’s bag is green and yellow.',true,'My bag is green and yellow.','书包是绿黄两色。'],
-      ['Koto has three blue pencils.',false,'I have two blue pencils and a pink eraser.','蓝色铅笔有两支。'],
-      ['The eraser is pink.',true,'I have two blue pencils and a pink eraser.','橡皮是粉色的。'],
-      ['Koto’s bag is red and yellow.',false,'My bag is green and yellow.','书包不是红黄两色。'],
-      ['Koto likes purple.',true,'I like purple.','Koto喜欢紫色。',[{word:'likes',meaning:'喜欢'}]],
-    ]),
-  exercise('u5-01','u5','My Birthday',0,
-    "Hello! My name is Ben. I’m seven years old. I have a new train. It’s red and yellow. I have two blue cars, too. I like my train.",
-    '你好！我叫Ben。我七岁了。我有一辆新火车。它是红黄两色的。我还有两辆蓝色汽车。我喜欢我的火车。',
-    [
-      ['His name is Ben.',true,'My name is Ben.','他的名字是Ben。',[{word:'His',meaning:'他的'}]],
-      ['Ben is eight years old.',false,'I’m seven years old.','Ben七岁，不是八岁。',[{word:'years old',meaning:'……岁'}]],
-      ['Ben’s train is red and yellow.',true,'It’s red and yellow.','火车是红黄两色。'],
-      ['Ben has three blue cars.',false,'I have two blue cars, too.','Ben有两辆蓝色汽车。'],
-      ['Ben likes his train.',true,'I like my train.','Ben喜欢自己的火车。',[{word:'likes',meaning:'喜欢'}]],
-    ],4),
-  exercise('u5-amy-01','u5','My Toys',0,
-    "Hello! My name is Amy. I’m seven years old. I have a new train. It’s red and yellow. I have two blue cars, too. I like my train.",
-    '你好！我叫Amy。我七岁了。我有一辆新火车。它是红黄两色的。我还有两辆蓝色汽车。我喜欢我的火车。',
-    [
-      ['Her name is Amy.',true,'My name is Amy.','她的名字是Amy。',[{word:'Her',meaning:'她的'}]],
-      ['Amy is eight years old.',false,'I’m seven years old.','Amy七岁，不是八岁。',[{word:'years old',meaning:'……岁'}]],
-      ['Amy’s train is red and yellow.',true,'It’s red and yellow.','火车是红黄两色。'],
-      ['Amy has three blue cars.',false,'I have two blue cars, too.','Amy有两辆蓝色汽车。'],
-      ['Amy likes her train.',true,'I like my train.','Amy喜欢自己的火车。',[{word:'likes',meaning:'喜欢'}]],
-    ],4),
-  exercise('u6-01','u6','At the Animal Show',2,
-    "Hello! I’m a little rabbit. I can jump and run. I have a friend. He is a monkey. He can swing. Look! A bird can fly.",
-    '你好！我是一只小兔子。我会跳和跑。我有一个朋友。他是一只猴子。他会摆动。看！一只鸟会飞。',
-    [
-      ['The little animal is a rabbit.',true,'I’m a little rabbit.','小动物是一只兔子。',[{word:'animal',meaning:'动物'}]],
-      ['The rabbit can jump.',true,'I can jump and run.','兔子会跳。'],
-      ['The friend is a lion.',false,'I have a friend. He is a monkey.','朋友是猴子，不是狮子。',[{word:'friend',meaning:'朋友'}]],
-      ['The monkey can swing.',true,'He can swing.','猴子会摆动。'],
-      ['The rabbit is a bird.',false,'I’m a little rabbit.','它是兔子，不是鸟。'],
-    ]),
-  exercise('u6-02','u6','Who Am I?',0,
-    "Good morning! I’m a fish. I can swim. I can’t walk. I like blue. I have a friend. She is a bird. She can fly.",
-    '早上好！我是一条鱼。我会游泳。我不会走路。我喜欢蓝色。我有一个朋友。她是一只鸟。她会飞。',
-    [
-      ['The animal is a fish.',true,'I’m a fish.','自我介绍的小动物是鱼。',[{word:'animal',meaning:'动物'}]],
-      ['The fish can walk.',false,'I can’t walk.','鱼说自己不会走路。'],
-      ['The fish can swim.',true,'I can swim.','鱼会游泳。'],
-      ['The fish likes red, not blue.',false,'I like blue.','鱼喜欢蓝色。'],
-      ['The friend can fly.',true,'She is a bird. She can fly.','它的鸟朋友会飞。',[{word:'friend',meaning:'朋友'}]],
-    ]),
-  exercise('r2-01','r2','A Fun Day',3,
-    "Hello, I’m Amy. Here’s my new scooter. It’s pink and purple. I have a red cap. I like orange. I can jump and run. My friend Andy can swing.",
-    '你好，我是Amy。这是我的新滑板车。它是粉色和紫色的。我有一顶红色帽子。我喜欢橙色。我会跳和跑。我的朋友Andy会摆动。',
-    [
-      ['Amy’s scooter is pink and purple.',true,'It’s pink and purple.','滑板车是粉紫两色。'],
-      ['Amy has a black cap.',false,'I have a red cap.','帽子是红色的。'],
-      ['Amy likes orange.',true,'I like orange.','Amy喜欢橙色。'],
-      ['Amy can jump.',true,'I can jump and run.','Amy会跳。'],
-      ['Amy’s friend is Bobby.',false,'My friend Andy can swing.','朋友叫Andy。'],
-    ],4),
-  exercise('all-01','all','My Little World',3,
-    "Good morning! My name is Leo. I have a green bag and three books. Here’s my toy car. It’s yellow. I have a little dog. It can run. I like my dog.",
-    '早上好！我叫Leo。我有一个绿色书包和三本书。这是我的玩具汽车。它是黄色的。我有一只小狗。它会跑。我喜欢我的小狗。',
-    [
-      ['His name is Leo.',true,'My name is Leo.','他的名字是Leo。',[{word:'His',meaning:'他的'}]],
-      ['Leo has four books.',false,'I have a green bag and three books.','Leo有三本书。'],
-      ['The toy car is yellow.',true,'It’s yellow.','玩具汽车是黄色的。',[{word:'toy',meaning:'玩具'}]],
-      ['Leo has a little cat.',false,'I have a little dog.','Leo介绍的是小狗，不是小猫。'],
-      ['The dog can run.',true,'It can run.','小狗会跑。'],
-    ],4),
-  // Curated first pilot batch: six distinct scenarios and narrative formats.
-  exercise("all-pilot-01", "all", "Where Is My Pencil?", 0, "Andy: Amy, where is my pencil?\nAmy: Is it in your bag?\nAndy: No. My ruler is in my bag.\nAmy: Look! A pencil is under your book.\nAndy: Oh, that's my pencil!\nAmy: It's green. I like green.", "Andy：Amy，我的铅笔在哪里？\nAmy：它在你的书包里吗？\nAndy：不在。我的尺子在书包里。\nAmy：看！你的书下面有一支铅笔。\nAndy：哦，那是我的铅笔！\nAmy：它是绿色的。我喜欢绿色。",
-    [
-      ["Andy is looking for his pencil.",true,"Andy: Amy, where is my pencil?","Andy正在寻找自己的铅笔。",[{"word":"looking for","meaning":"正在寻找"},{"word":"his","meaning":"他的"}]],
-      ["Andy's pencil is in his bag.",false,"Amy: Is it in your bag?\nAndy: No. My ruler is in my bag.","书包里的是尺子，铅笔在书下面。"],
-      ["Andy has a ruler in his bag.",true,"My ruler is in my bag.","Andy说他的尺子在书包里。"],
-      ["The pencil is Amy's.",false,"Andy: Oh, that's my pencil!","铅笔是Andy的，不是Amy的。",[{"word":"Amy's","meaning":"Amy的"}]],
-      ["Amy likes green.",true,"Amy: It's green. I like green.","Amy说她喜欢绿色。"],
-    ],3),
-  exercise("all-pilot-02", "all", "A Funny Picture", 1, "Amy draws a cat.\nThe cat has two big eyes and four legs.\nAndy looks at the picture.\n\"Oh! The cat has a blue nose!\"\nAmy laughs.\n\"Yes! It's a funny cat.\"\nAndy likes the picture.", "Amy画了一只猫。\n这只猫有两只大眼睛和四条腿。\nAndy看了看这幅画。\n“哦！这只猫有一个蓝色的鼻子！”\nAmy笑了。\n“是呀！这是一只很有趣的猫。”\nAndy喜欢这幅画。",
-    [
-      ["Amy draws a dog.",false,"Amy draws a cat.","Amy画的是猫，不是狗。",[{"word":"draws","meaning":"画"}]],
-      ["The cat has two big eyes.",true,"The cat has two big eyes and four legs.","猫有两只大眼睛。",[{"word":"eyes","meaning":"眼睛"}]],
-      ["The cat has four legs.",true,"The cat has two big eyes and four legs.","猫有四条腿。",[{"word":"legs","meaning":"腿"}]],
-      ["The cat's nose is red.",false,"Oh! The cat has a blue nose!","猫的鼻子是蓝色的，不是红色的。",[{"word":"nose","meaning":"鼻子"}]],
-      ["Andy likes Amy's picture.",true,"Andy likes the picture.","Andy喜欢Amy画的画。",[{"word":"picture","meaning":"图画"}]],
-    ],4),
-  exercise("all-pilot-03", "all", "Who Am I?", 2, "Let's play a game!\nI am a little animal.\nI have two long ears.\nI can run and jump.\nBut I can't fly.\nWho am I?\nAm I a bird?\nNo!\nI'm a rabbit!", "我们来玩个游戏吧！\n我是一只小动物。\n我有两只长耳朵。\n我会跑，也会跳。\n但是我不会飞。\n我是谁？\n我是一只小鸟吗？\n不是！\n我是一只兔子！",
-    [
-      ["The animal is big.",false,"I am a little animal.","这是一只小动物。",[{"word":"animal","meaning":"动物"}]],
-      ["The animal has long ears.",true,"I have two long ears.","它有两只长耳朵。",[{"word":"animal","meaning":"动物"},{"word":"long","meaning":"长的"},{"word":"ears","meaning":"耳朵"}]],
-      ["The animal can run and jump.",true,"I can run and jump.","它会跑，也会跳。",[{"word":"animal","meaning":"动物"}]],
-      ["The animal can fly.",false,"But I can't fly.","它不会飞。",[{"word":"animal","meaning":"动物"}]],
-      ["The animal is a rabbit.",true,"I'm a rabbit!","谜底是兔子。",[{"word":"animal","meaning":"动物"}]],
-    ],3),
-  exercise("all-pilot-04", "all", "A Gift for Amy", 3, "Andy: Happy birthday, Amy! This is for you.\nAmy: Wow! A red car! Thank you, Andy.\nAunt Lily: Do you like dolls, Amy?\nAmy: Yes, I do!\nAunt Lily: Here's a pink doll for you.\nAmy: Thank you, Aunt Lily! I like my new toys.", "Andy：生日快乐，Amy！这是送给你的。\nAmy：哇！一辆红色的小汽车！谢谢你，Andy。\nAunt Lily：Amy，你喜欢娃娃吗？\nAmy：是的，我喜欢！\nAunt Lily：这个粉色的娃娃送给你。\nAmy：谢谢你，Aunt Lily！我喜欢我的新玩具。",
-    [
-      ["Today is Amy's birthday.",true,"Andy: Happy birthday, Amy!","今天是Amy的生日。",[{"word":"birthday","meaning":"生日"},{"word":"today","meaning":"今天"}]],
-      ["Andy gives Amy a doll.",false,"Amy: Wow! A red car! Thank you, Andy.","Andy送的是红色汽车。",[{"word":"gives","meaning":"送给"}]],
-      ["Amy doesn't like dolls.",false,"Aunt Lily: Do you like dolls, Amy?\nAmy: Yes, I do!","Amy明确回答她喜欢娃娃。",[{"word":"doesn't like","meaning":"不喜欢"}]],
-      ["Aunt Lily gives Amy a pink doll.",true,"Aunt Lily: Here's a pink doll for you.","Aunt Lily送给Amy一个粉色娃娃。",[{"word":"gives","meaning":"送给"}]],
-      ["Andy and Aunt Lily give Amy two toys.",true,"Amy: Wow! A red car! Thank you, Andy.\nAunt Lily: Here's a pink doll for you.","两人送给Amy一辆汽车和一个娃娃，共两件玩具。",[{"word":"give","meaning":"送给"},{"word":"toys","meaning":"玩具"}]],
-    ],4),
-  exercise("all-pilot-05", "all", "Listen and Jump", 2, "Let's play a game!\nWhen I say \"one\", walk.\nWhen I say \"two\", jump.\nWhen I say \"three\", stop.\nDon't run.\nAre you ready?\nTwo!\nOne!\nThree!\nWell done!", "我们来玩个游戏吧！\n当我说“一”时，走路。\n当我说“二”时，跳起来。\n当我说“三”时，停下来。\n不要跑。\n你们准备好了吗？\n二！\n一！\n三！\n做得好！",
-    [
-      ["\"One\" means walk.",true,"When I say \"one\", walk.","听到one要走路。",[{"word":"means","meaning":"意思是"}]],
-      ["\"Two\" means run.",false,"When I say \"two\", jump.","听到two要跳，不是跑。",[{"word":"means","meaning":"意思是"}]],
-      ["\"Three\" means stop.",true,"When I say \"three\", stop.","听到three要停下来。",[{"word":"means","meaning":"意思是"},{"word":"stop","meaning":"停止"}]],
-      ["You can run in the game.",false,"Don't run.","游戏规则明确要求不要跑。",[{"word":"game","meaning":"游戏"}]],
-      ["In the game, you jump before you walk.",true,"When I say \"one\", walk.\nWhen I say \"two\", jump.\nAre you ready?\nTwo!\nOne!","开始后先听到two，再听到one，因此先跳再走。",[{"word":"before","meaning":"在……之前"}]],
-    ],4),
-  exercise("all-pilot-06", "all", "A Little Rabbit", 3, "A little rabbit has a red ball.\nOh no! The ball is in the water.\nRabbit: I can jump, but I can't swim!\nA little fish comes.\nFish: I can help!\nThe fish swims to the ball and gets it.\nFish: Here you are!\nRabbit: Thank you, little fish!", "一只小兔子有一个红色的球。\n糟糕！球掉进水里了。\n小兔子：我会跳，但是我不会游泳！\n一条小鱼游了过来。\n小鱼：我可以帮忙！\n小鱼游到球旁边，拿到了球。\n小鱼：给你！\n小兔子：谢谢你，小鱼！",
-    [
-      ["The little rabbit has a red ball.",true,"A little rabbit has a red ball.","小兔子有一个红色的球。",[{"word":"ball","meaning":"球"}]],
-      ["The rabbit can swim.",false,"Rabbit: I can jump, but I can't swim!","故事中的小兔子不会游泳。"],
-      ["The ball is in the water.",true,"The ball is in the water.","球在水里。",[{"word":"water","meaning":"水"}]],
-      ["The fish helps the rabbit.",true,"The fish swims to the ball and gets it.\nFish: Here you are!","小鱼帮小兔子拿回了球。",[{"word":"helps","meaning":"帮助"}]],
-      ["The rabbit swims to get the ball.",false,"Rabbit: I can jump, but I can't swim!\nThe fish swims to the ball and gets it.","游过去拿球的是小鱼，不是小兔子。",[{"word":"get","meaning":"拿到"}]],
-    ],4),
+  {
+    "id": "micro-pencil",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "u2",
+    "title": "Where Is My Pencil?",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "Andy: Where is my pencil?\nAmy: It's under the table. It's green.\nAndy: Thank you!",
+    "translation": "Andy：我的铅笔在哪里？\nAmy：它在桌子下面。它是绿色的。\nAndy：谢谢！",
+    "questions": [
+      {
+        "id": "micro-pencil-q1",
+        "statement": "Where is the pencil?",
+        "meaning": "where = 在哪里",
+        "choices": [
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "pencil",
+              "place": "table",
+              "relation": "on",
+              "label": "铅笔在桌子上"
+            },
+            "label": "铅笔在桌子上"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "pencil",
+              "place": "box",
+              "relation": "in",
+              "label": "铅笔在盒子里"
+            },
+            "label": "铅笔在盒子里"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "pencil",
+              "place": "table",
+              "relation": "under",
+              "label": "铅笔在桌子下面"
+            },
+            "label": "铅笔在桌子下面"
+          }
+        ],
+        "answer": 2,
+        "evidence": "It's under the table.",
+        "explanation": "Where 问的是位置，under the table 是在桌子下面。"
+      },
+      {
+        "id": "micro-pencil-q2",
+        "statement": "What colour is the pencil?",
+        "meaning": "what colour = 什么颜色",
+        "choices": [
+          {
+            "kind": "color",
+            "color": "#e77b70",
+            "label": "红色"
+          },
+          {
+            "kind": "color",
+            "color": "#79b987",
+            "label": "绿色"
+          },
+          {
+            "kind": "color",
+            "color": "#6bb6e3",
+            "label": "蓝色"
+          }
+        ],
+        "answer": 1,
+        "evidence": "It's green.",
+        "explanation": "What colour 问的是颜色，green 是绿色。"
+      }
+    ]
+  },
+  {
+    "id": "micro-toy",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "u5",
+    "title": "A New Toy",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "Look! A new toy. It's a car. It's blue.",
+    "translation": "看！一个新玩具。它是一辆小汽车。它是蓝色的。",
+    "questions": [
+      {
+        "id": "micro-toy-q1",
+        "statement": "What is it?",
+        "meaning": "what = 什么",
+        "choices": [
+          {
+            "kind": "toy",
+            "object": "ball",
+            "label": "球"
+          },
+          {
+            "kind": "toy",
+            "object": "car",
+            "label": "小汽车"
+          },
+          {
+            "kind": "toy",
+            "object": "doll",
+            "label": "洋娃娃"
+          }
+        ],
+        "answer": 1,
+        "evidence": "It's a car.",
+        "explanation": "What 问的是什么东西，car 是小汽车。"
+      },
+      {
+        "id": "micro-toy-q2",
+        "statement": "What colour is it?",
+        "meaning": "what colour = 什么颜色",
+        "choices": [
+          {
+            "kind": "color",
+            "color": "#6bb6e3",
+            "label": "蓝色"
+          },
+          {
+            "kind": "color",
+            "color": "#e77b70",
+            "label": "红色"
+          },
+          {
+            "kind": "color",
+            "color": "#79b987",
+            "label": "绿色"
+          }
+        ],
+        "answer": 0,
+        "evidence": "It's blue.",
+        "explanation": "Blue 是蓝色。"
+      }
+    ]
+  },
+  {
+    "id": "micro-friends",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "all",
+    "title": "Andy and Amy",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "Amy has a doll. Andy has a ball.",
+    "translation": "Amy 有一个洋娃娃。Andy 有一个球。",
+    "questions": [
+      {
+        "id": "micro-friends-q1",
+        "statement": "Who has a doll?",
+        "meaning": "who = 谁",
+        "choices": [
+          {
+            "kind": "person",
+            "person": "Andy",
+            "label": "Andy"
+          },
+          {
+            "kind": "person",
+            "person": "Amy",
+            "label": "Amy"
+          }
+        ],
+        "answer": 1,
+        "evidence": "Amy has a doll.",
+        "explanation": "Who 是问谁，有洋娃娃的是 Amy。"
+      },
+      {
+        "id": "micro-friends-q2",
+        "statement": "Who has a ball?",
+        "meaning": "who = 谁",
+        "choices": [
+          {
+            "kind": "person",
+            "person": "Andy",
+            "label": "Andy"
+          },
+          {
+            "kind": "person",
+            "person": "Amy",
+            "label": "Amy"
+          }
+        ],
+        "answer": 0,
+        "evidence": "Andy has a ball.",
+        "explanation": "有球的是 Andy。"
+      }
+    ]
+  },
+  {
+    "id": "micro-box",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "u5",
+    "title": "The Toy Box",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "The teddy bear is on the chair. The doll is in the box.",
+    "translation": "小熊在椅子上。洋娃娃在盒子里。",
+    "questions": [
+      {
+        "id": "micro-box-q1",
+        "statement": "Where is the teddy bear?",
+        "meaning": "where = 在哪里",
+        "choices": [
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "bear",
+              "place": "chair",
+              "relation": "on",
+              "label": "小熊在椅子上"
+            },
+            "label": "小熊在椅子上"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "bear",
+              "place": "chair",
+              "relation": "under",
+              "label": "小熊在椅子下"
+            },
+            "label": "小熊在椅子下"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "bear",
+              "place": "box",
+              "relation": "in",
+              "label": "小熊在盒子里"
+            },
+            "label": "小熊在盒子里"
+          }
+        ],
+        "answer": 0,
+        "evidence": "The teddy bear is on the chair.",
+        "explanation": "On the chair 是在椅子上。"
+      },
+      {
+        "id": "micro-box-q2",
+        "statement": "What is in the box?",
+        "meaning": "what = 什么",
+        "choices": [
+          {
+            "kind": "toy",
+            "object": "car",
+            "label": "小汽车"
+          },
+          {
+            "kind": "toy",
+            "object": "bear",
+            "label": "小熊"
+          },
+          {
+            "kind": "toy",
+            "object": "doll",
+            "label": "洋娃娃"
+          }
+        ],
+        "answer": 2,
+        "evidence": "The doll is in the box.",
+        "explanation": "盒子里是洋娃娃。"
+      }
+    ]
+  },
+  {
+    "id": "micro-park",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "u6",
+    "title": "Let's Play",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "Andy can jump. Amy can swim. Let's play!",
+    "translation": "Andy 会跳。Amy 会游泳。我们一起玩吧！",
+    "questions": [
+      {
+        "id": "micro-park-q1",
+        "statement": "Who can jump?",
+        "meaning": "who = 谁",
+        "choices": [
+          {
+            "kind": "person",
+            "person": "Amy",
+            "label": "Amy"
+          },
+          {
+            "kind": "person",
+            "person": "Andy",
+            "label": "Andy"
+          }
+        ],
+        "answer": 1,
+        "evidence": "Andy can jump.",
+        "explanation": "会跳的是 Andy。"
+      },
+      {
+        "id": "micro-park-q2",
+        "statement": "Who can swim?",
+        "meaning": "who = 谁",
+        "choices": [
+          {
+            "kind": "person",
+            "person": "Amy",
+            "label": "Amy"
+          },
+          {
+            "kind": "person",
+            "person": "Andy",
+            "label": "Andy"
+          }
+        ],
+        "answer": 0,
+        "evidence": "Amy can swim.",
+        "explanation": "会游泳的是 Amy。"
+      }
+    ]
+  },
+  {
+    "id": "micro-apple",
+    "version": 1,
+    "textbookId": "gz-success-with-english-g1-s1-2025",
+    "level": 1,
+    "unitId": "u4",
+    "title": "A Red Apple",
+    "minutes": 2,
+    "icon": 0,
+    "passage": "Amy: Look at the apple!\nAndy: It's red.\nAmy: It's on the table.",
+    "translation": "Amy：看这个苹果！Andy：它是红色的。Amy：它在桌子上。",
+    "questions": [
+      {
+        "id": "micro-apple-q1",
+        "statement": "What colour is the apple?",
+        "meaning": "what colour = 什么颜色",
+        "choices": [
+          {
+            "kind": "color",
+            "color": "#79b987",
+            "label": "绿色"
+          },
+          {
+            "kind": "color",
+            "color": "#6bb6e3",
+            "label": "蓝色"
+          },
+          {
+            "kind": "color",
+            "color": "#e77b70",
+            "label": "红色"
+          }
+        ],
+        "answer": 2,
+        "evidence": "It's red.",
+        "explanation": "Red 是红色。"
+      },
+      {
+        "id": "micro-apple-q2",
+        "statement": "Where is the apple?",
+        "meaning": "where = 在哪里",
+        "choices": [
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "apple",
+              "place": "box",
+              "relation": "in",
+              "label": "苹果在盒子里"
+            },
+            "label": "苹果在盒子里"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "apple",
+              "place": "table",
+              "relation": "on",
+              "label": "苹果在桌上"
+            },
+            "label": "苹果在桌上"
+          },
+          {
+            "kind": "scene",
+            "scene": {
+              "object": "apple",
+              "place": "table",
+              "relation": "under",
+              "label": "苹果在桌下"
+            },
+            "label": "苹果在桌下"
+          }
+        ],
+        "answer": 1,
+        "evidence": "It's on the table.",
+        "explanation": "On the table 是在桌子上。"
+      }
+    ]
+  }
 ]
 export const unitFor = (id: UnitId) => textbook.units.find(u => u.id === id)!
 export const exerciseFor = (id: string) => exercises.find(e => e.id === id)
