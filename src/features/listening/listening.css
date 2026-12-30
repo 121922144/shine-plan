@@ -935,14 +935,54 @@ button.word-match-picture { touch-action:none; }
 .word-swipe-footer .word-quiz-prev:disabled { opacity:.35; }
 .word-swipe-submit { grid-column:1/-1; width:100%; margin-top:4px; }
 
-/* Follow the finger without shifting the fixed header or progress navigation. */
-.word-swipe-area { overflow:hidden; overflow:clip; touch-action:pan-y; }
-.word-swipe-track { min-width:0; will-change:transform; }
-.word-listening-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 0 14px; }
-.word-listening-mode { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border:1px solid #d2e2eb; border-radius:999px; background:#edf6fa; color:#27668a; font:inherit; font-size:14px; font-weight:700; }
-.word-listening-mode:first-child { background:var(--shine-blue-button-bg,#369ed2); border-color:var(--shine-blue-button-border,#369ed2); color:#fff; }
-.word-listening-mode svg { width:18px; height:18px; flex:none; }
-.word-listening-mode[data-audio-state=loading] svg { animation:word-listening-spin .8s linear infinite; }
-.word-listening-mode[data-audio-state=playing] { box-shadow:0 0 0 2px #a9d4e8; }
+/* Keep neighbouring questions mounted so both sides move as a single track. */
+.word-detail-page .word-swipe-area { overflow:hidden; touch-action:pan-y; }
+.word-detail-page .word-swipe-track { position:relative; min-width:0; isolation:isolate; }
+.word-detail-page .word-swipe-slide { display:flow-root; width:100%; min-width:0; box-sizing:border-box; }
+.word-detail-page .word-swipe-slide[data-slot=previous],
+.word-detail-page .word-swipe-slide[data-slot=next] { position:absolute; top:0; pointer-events:none; }
+.word-detail-page .word-swipe-slide[data-slot=previous] { left:-100%; }
+.word-detail-page .word-swipe-slide[data-slot=next] { left:100%; }
+.word-detail-page .word-swipe-slide[data-slot=current] { position:relative; }
+.word-detail-page .word-progress-dot:focus-visible { outline:2px solid #64aaca; outline-offset:2px; }
+.word-detail-page .word-progress-dot:focus:not(:focus-visible) { outline:none; }
+
+/* Two equally sized playback actions, using the word practice's soft blue palette. */
+.listening-page .word-quiz-card .word-listening-controls {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+  margin:0 0 14px; width:100%;
+}
+.listening-page .word-quiz-card button.word-listening-mode {
+  -webkit-appearance:none; appearance:none; box-sizing:border-box; width:100%; min-width:0;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  min-height:46px; padding:7px 8px; border:1px solid #c4dce8; border-radius:15px;
+  background:linear-gradient(180deg,#f8fcfe,#e9f3f8); color:#36617c;
+  font-family:inherit; font-size:14px; font-weight:700; line-height:1.25;
+  white-space:nowrap; box-shadow:0 2px 0 #d9e6ed,inset 0 1px 0 #fff;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.listening-page .word-quiz-card button.word-listening-normal {
+  color:#245d7a; border-color:#a8ccdf;
+  background:linear-gradient(180deg,#e5f4fc,#c9e5f3);
+  box-shadow:0 2px 0 #a8ccdf,inset 0 1px 0 #f8fdff;
+}
+.listening-page .word-listening-icon {
+  flex:0 0 25px; width:25px; height:25px; display:grid; place-items:center;
+  border-radius:50%; background:rgba(255,255,255,.72);
+}
+.listening-page .word-listening-mode svg { width:15px; height:15px; flex:none; stroke-width:2.2; }
+.listening-page .word-quiz-card button.word-listening-mode:active {
+  transform:translateY(1px); box-shadow:inset 0 1px 3px rgba(63,103,127,.13);
+}
+.listening-page .word-quiz-card button.word-listening-mode:focus-visible { outline:2px solid #64aaca; outline-offset:2px; }
+.listening-page .word-quiz-card button.word-listening-mode[data-audio-state=playing] {
+  border-color:#6daac8; background:#d9edf8; box-shadow:inset 0 0 0 1px #6daac8;
+}
+.listening-page .word-listening-mode[data-audio-state=loading] svg { animation:word-listening-spin .8s linear infinite; }
 @keyframes word-listening-spin { to { transform:rotate(360deg); } }
-@media(prefers-reduced-motion:reduce) { .word-swipe-track { will-change:auto; } }
+@media(max-width:360px) {
+  .listening-page .word-quiz-card button.word-listening-mode { gap:5px; padding-inline:5px; font-size:13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .listening-page .word-listening-mode[data-audio-state=loading] svg { animation:none; }
+}
