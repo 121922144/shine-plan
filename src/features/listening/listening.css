@@ -1033,3 +1033,60 @@ button.word-match-picture { touch-action:none; }
 @media(prefers-reduced-motion:reduce) {
   .listening-page .word-listening-mode[data-audio-state=loading] svg { animation:none; }
 }
+
+
+/* Compact train navigation for word practice. */
+.word-detail-page .word-train-nav {
+  display:grid; grid-template-columns:28px minmax(0,1fr) 28px; align-items:center;
+  gap:5px; min-width:0; margin-top:2px;
+}
+.word-detail-page .word-train-track {
+  display:flex; align-items:center; gap:5px; min-width:0; overflow-x:auto;
+  overscroll-behavior-x:contain; scrollbar-width:none; padding:3px 2px 6px;
+  scroll-behavior:smooth;
+}
+.word-detail-page .word-train-track::-webkit-scrollbar { display:none; }
+.word-detail-page button.word-train-arrow {
+  appearance:none; display:grid; place-items:center; width:28px; height:28px;
+  padding:0; border:1px solid #dbe7ec; border-radius:50%; color:#4c7489;
+  background:#f8fbfc; box-shadow:0 1px 2px #526e7d14; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.word-detail-page button.word-train-arrow:disabled { color:#b5c1c7; background:#f6f8f8; }
+.word-train-arrow svg { width:16px; height:16px; stroke-width:2; }
+.word-detail-page .word-train-track button.word-progress-dot {
+  position:relative; flex:0 0 34px; width:34px; height:32px; min-height:32px;
+  display:grid; place-items:center; padding:0; overflow:visible; border:0;
+  border-radius:12px; background:transparent; color:#657b88; font-size:13px;
+  font-weight:400; line-height:1; scroll-margin-inline:12px;
+}
+.word-detail-page .word-train-track button.word-progress-dot::before { content:none; }
+.word-train-track .word-progress-dot::after {
+  content:""; position:absolute; z-index:-1; left:50%; bottom:0; width:6px; height:3px;
+  transform:translate(-50%,5px); border-radius:3px; background:#c5d4db;
+  box-shadow:-8px 0 0 #c5d4db,8px 0 0 #c5d4db;
+}
+.word-detail-page .word-train-track button.word-progress-dot.answered { color:#397657; }
+.word-detail-page .word-train-track button.word-progress-dot.answered .word-train-number {
+  background:#e2f2e8; border-color:#c3dfcd;
+}
+.word-detail-page .word-train-track button.word-progress-dot.current { color:#fff; }
+.word-detail-page .word-train-track button.word-progress-dot.current .word-train-number {
+  background:linear-gradient(#438ab3,#256990); border-color:#286c94;
+  box-shadow:0 2px 0 #205d80,0 0 0 2px #daedf7;
+}
+.word-train-number {
+  display:grid; place-items:center; width:100%; height:100%; box-sizing:border-box;
+  border:1px solid #dce6eb; border-radius:12px;
+  background:linear-gradient(#fff,#f1f7fa); box-shadow:0 1px 0 #e0eaf0;
+}
+.word-train-track .word-done-mark {
+  top:-3px; right:-2px; width:11px; height:11px; box-shadow:0 0 0 1px #fffefa;
+}
+.word-train-track .word-done-mark svg { width:8px; height:8px; }
+.word-detail-page .word-train-track .word-progress-dot:active .word-train-number { transform:scale(.95); }
+.word-detail-page .word-progress-caption { margin-bottom:2px; }
+.word-detail-page .word-swipe-footer { margin-top:4px; min-height:18px; }
+@media(prefers-reduced-motion:reduce) {
+  .word-detail-page .word-train-track { scroll-behavior:auto; }
+}
