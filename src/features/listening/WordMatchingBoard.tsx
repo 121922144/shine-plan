@@ -8,12 +8,13 @@ const line = (x1:number,y1:number,x2:number,y2:number) => {
   const mid=(x1+x2)/2
   return `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`
 }
+type Endpoint = { side: 'left' | 'right'; index: number }
 type Props = { question: WordMatching; matches: number[]; onChange?: (matches:number[])=>void; review?: boolean }
 export function WordMatchingBoard({question,matches,onChange,review=false}:Props) {
-  const [selected,setSelected]=useState<number|null>(null)
-  const [preview,setPreview]=useState<{from:number;x:number;y:number}|null>(null)
+  const [selected,setSelected]=useState<Endpoint|null>(null)
+  const [preview,setPreview]=useState<{from:Endpoint;x:number;y:number}|null>(null)
   const svg=useRef<SVGSVGElement>(null)
-  const drag=useRef<{from:number;x:number;y:number;id:number;moved:boolean}|null>(null)
+  const drag=useRef<{from:Endpoint;x:number;y:number;id:number;moved:boolean}|null>(null)
   const skipClick=useRef(false)
   const connected=question.words.filter((_,i)=>question.scenes[matches[i]]).length
   const height=question.words.length*108+(question.words.length-1)*10
@@ -28,8 +29,19 @@ export function WordMatchingBoard({question,matches,onChange,review=false}:Props
     onChange(next)
     setSelected(null)
   }
-  function start(e:PointerEvent<HTMLButtonElement>,from:number) {
-    if(review || e.button!==0) return
+  function pair(a:Endpoint,b:Endpoint) {
+    if(a.side===b.side) return
+    connect(a.side==='left'?a.index:b.index, a.side==='right'?a.index:b.index)
+  }
+  function select(endpoint:Endpoint, detail:number) {
+    if(review) return
+    if(skipClick.current && detail!==0) { skipClick.current=false; return }
+    skipClick.current=false
+    if(selected && selected.side!==endpoint.side) { pair(selected,endpoint); return }
+    setSelected(selected?.side===endpoint.side && selected.index===endpoint.index ? null : endpoint)
+  }
+  function start(e:PointerEvent<HTMLButtonElement>,from:Endpoint) {
+    if(review || e.button!==0 || !e.isPrimary) return
     skipClick.current=false
     drag.current={from,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false}
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -50,11 +62,14 @@ export function WordMatchingBoard({question,matches,onChange,review=false}:Props
     setPreview(null)
     if(d.moved) {
       skipClick.current=true
-      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-match-right]')
-      if(target) connect(d.from,Number(target.dataset.matchRight))
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-match-side][data-match-index]')
+      const side=target?.dataset.matchSide
+      if(target && (side==='left' || side==='right') && side!==d.from.side && svg.current?.parentElement?.contains(target)) {
+        pair(d.from,{side,index:Number(target.dataset.matchIndex)})
+      }
     }
   }
-  function cancel() { drag.current=null;setPreview(null);skipClick.current=false }
+  function cancel(e:PointerEvent<HTMLButtonElement>) { if(drag.current?.id!==e.pointerId) return;drag.current=null;setPreview(null);skipClick.current=false;setSelected(null) }
   function color(i:number) {
     if(review) return question.scenes[matches[i]]?.relation===question.words[i] ? '#42966b' : '#d36c63'
     return colors[i%colors.length]
@@ -62,28 +77,31 @@ export function WordMatchingBoard({question,matches,onChange,review=false}:Props
   function style(i:number):CSSProperties|undefined {
     return i>=0 ? {'--match-color':color(i)} as CSSProperties : undefined
   }
+  const isSelected=(side:Endpoint['side'],index:number)=>selected?.side===side && selected.index===index
   return <>
     <div className={`word-match-board${review?' word-match-review':''}`}>
       <div className="word-match-column">
         {question.words.map((word,i)=>{
           const linked=Boolean(question.scenes[matches[i]])
           return review ? <div key={word} className="word-match-node word-match-word" data-connected={linked} style={linked?style(i):undefined}><span lang="en">{word}</span><span className="word-match-dot"/></div> :
-          <button key={word} type="button" className="word-match-node word-match-word" data-connected={linked} data-selected={selected===i} aria-pressed={selected===i} style={linked||selected===i?style(i):undefined}
-            onPointerDown={e=>start(e,i)} onPointerMove={move} onPointerUp={finish} onPointerCancel={cancel}
-            onClick={e=>{if(skipClick.current && e.detail!==0){skipClick.current=false;return} setSelected(current=>current===i?null:i)}}>
+          <button key={word} type="button" className="word-match-node word-match-word" data-match-side="left" data-match-index={i} data-connected={linked} data-selected={isSelected('left',i)} aria-pressed={isSelected('left',i)} style={linked||isSelected('left',i)?style(i):undefined}
+            onPointerDown={e=>start(e,{side:'left',index:i})} onPointerMove={move} onPointerUp={finish} onPointerCancel={cancel} onLostPointerCapture={cancel}
+            onClick={e=>select({side:'left',index:i},e.detail)}>
             <span lang="en">{word}</span><span className="word-match-dot"/>
           </button>
         })}
       </div>
       <svg ref={svg} className="word-match-lines" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
         {question.words.map((_,i)=>question.scenes[matches[i]] && <path key={i} d={line(0,y(i),100,y(matches[i]))} fill="none" stroke={color(i)} strokeWidth="3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>)}
-        {preview && <path d={line(0,y(preview.from),preview.x,preview.y)} fill="none" stroke={color(preview.from)} strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>}
+        {preview && <path d={line(preview.from.side==='left'?0:100,y(preview.from.index),preview.x,preview.y)} fill="none" stroke={preview.from.side==='left'?color(preview.from.index):'#67a9d3'} strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>}
       </svg>
       <div className="word-match-column">
         {question.scenes.map((scene,i)=>{
           const from=question.words.findIndex((_,index)=>matches[index]===i)
           return review ? <div key={i} className="word-match-node word-match-picture" data-connected={from>=0} style={style(from)}><span className="word-match-dot"/><WordScene scene={scene}/></div> :
-          <button key={i} type="button" className="word-match-node word-match-picture" data-match-right={i} data-connected={from>=0} style={style(from)} aria-label={scene.label} onClick={()=>{if(selected!==null) connect(selected,i)}}>
+          <button key={i} type="button" className="word-match-node word-match-picture" data-match-side="right" data-match-index={i} data-connected={from>=0} data-selected={isSelected('right',i)} aria-pressed={isSelected('right',i)} style={style(from)} aria-label={scene.label}
+            onPointerDown={e=>start(e,{side:'right',index:i})} onPointerMove={move} onPointerUp={finish} onPointerCancel={cancel} onLostPointerCapture={cancel}
+            onClick={e=>select({side:'right',index:i},e.detail)}>
             <span className="word-match-dot"/><WordScene scene={scene}/>
           </button>
         })}

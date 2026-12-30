@@ -1,0 +1,55 @@
+name: Position listening Aria audio
+on:
+  push:
+    branches: [feat/dismissal-reminders]
+    paths: ['.github/workflows/position-voice-preview.yml']
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install edge-tts imageio-ffmpeg
+      - name: Generate selected Aria voice
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=public/assets/listening/audio/words
+          mkdir -p "$out"
+          ffmpeg_bin="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          cp public/assets/listening/audio/position-voice-preview/Aria.mp3 "$out/word-position-q10-aria-r15-lead400.mp3"
+          for i in 11 12; do
+            if [ "$i" = 11 ]; then sentence="The doll is on the table."; else sentence="The car is in the box."; fi
+            python -m edge_tts --voice en-US-AriaNeural --rate=-15% --text "$sentence" --write-media "/tmp/aria-$i.mp3"
+            "$ffmpeg_bin" -hide_banner -loglevel error -y -i "/tmp/aria-$i.mp3" -af adelay=400:all=1 -codec:a libmp3lame -q:a 4 "$out/word-position-q$i-aria-r15-lead400.mp3"
+          done
+          for i in 10 11 12; do
+            "$ffmpeg_bin" -hide_banner -loglevel error -i "$out/word-position-q$i-aria-r15-lead400.mp3" -f null -
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('src/features/listening/word-audio-ready.ts')
+          source=p.read_text(encoding='utf-8')
+          prefix,raw=source.split(' = ',1)
+          data=json.loads(raw)
+          expected={10:'The teddy bear is under the chair.',11:'The doll is on the table.',12:'The car is in the box.'}
+          for i,sentence in expected.items():
+              for suffix in ('','-answer'):
+                  key=f'word-position-q{i}{suffix}'
+                  assert data[key]['text']==sentence, key
+                  data[key]['file']=f'word-position-q{i}-aria-r15-lead400.mp3'
+          p.write_text(prefix+' = '+json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+      - name: Publish selected clips on preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/listening/audio/words/word-position-q*-aria-r15-lead400.mp3 src/features/listening/word-audio-ready.ts
+          git commit -m "Use selected Aria voice for position listening questions 10–12" || exit 0
+          git pull --rebase origin feat/dismissal-reminders
+          git push origin HEAD:feat/dismissal-reminders
