@@ -1,0 +1,69 @@
+name: Build Huawei Cloud release
+on:
+  push:
+    branches: [deploy/huaweicloud]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shine_app
+          POSTGRES_PASSWORD: ci-local-only
+          POSTGRES_DB: shine_plan
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shine_app -d shine_plan"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shine_app:ci-local-only@127.0.0.1:5432/shine_plan
+      SHINE_DB_DRIVER: postgres
+      SITE_ORIGIN: http://127.0.0.1:5190
+      HOST: 127.0.0.1
+      PORT: 5190
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:huaweicloud
+      - name: Initialize disposable database
+        env:
+          PGPASSWORD: ci-local-only
+        run: |
+          cat scripts/neon-schema.sql db/neon-migrations/20261209-account-star-jars.sql db/neon-migrations/20261215-account-widget-tokens.sql > schema.sql
+          psql -h 127.0.0.1 -U shine_app -d shine_plan -v ON_ERROR_STOP=1 -1 -f schema.sql
+      - name: Verify standalone server and database
+        run: |
+          set -euo pipefail
+          node .output/server/index.mjs > /tmp/shine-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/shine-server.log' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5190/api/config > /tmp/shine-config.json; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5190/ > /tmp/shine-home.html
+          token=$(curl -fsS -X POST http://127.0.0.1:5190/api/device | jq -er '.token')
+          curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:5190/api/state | jq -e '.slots == [] and .notes == [] and .updatedAt == 0'
+      - name: Package release
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > release-commit.txt
+          tar -czf shine-plan-huawei.tar.gz .output schema.sql release-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shine-plan-huawei
+          path: shine-plan-huawei.tar.gz
+          if-no-files-found: error
+          retention-days: 14

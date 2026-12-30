@@ -5,8 +5,24 @@
  * embedded in the client bundle, and each parameter is sent separately from
  * the SQL statement ($1, $2...) to prevent SQL injection.
  *
- * Using the documented HTTP protocol keeps the existing npm lockfile intact.
+ * Standalone Node.js deployments can use a local PostgreSQL pool instead.
  */
+import type { Pool } from 'pg'
+
+let localPool: Promise<Pool> | undefined
+function getPostgresPool() {
+  if (!localPool) {
+    const connectionString = process.env.DATABASE_URL
+    if (!connectionString) throw new Error('DATABASE_URL 未配置')
+    localPool = import('pg').then(({ Pool }) => {
+      const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000 })
+      pool.on('error', () => console.error('PostgreSQL idle connection error'))
+      return pool
+    })
+  }
+  return localPool
+}
+
 export type QueryResult<T> = { rows: T[]; rowCount: number }
 
 type NeonField = { name: string; dataTypeID: number }
@@ -56,6 +72,13 @@ export async function dbQuery<T = Record<string, unknown>>(
   query: string,
   params: unknown[] = [],
 ): Promise<QueryResult<T>> {
+  if (process.env.SHINE_DB_DRIVER === 'postgres') {
+    const pool = await getPostgresPool()
+    const result = await pool.query(query, params)
+    const types = new Map(result.fields.map(({ name, dataTypeID }) => [name, dataTypeID]))
+    const rows = result.rows.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, decodeValue(value, types.get(key) || 0)]))) as T[]
+    return { rows, rowCount: result.rowCount ?? 0 }
+  }
   const { connection, endpoint } = dbConnection()
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -82,7 +105,7 @@ export async function dbQuery<T = Record<string, unknown>>(
   return { rows, rowCount: Number(data.rowCount || 0) }
 }
 
-/** Secrets are only available in server-side Vercel Functions. */
+/** Secrets are only available in the server runtime. */
 export function getRuntimeEnv() {
   return process.env
 }

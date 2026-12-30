@@ -13,15 +13,17 @@ export default defineConfig(async ({ command, mode }) => {
   process.env.MINIFLARE_REGISTRY_PATH ??= '.wrangler/registry'
 
   const isVercelBuild = mode === 'vercel'
+  const isHuaweiBuild = mode === 'huaweicloud'
+  const isNodeBuild = isVercelBuild || isHuaweiBuild
   const plugins: PluginOption[] = [vinext()]
-  if (isVercelBuild) {
+  if (isNodeBuild) {
     const { nitro } = await import('nitro/vite')
-    plugins.push(...nitro({ preset: 'vercel' }))
+    plugins.push(...nitro({ preset: isHuaweiBuild ? 'node' : 'vercel' }))
   } else {
     plugins.push(sites())
   }
 
-  const useCloudflareRuntime = !isVercelBuild && (command === 'build' || mode === 'cloudflare')
+  const useCloudflareRuntime = !isNodeBuild && (command === 'build' || mode === 'cloudflare')
   if (useCloudflareRuntime) {
     const { cloudflare } = await import('@cloudflare/vite-plugin')
     plugins.push(cloudflare({
@@ -36,8 +38,8 @@ export default defineConfig(async ({ command, mode }) => {
 
   // Keep preview-only tools available in preview/development, not production.
   // If Vercel environment metadata is unavailable, default to hiding them on hosted builds.
-  const showPreviewTools = !isVercelBuild || process.env.VERCEL_ENV === 'preview'
-    || (!process.env.VERCEL_ENV && process.env.VERCEL_GIT_COMMIT_REF === 'feat/dismissal-reminders')
+  const showPreviewTools = !isHuaweiBuild && (!isVercelBuild || process.env.VERCEL_ENV === 'preview'
+    || (!process.env.VERCEL_ENV && process.env.VERCEL_GIT_COMMIT_REF === 'feat/dismissal-reminders'))
 
   return {
     plugins,
