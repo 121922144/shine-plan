@@ -5,7 +5,7 @@ import { wordAudioReady } from './word-audio-ready'
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused'
 const LOAD_TIMEOUT = 10000
 function audioUrl(id: string, content?: string) {
-  const word = wordAudioReady[id]
+  const word = wordAudioReady[id.replace(/-slow$/, '')]
   if (word && (content === undefined || content === word.text)) return '/assets/listening/audio/words/'+word.file
 
   const pilot = id.match(/^(all-pilot-0[1-6])(?:-q[1-5](?:-evidence)?)?$/)?.[1]
@@ -149,7 +149,7 @@ export function useSpeechPlayer() {
     a.src=objectUrl.current || url
     playMedia(a,seq)
   }
-  const play=(id:string,content:string)=>{
+  const play=(id:string,content:string,speed=rateRef.current)=>{
     if(currentId.current===id){
       // Synchronous ref prevents double taps before React has rendered the spinner.
       if(statusRef.current==='loading')return
@@ -163,13 +163,13 @@ export function useSpeechPlayer() {
       }
       if(statusRef.current==='paused'){
         if(u){
-          if(u.rate!==(id.startsWith('word-') ? rateRef.current*.88 : rateRef.current)){start(id,content);return}
+          if(u.rate!==(id.startsWith('word-') ? speed*.88 : speed)){start(id,content,speed);return}
           waitForPlayback(token.current);window.speechSynthesis.resume();return
         }
         if(a){playMedia(a,token.current);return}
       }
     }
-    start(id,content)
+    start(id,content,speed)
   }
   return {status,active,rate,error,failedId,preload,play,replay:(id:string,content:string)=>{
     if(currentId.current===id&&statusRef.current==='loading')return
