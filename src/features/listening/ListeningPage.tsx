@@ -43,6 +43,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
   const wordSwipe = useRef<{x:number;y:number;axis?:'x'|'y'}|null>(null)
   const wordSwipeTrack = useRef<HTMLDivElement>(null)
+  const currentWordDot = useRef<HTMLButtonElement | null>(null)
   const wordSwipeAnimation = useRef<Animation|null>(null)
   const wordSwipeBusy = useRef(false)
   useEffect(()=>()=>{wordSwipeAnimation.current?.cancel()},[])
