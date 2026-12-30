@@ -1,9 +1,12 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, Copy, LayoutGrid, X } from 'lucide-react'
+import { z } from 'zod'
 import { AppDialog } from '../components/common/AppDialog'
 
 type Status = { active: boolean; expiresAt: number | null }
+const widgetError = z.object({ error: z.string().optional() })
+const widgetResponse = z.object({ active: z.boolean().optional(), expiresAt: z.number().nullable(), token: z.string().optional() })
 export function WidgetSetupCard({ account }: { account: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const lock = useRef(false)
@@ -23,15 +26,20 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
   const [sharing, setSharing] = useState(false)
   async function call(method: string) {
     const response = await fetch('/api/account/widget', { method, credentials: 'same-origin', cache: 'no-store' })
-    const data = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(data.error || '暂时无法连接小组件服务，请稍后重试')
-    return data
+    const data: unknown = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      const failure = widgetError.safeParse(data)
+      throw new Error((failure.success && failure.data.error) || '暂时无法连接小组件服务，请稍后重试')
+    }
+    const parsed = widgetResponse.safeParse(data)
+    if (!parsed.success || (method === 'POST' ? !parsed.data.token || parsed.data.expiresAt === null : typeof parsed.data.active !== 'boolean')) throw new Error('小组件服务返回数据格式不正确')
+    return parsed.data
   }
   useEffect(() => {
     if (!open || !account) return
     let cancelled = false
     setStatus(null)
-    call('GET').then(data => { if (!cancelled) setStatus(data) }).catch(error => {
+    call('GET').then(data => { if (!cancelled) setStatus({ active: data.active === true, expiresAt: data.expiresAt }) }).catch(error => {
       if (!cancelled) { setFailed(true); setMessage(error.message) }
     })
     return () => { cancelled = true }
@@ -64,7 +72,7 @@ export function WidgetSetupCard({ account }: { account: boolean }) {
     } catch { revealScript() }
   }
   const scriptFile = script ? new File([script], '闪闪课表.js', { type: 'text/javascript' }) : null
-  const shareSupported = Boolean(scriptFile && typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [scriptFile] }))
+  const shareSupported = Boolean(scriptFile && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && navigator.canShare?.({ files: [scriptFile] }))
   const shareScript = async () => {
     if (!scriptFile || !shareSupported || sharing) return
     setSharing(true); setScriptNotice('')

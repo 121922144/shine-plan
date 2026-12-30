@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { z } from 'zod'
 import { applyStarJarAction, emptyStarJarState, parseStarJarState, type StarJarAction, type StarJarState } from './starJarState'
 import { decideStarJarSync, hasStarJarData, serializeStarJars, type StarJarLocal, type StarJarRemote } from './starJarSyncModel'
 
@@ -26,14 +27,26 @@ function writeLocal(key: string, account: boolean, value: StarJarLocal) {
 function archiveLocal(key: string, value: StarJarLocal) {
   localStorage.setItem(key + '.recovery', JSON.stringify({ savedAt: Date.now(), state: value.state }))
 }
+const starJarError = z.object({ error: z.string().optional() })
+const starJarRemoteResponse = z.object({
+  state: z.unknown(),
+  revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).nullable(),
+  backedUpAt: z.number().int().nonnegative().nullable().optional(),
+})
 export type StarJarBackupPreview = { state: StarJarState; revision: number; backedUpAt: number }
 async function request(userId: string, method = 'GET', body?: unknown, signal?: AbortSignal, readBackup = false): Promise<StarJarRemote> {
   const headers = new Headers({ 'x-star-account': userId })
   if (body !== undefined) headers.set('content-type', 'application/json')
   const response = await fetch('/api/account/star-jars' + (readBackup ? '?backup=1' : ''), { method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'same-origin', signal })
-  const value = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(value.error || '星星罐云端连接失败')
-  if ((value.state === null) !== (value.revision === null) || (value.revision !== null && (!Number.isSafeInteger(value.revision) || value.revision < 1))) throw new Error('云端数据格式不正确')
+  const raw: unknown = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const failure = starJarError.safeParse(raw)
+    throw new Error((failure.success && failure.data.error) || '星星罐云端连接失败')
+  }
+  const parsed = starJarRemoteResponse.safeParse(raw)
+  if (!parsed.success) throw new Error('云端数据格式不正确')
+  const value = parsed.data
+  if (value.state === undefined || (value.state === null) !== (value.revision === null)) throw new Error('云端数据格式不正确')
   return { state: value.state === null ? null : parseStarJarState(JSON.stringify(value.state)), revision: value.revision, backedUpAt: value.backedUpAt ?? null }
 }
 type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'conflict'
