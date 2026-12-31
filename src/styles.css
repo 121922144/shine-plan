@@ -5532,3 +5532,110 @@ select:focus {
   background:var(--shine-blue-button-bg); box-shadow:inset 0 1px 0 #ffffff70;
   font-weight:750;
 }
+
+/* Tablet layout: use the actual viewport, not a centered phone mockup.
+   Keep ordinary content at a readable measure; give worksheets more room.
+   The width range also covers iPad Safari with a connected trackpad, while
+   the coarse-pointer alternative covers larger touch tablets. */
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .app-shell {
+    --tablet-content-width: 760px;
+    --tablet-exercise-width: 860px;
+    --tablet-scene-width: 680px;
+    --tablet-gutter: clamp(18px, 3vw, 32px);
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .app-shell .phone-frame {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-shell .phone-frame > .page-content {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell .phone-frame > .page-content > :is(.home-page, .home-skeleton, .schedule-page, .settings-page),
+  .app-shell .phone-frame > .page-content > .listening-tab-retained > .schedule-page {
+    width: 100%;
+    max-width: var(--tablet-content-width);
+    margin-inline: auto;
+  }
+  .app-shell .phone-frame > .page-content > :is(.schedule-page, .settings-page),
+  .app-shell .phone-frame > .page-content > .listening-tab-retained > .schedule-page:not(.word-detail-page):not(.listening-practice):not(.listening-result) {
+    padding-inline: var(--tablet-gutter);
+  }
+  .app-shell .phone-frame > .page-content > .listening-tab-retained > .word-detail-page {
+    max-width: var(--tablet-exercise-width);
+    padding-inline: 0;
+  }
+  .app-shell .word-detail-page .listening-content {
+    padding-inline: var(--tablet-gutter);
+  }
+  /* Use a compact normal header instead of scaling its height with the page. */
+  .app-shell .word-detail-page .word-practice-subhead {
+    aspect-ratio: auto;
+    height: 64px;
+    margin: 0 0 12px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-shell .word-detail-page .word-practice-subhead > :is(.app-back-button, h1, .listening-practice-progress, .listening-result-exercise-badge) {
+    position: static;
+    margin: 0;
+    transform: none;
+  }
+  .app-shell .word-detail-page .word-practice-subhead > h1 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 24px;
+  }
+  .app-shell .word-detail-page .word-practice-heading h2 { font-size: 24px; }
+  .app-shell .word-detail-page .word-practice-heading p { font-size: 16px; }
+  .app-shell .homework-detail-page .word-match-card { padding: 12px; }
+  .app-shell .homework-detail-page .homework-palette {
+    gap: 12px !important; /* The existing palette sets its gap inline. */
+    padding: 10px 4px;
+    align-items: center;
+  }
+  .app-shell .homework-detail-page .homework-palette > button:not(.word-match-reset) {
+    /* Inline swatch dimensions are retained on phones. */
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex: 0 0 44px !important;
+  }
+  .app-shell .homework-detail-page .word-match-reset { min-height: 44px; padding-inline: 12px; }
+  .app-shell .word-detail-page .word-quiz-options button { min-height: 54px; }
+  .app-shell .word-detail-page .word-swipe-footer button { min-height: 52px; }
+  .app-shell .phone-frame > .bottom-nav {
+    left: var(--tablet-gutter);
+    right: var(--tablet-gutter);
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: var(--tablet-content-width);
+    margin-inline: auto;
+  }
+  /* Illustrated listening/treehouse scenes keep their original aspect ratios. */
+  .app-shell .phone-frame > .page-content > .listening-tab-retained > :is(.listening-practice, .listening-result),
+  .app-shell.star-treehouse-active .phone-frame > .page-content > .star-treehouse {
+    width: 100%;
+    max-width: var(--tablet-scene-width);
+    margin-inline: auto;
+  }
+  .app-shell.star-treehouse-active {
+    background: #a75d29;
+  }
+  .app-shell.star-treehouse-active .phone-frame > .page-content {
+    padding-bottom: 0;
+  }
+  /* Allow the import and backup sheets to use more tablet space. */
+  .app-shell .sheet-backdrop > .sheet { width: min(100%, 620px); }
+  .app-shell .app-responsive-dialog { width: min(calc(100% - 40px), 620px); }
+}
