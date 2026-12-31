@@ -1,34 +1,28 @@
-// A short, quiet sound for accepted answer interactions, independent of speech.
-let context: AudioContext | undefined
+// Use the same HTML media playback path as the existing English recordings.
+const TAP_URL = '/assets/listening/audio/answer-tap.wav?v=2'
+let audio: HTMLAudioElement | undefined
+
+function getTapAudio(): HTMLAudioElement | undefined {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return
+  if (!audio) {
+    audio = new Audio(TAP_URL)
+    audio.preload = 'auto'
+    audio.volume = 0.85
+  }
+  return audio
+}
+
+// Warm the short clip as soon as the client loads the English module.
+getTapAudio()
+
 export function playAnswerTap(): void {
-  if (typeof window === 'undefined') return
   try {
-    const Audio = window.AudioContext ?? (window as Window & {
-      webkitAudioContext?: typeof AudioContext
-    }).webkitAudioContext
-    if (!Audio) return
-    if (!context || context.state === 'closed') context = new Audio()
-    const ctx = context
-    const play = () => {
-      if (ctx.state !== 'running') return
-      try {
-        const now = ctx.currentTime
-        const tone = ctx.createOscillator()
-        const gain = ctx.createGain()
-        tone.type = 'sine'
-        tone.frequency.setValueAtTime(740, now)
-        tone.frequency.exponentialRampToValueAtTime(410, now + .045)
-        gain.gain.setValueAtTime(.001, now)
-        gain.gain.exponentialRampToValueAtTime(.12, now + .006)
-        gain.gain.exponentialRampToValueAtTime(.001, now + .065)
-        tone.connect(gain)
-        gain.connect(ctx.destination)
-        tone.onended = () => { tone.disconnect(); gain.disconnect() }
-        tone.start(now)
-        tone.stop(now + .075)
-      } catch { /* Never prevent answering if audio fails. */ }
-    }
-    if (ctx.state === 'running') play()
-    else void ctx.resume().then(play).catch(() => {})
-  } catch { /* Audio unavailable. */ }
+    const a = getTapAudio()
+    if (!a) return
+    a.muted = false
+    // Restart the clip on each answer. Call play synchronously in the
+    // accepted click/pointer-up handler, preserving Safari user activation.
+    try { a.currentTime = 0 } catch { /* metadata may still be loading */ }
+    void a.play().catch(() => { /* No sound must ever block answering. */ })
+  } catch { /* Unsupported media. */ }
 }
