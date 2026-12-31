@@ -334,7 +334,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </article>
         </> : null
   }
-  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}`}>
+  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}${learningTab==='homework'&&wordDetailOpen?' homework-detail-page':''}`}>
     {!wordDetailOpen && <ListeningBanner />}
     <div className="listening-content">
       {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
@@ -344,7 +344,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>}
       {learningTab !== 'listening' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
         <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label={learningTab==='homework'?'返回作业列表':'返回单词列表'}><ArrowLeft aria-hidden="true" /></button><h1>{learningTab==='homework'?'作业练习':'单词练习'}</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
-        {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
+        {wordPractice.kind === 'quiz' && (learningTab!=='homework'||wordTotal>1) && <div className="word-progress-panel">
           <div className="word-progress-caption">
             <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
             <div className="word-progress-actions" role="group" aria-label="题目切换">
@@ -370,7 +370,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
           onTouchStart={event=>{
             wordSuppressClick.current=false
-            if(wordPractice.kind!=='quiz'||wordSwipeBusy.current||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
+            if(learningTab==='homework'||wordPractice.kind!=='quiz'||wordSwipeBusy.current||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
             wordSwipeAnimation.current?.cancel()
             const t=event.touches[0];wordSwipe.current={x:t.clientX,y:t.clientY}
           }}
@@ -401,7 +401,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           onClickCapture={event=>{if(wordSwipeBusy.current||wordSuppressClick.current){wordSuppressClick.current=false;event.preventDefault();event.stopPropagation()}}}>
           <div ref={wordSwipeTrack} className={wordPractice.kind==='quiz'?'word-swipe-track':undefined}>
         {wordPractice.kind === 'quiz' ? (
-          [wordPractice.index-1,wordPractice.index,wordPractice.index+1]
+          (learningTab==='homework'?[wordPractice.index]:[wordPractice.index-1,wordPractice.index,wordPractice.index+1])
             .filter(index=>index>=0 && index<wordTotal)
             .map(index=><div key={index} className="word-swipe-slide" data-slot={index===wordPractice.index?'current':index<wordPractice.index?'previous':'next'} inert={index!==wordPractice.index} aria-hidden={index!==wordPractice.index?true:undefined}>
               {renderWordQuestion(index)}
@@ -450,12 +450,12 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </div>
         </div>
         {wordPractice.kind==='quiz' && <div className="word-swipe-footer" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,marginTop:12}}>
-          <button type="button" className="word-quiz-prev" style={{fontWeight:400}} disabled={wordPractice.index===0} onClick={()=>{goWord(wordPractice.index-1);scrollTop()}}>上一题</button>
-          <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button>
+          {(learningTab!=='homework'||wordTotal>1)&&<><button type="button" className="word-quiz-prev" style={{fontWeight:400}} disabled={wordPractice.index===0} onClick={()=>{goWord(wordPractice.index-1);scrollTop()}}>上一题</button>
+          <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button></>}
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
       </section> : learningTab !== 'listening' ? <div className="word-practice-list">
-        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' || item.id === 'animals-unit6' || item.id === 'day8-colour' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'animals-unit6' ? '/assets/listening/homework-match.svg' : item.id === 'day8-colour' ? '/assets/listening/homework-colour.svg' : item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}
