@@ -1,5 +1,5 @@
 export type WordSceneSpec = {
-  object: 'bear' | 'ball' | 'apple' | 'doll' | 'car'
+  object: 'bear' | 'ball' | 'apple' | 'doll' | 'car' | 'pencil'
   place: 'box' | 'table' | 'chair' | 'book' | 'basket'
   relation: 'in' | 'on' | 'under'
   label: string
@@ -53,7 +53,12 @@ function Toy({object,x,y,scale=1}:{object:WordSceneSpec['object'];x:number;y:num
       <path d="M-21 -41 Q5 -49 22 -39 A26 26 0 0 1 24 -17 Q2 -31 -24 -14 A26 26 0 0 1 -21 -41" fill="#79bde2"/>
       <path d="M-9 -50 Q-22 -26 -7 -1" fill="none" stroke="#fff0b1" strokeWidth="3"/>
       <ellipse cx="-11" cy="-39" rx="8" ry="4" fill="#fff" opacity=".5" transform="rotate(-35 -11 -39)"/>
-    </> : <>
+    </> : object === 'pencil' ? <g transform="rotate(-20 0 -22)">
+      <rect x="-42" y="-31" width="70" height="16" rx="3" fill="#80ba83" stroke="#65996a" strokeWidth="1.5"/>
+      <path d="M28 -31 L47 -23 L28 -15Z" fill="#ead0a2"/><path d="M39 -26 L47 -23 L39 -20Z" fill="#5a5b58"/>
+      <rect x="-45" y="-31" width="12" height="16" rx="4" fill="#edaaaa"/>
+      <path d="M-29 -28 H24" stroke="#c1e1ae" strokeWidth="3" strokeLinecap="round"/>
+    </g> : <>
       <path d="M0 -41 C-25 -57 -38 -30 -23 -10 Q-13 5 0 -3 Q14 5 24 -10 C38 -31 24 -57 0 -41Z" fill="#e8796a"/>
       <path d="M0 -42 Q-3 -54 3 -60" stroke="#88613c" strokeWidth="4" fill="none" strokeLinecap="round"/>
       <path d="M3 -52 Q12 -68 27 -58 Q17 -46 3 -52" fill="#8ebd71"/>
@@ -72,7 +77,7 @@ export function WordScene({scene,compact=false}:{scene:WordSceneSpec;compact?:bo
       <path d="M89 91 L113 72 H207 L231 91 V140 H89Z" fill="#c78f58" stroke="#b47b48" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M89 91 L66 70 L113 72 L132 91Z M231 91 L254 70 L207 72 L188 91Z" fill="#e9b982" stroke="#c78f58" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M94 91 L116 77 H204 L226 91 L207 114 H113Z" fill="#9f7047"/>
-      <Toy object={object} x={160} y={object==='car' ? 118 : toyY} scale={1.16}/>
+      <Toy object={object} x={160} y={object==='car' || object==='pencil' ? 118 : toyY} scale={1.16}/>
       <path d="M89 99 Q160 109 231 99 L224 153 Q160 163 96 153Z" fill="#e3b17a" stroke="#c58e56" strokeWidth="2" strokeLinejoin="round"/>
       <path d="M89 99 Q160 109 231 99" stroke="#f5d2a1" strokeWidth="4" fill="none" strokeLinecap="round"/>
       <rect x="147" y="123" width="26" height="16" rx="4" fill="#f7d5a7" opacity=".85"/>
@@ -106,5 +111,12 @@ export function WordScene({scene,compact=false}:{scene:WordSceneSpec;compact?:bo
       <rect x="94" y="130" width="132" height="7" rx="3" fill="#86bde8"/>
       <Toy object={object} x={160} y={toyY} scale={1.05}/>
     </>}
+  </svg>
+}
+
+export function WordToy({object}:{object:WordSceneSpec['object']}) {
+  return <svg className="word-scene-art" viewBox="0 0 120 104" role="img" aria-label={object}>
+    <ellipse cx="60" cy="91" rx="39" ry="7" fill="#d9e7e9" opacity=".7"/>
+    <Toy object={object} x={60} y={90} scale={1.04}/>
   </svg>
 }

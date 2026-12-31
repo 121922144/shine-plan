@@ -1,10 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pilotAudioReady } from './pilot-audio-ready'
 import { wordAudioReady } from './word-audio-ready'
+import { microAudioReady } from './micro-audio-ready'
+import { wordSlowAudioReady } from './word-slow-audio-ready'
+import { wordPictureAudioReady } from './word-picture-audio-ready'
 
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused'
 const LOAD_TIMEOUT = 10000
+function slowWordAudio(id: string, content?: string) {
+  const clip = wordSlowAudioReady[id] ?? (id.endsWith('-slow') ? wordPictureAudioReady[id] : undefined)
+  return clip && (content === undefined || content === clip.text) ? clip : null
+}
+function setMediaRate(a: HTMLAudioElement, speed: number) {
+  a.defaultPlaybackRate = speed
+  a.playbackRate = speed
+}
 function audioUrl(id: string, content?: string) {
+  const slow = slowWordAudio(id,content)
+  if (slow) return '/assets/listening/audio/words/'+slow.file
+  const picture = wordPictureAudioReady[id.replace(/-slow$/, '')]
+  if (picture && (content === undefined || content === picture.text)) return '/assets/listening/audio/words/'+picture.file
+  const clip = microAudioReady[id.replace(/-slow$/, '')]
+  if (clip && (content === undefined || content === clip.text)) return '/assets/listening/audio/micro/'+clip.file
   const word = wordAudioReady[id.replace(/-slow$/, '')]
   if (word && (content === undefined || content === word.text)) return '/assets/listening/audio/words/'+word.file
 
@@ -41,7 +58,7 @@ export function useSpeechPlayer() {
     const a=audio.current
     audio.current=null
     if(a){
-      a.onended=null; a.onerror=null; a.onplaying=null; a.onwaiting=null; a.onstalled=null
+      a.onended=null; a.onerror=null; a.onplaying=null; a.onwaiting=null; a.onstalled=null; a.onloadedmetadata=null
       a.pause(); a.removeAttribute('src'); a.load()
     }
     if(objectUrl.current){URL.revokeObjectURL(objectUrl.current);objectUrl.current=null}
@@ -118,12 +135,12 @@ export function useSpeechPlayer() {
     const seq=token.current
     const url=audioUrl(id,content)
     currentId.current=id;setActive(id)
-    if(!url && (/^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id) || id.startsWith('word-'))){
+    if(!url && (/^all-pilot-0[1-6](?:-q[1-5](?:-evidence)?)?$/.test(id) || id.startsWith('word-') || id.startsWith('micro-'))){
       if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         fail(seq,'当前设备不支持英语语音朗读');return
       }
       const synth=window.speechSynthesis
-      const u=new SpeechSynthesisUtterance(content)
+      const u=new SpeechSynthesisUtterance(id.startsWith('micro-') ? content.replace(/^(Andy|Amy):\s*/gm,'') : content)
       u.lang='en-US';u.rate=id.startsWith('word-') ? speed*.88 : speed
       const voices=synth.getVoices()
       const voice=voices.find(v=>v.lang.toLowerCase()==='en-us'&&v.localService) || voices.find(v=>v.lang.toLowerCase()==='en-us') || voices.find(v=>v.lang.toLowerCase().startsWith('en'))
@@ -138,7 +155,7 @@ export function useSpeechPlayer() {
     }
     if(!url){fail(seq,'此练习音频尚未生成');return}
     const a=new Audio()
-    audio.current=a;a.preload='auto';a.playbackRate=speed
+    audio.current=a;a.preload='auto'
     const blob=cache.current.get(url)
     if(blob)objectUrl.current=URL.createObjectURL(blob)
     a.onended=()=>{if(token.current===seq)stop()}
@@ -147,6 +164,9 @@ export function useSpeechPlayer() {
     a.onwaiting=()=>{if(token.current===seq && !a.paused && statusRef.current!=='paused')waitForPlayback(seq)}
     a.onstalled=()=>{if(token.current===seq && statusRef.current==='loading')waitForPlayback(seq)}
     a.src=objectUrl.current || url
+    // Dedicated slow audio is already retimed; do not slow it twice.
+    setMediaRate(a, slowWordAudio(id,content) ? 1 : speed)
+    a.onloadedmetadata=()=>{if(token.current===seq) a.playbackRate=a.defaultPlaybackRate}
     playMedia(a,seq)
   }
   const play=(id:string,content:string,speed=rateRef.current)=>{
@@ -166,7 +186,7 @@ export function useSpeechPlayer() {
           if(u.rate!==(id.startsWith('word-') ? speed*.88 : speed)){start(id,content,speed);return}
           waitForPlayback(token.current);window.speechSynthesis.resume();return
         }
-        if(a){playMedia(a,token.current);return}
+        if(a){setMediaRate(a,slowWordAudio(id,content)?1:speed);playMedia(a,token.current);return}
       }
     }
     start(id,content,speed)
@@ -176,7 +196,7 @@ export function useSpeechPlayer() {
     start(id,content)
   },stop,setRate:(v:number)=>{
     rateRef.current=v;setRate(v)
-    if(audio.current)audio.current.playbackRate=v
+    if(audio.current)setMediaRate(audio.current,slowWordAudio(currentId.current)?1:v)
     if(utterance.current&&statusRef.current==='playing'&&utterance.current.rate!==(currentId.current.startsWith('word-') ? v*.88 : v))start(currentId.current,spokenText.current,v)
   }}
 }

@@ -1,0 +1,60 @@
+name: Generate read-or-listen position picture audio
+on:
+  push:
+    branches: [feat/dismissal-reminders]
+    paths: ['.github/workflows/word-position-picture-audio.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install edge-tts imageio-ffmpeg
+      - name: Render clear Aria normal and slow recordings
+        shell: bash
+        run: |
+          python - <<'PY'
+          import asyncio, json, subprocess, tempfile
+          from pathlib import Path
+          import edge_tts, imageio_ffmpeg
+          root = Path('public/assets/listening/audio/words')
+          ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+          clips = {
+              'word-position-picture-ball-on-table': 'The ball is on the table.',
+              'word-position-picture-bear-in-box': 'The teddy bear is in the box.',
+              'word-position-picture-apple-under-chair': 'The apple is under the chair.',
+          }
+          async def render():
+              ready = {}
+              with tempfile.TemporaryDirectory() as folder:
+                  for key,text in clips.items():
+                      tmp = Path(folder) / (key + '.mp3')
+                      for attempt in range(3):
+                          try:
+                              await edge_tts.Communicate(text,'en-US-AriaNeural',rate='-15%').save(str(tmp))
+                              break
+                          except Exception:
+                              if attempt == 2: raise
+                              await asyncio.sleep(2)
+                      for suffix,filter in [('', 'adelay=400:all=1'), ('-slow','atempo=0.65,adelay=400:all=1')]:
+                          name = key + '-aria-v1' + suffix + '.mp3'
+                          target = root / name
+                          subprocess.run([ffmpeg,'-hide_banner','-loglevel','error','-y','-i',str(tmp),'-af',filter,'-codec:a','libmp3lame','-q:a','4',str(target)],check=True)
+                          subprocess.run([ffmpeg,'-hide_banner','-loglevel','error','-i',str(target),'-f','null','-'],check=True)
+                          ready[key+suffix] = {'text':text,'file':name}
+              return ready
+          ready = asyncio.run(render())
+          Path('src/features/listening/word-picture-audio-ready.ts').write_text('export const wordPictureAudioReady: Readonly<Record<string,{text:string;file:string}>> = '+json.dumps(ready,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+      - name: Publish verified recordings
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/listening/audio/words/word-position-picture-*-aria-v1*.mp3 src/features/listening/word-picture-audio-ready.ts
+          git commit -m "Add clear normal and slow recordings for first three position questions" || exit 0
+          git pull --rebase origin feat/dismissal-reminders
+          git push origin HEAD:feat/dismissal-reminders

@@ -1,5 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { WordScene } from './WordScene'
+import { ColourWorksheetBoard } from './ColourWorksheetBoard'
+import { WorksheetMatchingBoard } from './WorksheetMatchingBoard'
 import type { WordMatching } from './word-bank'
 
 const colors = ['#67a9d3', '#ae91d1', '#d5a35d']
@@ -10,7 +12,8 @@ const line = (x1:number,y1:number,x2:number,y2:number) => {
 }
 type Endpoint = { side: 'left' | 'right'; index: number }
 type Props = { question: WordMatching; matches: number[]; onChange?: (matches:number[])=>void; review?: boolean }
-export function WordMatchingBoard({question,matches,onChange,review=false}:Props) {
+export function WordMatchingBoard(props:Props) {return props.question.colouring ? <ColourWorksheetBoard {...props}/> : props.question.worksheet ? <WorksheetMatchingBoard {...props}/> : <PositionMatchingBoard {...props}/>}
+function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
   const [selected,setSelected]=useState<Endpoint|null>(null)
   const [preview,setPreview]=useState<{from:Endpoint;x:number;y:number}|null>(null)
   const svg=useRef<SVGSVGElement>(null)
