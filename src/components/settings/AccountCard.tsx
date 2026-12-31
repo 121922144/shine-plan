@@ -3,6 +3,15 @@ import { useEffect, useState } from 'react'
 import { Mail, UserRound, LogOut } from 'lucide-react'
 import { authClient, type AccountSync } from '../../features/accountSync'
 
+function otpSendError(cause: unknown) {
+  const detail = cause && typeof cause === 'object' ? cause as { status?: number | string; statusCode?: number | string; message?: string } : undefined
+  const status = Number(detail?.status ?? detail?.statusCode)
+  const message = detail?.message || (typeof cause === 'string' ? cause : '')
+  if (status === 503 || /\b503\b|账号登录尚未配置/.test(message)) return new Error('邮箱登录服务暂不可用，请稍后重试。')
+  if (status === 429 || /\b429\b/.test(message)) return new Error('验证码请求过于频繁，请稍后再试。')
+  return new Error('验证码发送失败，请检查邮箱或稍后重试。')
+}
+
 export function AccountCard({ account, courseCount }: { account: AccountSync; courseCount: number }) {
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
@@ -27,8 +36,8 @@ export function AccountCard({ account, courseCount }: { account: AccountSync; co
   }
   const send = () => run(async () => {
     if (!validEmail) throw new Error('请输入有效邮箱地址')
-    const { error } = await authClient.emailOtp.sendVerificationOtp({ email: normalizedEmail, type: 'sign-in' })
-    if (error) throw new Error('验证码发送失败，请检查邮箱或稍后重试')
+    const result = await authClient.emailOtp.sendVerificationOtp({ email: normalizedEmail, type: 'sign-in' }).catch((cause: unknown) => { throw otpSendError(cause) })
+    if (result.error) throw otpSendError(result.error)
     setSentTo(normalizedEmail); setOtp(''); setCooldown(60); setNotice('验证码已发送，请查收邮件（也请检查垃圾邮件）。')
   })
   const login = () => run(async () => {

@@ -4778,7 +4778,7 @@ select:focus {
 .account-form label { font-weight: 700; font-size: 13px; color: #0b326c; }
 .account-form input { width: 100%; min-width: 0; height: 40px; border: 1px solid #dce9f2; border-radius: 10px; padding: 0 11px; font: inherit; font-size: 14px; color: #0b326c; background: #fbfdff; }
 .account-form .backup-input-row input { flex: 1; width: 0; }
-.account-primary { border: 0; border-radius: var(--app-control-radius); background: #249fdf; color: #fff; min-height: 40px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.account-primary { box-sizing: border-box; min-height: 40px; padding: 0 16px; font: inherit; font-size: 14px; cursor: pointer; }
 .account-primary:disabled { opacity: .48; cursor: default; }
 .account-logout { display: inline-flex; gap: 5px; align-items: center; }
 .account-status { border-top: 1px solid #edf1f4; padding-top: 12px; }
@@ -5523,4 +5523,12 @@ select:focus {
 }
 :is(.primary-button,.import-sheet .primary-button,.shine-home .primary-button,.shine-course-empty button,.schedule-time-editor-actions .is-primary,.account-primary,.account-card .account-login-trigger,.backup-panel-actions .backup-primary):not(:disabled):active {
   transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
+}
+
+/* Account submit retains the shared gradient and rounded outline while disabled,
+   but omits the raised pressable shadow until the form is complete. */
+.account-primary:disabled {
+  color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
+  background:var(--shine-blue-button-bg); box-shadow:inset 0 1px 0 #ffffff70;
+  font-weight:750;
 }
