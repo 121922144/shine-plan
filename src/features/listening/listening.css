@@ -1098,3 +1098,51 @@ button.word-match-picture { touch-action:none; }
 .homework-detail-page .word-match-footer {padding:4px;}
 .homework-detail-page .word-swipe-submit {grid-column:1/-1;}
 .homework-palette {position:sticky;top:0;z-index:5;background:#fffefa;padding:8px 2px;border-radius:16px;}
+
+/* Homework has one independent scroll region between the fixed title and
+   the floating main navigation. Keep other English exercises unchanged. */
+.word-practice-body { display: contents; }
+.app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .homework-detail-page) {
+  overflow: hidden;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+.app-shell .phone-frame:has(.listening-tab-retained:not([hidden]) .homework-detail-page)::after {
+  display: none;
+}
+.app-shell .homework-detail-page {
+  --homework-scroll-gutter: var(--tablet-gutter, 14px);
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.app-shell .homework-detail-page .listening-content,
+.app-shell .homework-detail-page .word-practice-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.app-shell .homework-detail-page .word-practice-subhead {
+  flex: 0 0 auto;
+}
+.homework-detail-page .homework-scroll-content {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--homework-scroll-gutter));
+  padding-inline: var(--homework-scroll-gutter);
+  padding-bottom: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.homework-scroll-content::-webkit-scrollbar { display: none; }
+@media (min-width: 521px) {
+  .app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .homework-detail-page) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
