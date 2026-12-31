@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, ClipboardList, Check, ChevronDown, ChevronLeft, Ch
 import { exercises, type Exercise, type MicroChoice } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt } from './state'
 import { useSpeechPlayer } from './speech'
+import { playAnswerTap } from './answer-sound'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 import { WORD_PRACTICES, HOMEWORK_PRACTICES, wordQuestionCount, matchingCorrect, matchingComplete, matchingPairs } from './word-bank'
@@ -171,6 +172,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const choose = (id: string, value: number) => {
       const index = e.questions.findIndex(q => q.id === id)
       if (index < 0) return
+      playAnswerTap()
       const nextAnswers = { ...answers, [id]: value }
       save({ ...state, drafts: { ...state.drafts, [e.id]: nextAnswers } })
       if (index < e.questions.length - 1) {
@@ -333,7 +335,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
             {wordQuestion.audioKey && <WordAudioControls player={player} id={wordQuestion.audioKey} content={wordQuestion.prompt}/>}
             <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.questionWord && !wordQuestion.context && wordQuestion.choices.some(choice=>choice.length>4) ? {gridTemplateColumns:'1fr'} : wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
-              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
+              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { playAnswerTap(); setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
             </div>
           </article>
         </> : null

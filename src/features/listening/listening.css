@@ -1186,3 +1186,20 @@ button.word-match-picture { touch-action:none; }
     justify-self: end;
   }
 }
+
+/* Match the palette swatches, including the selected eraser. */
+.homework-palette .homework-eraser {
+  display: inline-grid; place-items: center; flex: 0 0 32px;
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  aspect-ratio: 1; box-sizing: border-box; padding: 0;
+  border: 2px solid white; border-radius: 50%;
+  color: #24799d; background: #eaf4fa;
+  box-shadow: 0 1px 4px #c8d7dd; cursor: pointer;
+}
+.homework-palette .homework-eraser[aria-pressed=true] {
+  background: #d8edfb; color: #087cb8; box-shadow: 0 0 0 2px #3499e3;
+}
+.homework-palette .homework-eraser svg { width: 19px; height: 19px; stroke-width: 2; }
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .homework-palette .homework-eraser svg { width: 24px; height: 24px; }
+}

@@ -1,4 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
+import { Eraser } from 'lucide-react'
+import { playAnswerTap } from './answer-sound'
 import {colourCells,type WordMatching} from './word-bank'
 type Props={question:WordMatching;matches:number[];onChange?:(matches:number[])=>void;review?:boolean}
 const palette=['#f49c9b','#f4b477','#f7d86e','#91d0ab','#8bc7ed','#c5adea']
@@ -11,10 +13,10 @@ export function ColourWorksheetBoard({matches,onChange,review=false}:Props){
  const [src,setSrc]=useState('/assets/listening/worksheets/day8-page90.jpeg')
  const [failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false),[colour,setColour]=useState(3),[history,setHistory]=useState<number[][]>([])
  useEffect(()=>{try{const saved=localStorage.getItem(key);if(saved){setSrc(saved);setFailed(false)}}catch{}},[])
- function paint(i:number){if(review||!onChange)return;const next=colourCells.map((_,j)=>matches[j]??0);if(next[i]===colour)return;setHistory(h=>[...h,next.slice()]);next[i]=colour;onChange(next)
+ function paint(i:number){if(review||!onChange)return;playAnswerTap();const next=colourCells.map((_,j)=>matches[j]??0);if(next[i]===colour)return;setHistory(h=>[...h,next.slice()]);next[i]=colour;onChange(next)
  }
  return <div className="homework-colour-content">
- {!review&&<div className="homework-palette" style={{display:'flex',justifyContent:'center',gap:8,margin:'4px 0 12px',flexWrap:'wrap'}}>{palette.map((c,i)=><button key={c} type="button" aria-label={names[i]} aria-pressed={colour===i+1} onClick={()=>setColour(i+1)} style={{background:c,width:32,height:32,minWidth:32,minHeight:32,flex:'0 0 32px',aspectRatio:'1 / 1',boxSizing:'border-box',padding:0,borderRadius:'50%',border:'2px solid white',boxShadow:colour===i+1?'0 0 0 2px #3499e3':'0 1px 4px #c8d7dd'}}/>)}<button type="button" aria-pressed={colour===0} onClick={()=>setColour(0)} className="word-match-reset">橡皮擦</button></div>}
+ {!review&&<div className="homework-palette" style={{display:'flex',justifyContent:'center',gap:8,margin:'4px 0 12px',flexWrap:'wrap'}}>{palette.map((c,i)=><button key={c} type="button" aria-label={names[i]} aria-pressed={colour===i+1} onClick={()=>{playAnswerTap();setColour(i+1)}} style={{background:c,width:32,height:32,minWidth:32,minHeight:32,flex:'0 0 32px',aspectRatio:'1 / 1',boxSizing:'border-box',padding:0,borderRadius:'50%',border:'2px solid white',boxShadow:colour===i+1?'0 0 0 2px #3499e3':'0 1px 4px #c8d7dd'}}/>)}<button type="button" aria-label="橡皮擦" title="橡皮擦" aria-pressed={colour===0} onClick={()=>{playAnswerTap();setColour(0)}} className="homework-eraser"><Eraser aria-hidden="true" /></button></div>}
  {failed&&!loaded?<div style={{padding:16,textAlign:'center'}}><p>首次使用请选择教材第90页原图（IMG_0908.jpeg）。</p><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const v=String(reader.result);setLoaded(false);setFailed(false);setSrc(v);try{localStorage.setItem(key,v)}catch{}};reader.readAsDataURL(f)}}/></div>:<div className="word-match-board" style={{position:'relative',display:'block',width:'100%',overflow:'hidden',borderRadius:8}}>
  <img src={src} alt="Day 8 第90页原图" draggable={false} onLoad={()=>setLoaded(true)} onError={()=>{setLoaded(false);setFailed(true)}} style={{display:'block',width:'100%',height:'auto'}}/>
  {loaded&&<svg viewBox="0 0 1024 1444" preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',mixBlendMode:'multiply',pointerEvents:'none'}}>
