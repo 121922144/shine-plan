@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import type {WordMatching} from './word-bank'
 import { playAnswerTap } from './answer-sound'
+import { WorksheetZoom } from './WorksheetZoom'
 type End={side:'left'|'right';index:number}
 type Props={question:WordMatching;matches:number[];onChange?:(matches:number[])=>void;review?:boolean}
 const key='shine-plan:worksheet:unit6-page85:original'
@@ -22,13 +23,13 @@ export function WorksheetMatchingBoard({question,matches,onChange,review=false}:
  function cancel(){if(drag.current)skip.current=true;drag.current=null;setPreview(null)}
  function node(side:End['side'],i:number,label:string){const active=selected?.side===side&&selected.index===i;return <button key={side+i} type="button" aria-label={label} aria-pressed={active} data-worksheet-side={side} data-worksheet-index={i} onPointerDown={e=>start(e,{side,index:i})} onPointerMove={move} onPointerUp={finish} onPointerCancel={cancel} onLostPointerCapture={cancel} onClick={e=>choose({side,index:i},e.detail)} style={{position:'absolute',top:point({side,index:i}).y+'%',left:side==='left'?'21%':'63%',width:side==='left'?'29%':'18%',height:'10.8%',transform:'translateY(-50%)',background:'transparent',border:0,padding:0,outline:active?'2px solid #3499e3':'none',borderRadius:8,touchAction:'pan-y',cursor:'pointer'}}/>}
  return <>
- {failed&&!loaded?<div style={{padding:16,textAlign:'center'}}><p>首次使用请选择教材第85页原图（IMG_0900.jpeg）。原图不会被修改。</p><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择教材原图" onChange={e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const v=String(reader.result);setLoaded(false);setFailed(false);setSrc(v);try{localStorage.setItem(key,v);setMessage('原图已保存到此设备')}catch{setMessage('设备存储不足，下次需重新选择')}};reader.readAsDataURL(f)}}/></div>:<div ref={root} className="worksheet-match word-match-board" style={{position:'relative',display:'block',width:'100%',overflow:'hidden',borderRadius:8,touchAction:'pan-y'}}>
+ {failed&&!loaded?<div style={{padding:16,textAlign:'center'}}><p>首次使用请选择教材第85页原图（IMG_0900.jpeg）。原图不会被修改。</p><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择教材原图" onChange={e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const v=String(reader.result);setLoaded(false);setFailed(false);setSrc(v);try{localStorage.setItem(key,v);setMessage('原图已保存到此设备')}catch{setMessage('设备存储不足，下次需重新选择')}};reader.readAsDataURL(f)}}/></div>:<WorksheetZoom onGestureStart={()=>{cancel();skip.current=true}}><div ref={root} className="worksheet-match word-match-board worksheet-zoom-board" style={{position:'relative',display:'block',width:'100%',overflow:'hidden',borderRadius:8,touchAction:'pan-y'}}>
  <img src={src} alt="教材 Unit 6 第85页" draggable={false} onLoad={()=>setLoaded(true)} onError={()=>{setLoaded(false);setFailed(true)}} style={{display:'block',width:'100%',height:'auto'}}/>
  {loaded&&<><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
  {question.words.map((_,i)=>matches[i]>=0&&matches[i]<spec.labels.length&&<path key={i} d={curve(point({side:'left',index:i}),point({side:'right',index:matches[i]}))} stroke={review?(matches[i]===spec.answers[i]?'#42966b':'#d36c63'):colors[i%colors.length]} strokeWidth="2.8" vectorEffect="non-scaling-stroke" fill="none" strokeLinecap="round"/>)}
  {preview&&<path d={curve(point(preview.from),preview)} stroke="#3499e3" strokeWidth="2.5" vectorEffect="non-scaling-stroke" fill="none" strokeLinecap="round" strokeDasharray="4 3"/>}</svg>
  {!review&&<>{question.words.map((w,i)=>node('left',i,w))}{spec.labels.map((w,i)=>node('right',i,w))}</>}</>}
- </div>}
+ </div></WorksheetZoom>}
  {message&&<p style={{fontSize:12}}>{message}</p>}{!review&&<div className="word-match-footer"><span aria-live="polite">已连线 {connected} / {question.words.length}</span><button type="button" className="word-match-reset" disabled={!connected&&!selected} onClick={()=>{onChange?.(question.words.map(()=>-1));setSelected(null)}}>重新连线</button></div>}
  </>
 }

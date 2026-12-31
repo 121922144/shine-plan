@@ -1203,3 +1203,13 @@ button.word-match-picture { touch-action:none; }
 @media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
   .homework-palette .homework-eraser svg { width: 24px; height: 24px; }
 }
+
+/* Zoom the worksheet and its interactive layer together. Horizontal scrolling
+   starts on blank image space; vertical scrolling remains on the homework page. */
+.worksheet-zoom-viewport { width:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border-radius:8px; touch-action:pan-x pan-y; }
+.worksheet-zoom-viewport::-webkit-scrollbar { display:none; }
+.worksheet-zoom-stage { max-width:none; touch-action:pan-x pan-y; }
+.homework-detail-page .worksheet-zoom-viewport .worksheet-zoom-board { touch-action:pan-x pan-y !important; }
+.worksheet-zoom-toolbar { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:0 2px 6px; font-size:12px; color:#7894aa; }
+.worksheet-zoom-toolbar button { padding:3px 8px; border:0; background:transparent; color:#247fae; font:inherit; cursor:pointer; }
+.worksheet-zoom-toolbar button:disabled { opacity:.5; cursor:default; }
