@@ -890,11 +890,11 @@ button.word-match-picture { touch-action:none; }
 .word-match-review { margin:12px 0; }
 
 /* Blue primary actions only; keep the listening treehouse's gold theme. */
-.listening-page :is(.word-quiz-next,.word-result-retry).listening-primary:not(:disabled) {
+.listening-page :is(.word-quiz-next,.word-result-retry,.word-swipe-submit).listening-primary:not(:disabled) {
   color:#fff; border:1px solid var(--shine-blue-button-border); border-radius:999px;
   background:var(--shine-blue-button-bg); box-shadow:var(--shine-blue-button-shadow); font-weight:750;
 }
-.listening-page :is(.word-quiz-next,.word-result-retry).listening-primary:not(:disabled):active {
+.listening-page :is(.word-quiz-next,.word-result-retry,.word-swipe-submit).listening-primary:not(:disabled):active {
   transform:translateY(2px); box-shadow:var(--shine-blue-button-pressed);
 }
 
@@ -1011,7 +1011,7 @@ button.word-match-picture { touch-action:none; }
   transform:translateY(2px); box-shadow:inset 0 1px 3px #39647b22;
 }
 .word-swipe-footer .word-quiz-prev:focus-visible { outline:2px solid #64aaca; outline-offset:3px; }
-.word-swipe-submit { grid-column:1/-1; width:100%; margin-top:4px; }
+.word-swipe-submit { grid-column:1/-1; width:100%; min-height:46px; margin-top:4px; }
 
 /* Keep neighbouring questions mounted so both sides move as a single track. */
 .word-detail-page .word-swipe-area { overflow:hidden; touch-action:pan-y; }
