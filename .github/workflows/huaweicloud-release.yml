@@ -1,8 +1,11 @@
 name: Build Huawei Cloud release
 on:
   push:
-    branches: [deploy/huaweicloud]
+    branches: [deploy/huaweicloud, ops/huawei-auto-deploy]
   workflow_dispatch:
+concurrency:
+  group: huawei-release-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -61,9 +64,26 @@ jobs:
         run: |
           printf '%s\n' "$GITHUB_SHA" > release-commit.txt
           tar -czf shine-plan-huawei.tar.gz .output schema.sql release-commit.txt
+      - name: Validate release archive
+        run: python3 scripts/huawei-deploy.py check shine-plan-huawei.tar.gz
+      - name: Deploy to Huawei Cloud
+        if: github.ref == 'refs/heads/deploy/huaweicloud' && vars.HUAWEI_AUTO_DEPLOY == 'true'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.HUAWEI_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_TOKEN"
+          digest=$(sha256sum shine-plan-huawei.tar.gz | cut -d ' ' -f 1)
+          curl --proto '=https' --fail-with-body --silent --show-error --connect-timeout 15 --max-time 600 \
+            -H "Authorization: Bearer $DEPLOY_TOKEN" \
+            -H "X-Release-SHA256: $digest" \
+            -H 'Content-Type: application/gzip' \
+            --data-binary @shine-plan-huawei.tar.gz \
+            https://test.shine-plan.top/_ops/shine-deploy
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/deploy/huaweicloud' && vars.HUAWEI_AUTO_DEPLOY != 'true'
         with:
           name: shine-plan-huawei
           path: shine-plan-huawei.tar.gz
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
