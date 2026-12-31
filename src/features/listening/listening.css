@@ -1146,3 +1146,43 @@ button.word-match-picture { touch-action:none; }
     padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* On tablets the homework page has no illustrated banner. Use the page's
+   solid cream surface rather than the schedule's status-bar-to-banner fade.
+   Keep the fixed title and return button in the same grid row. */
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .app-shell:has(.listening-tab-retained:not([hidden]) .homework-detail-page),
+  .app-shell .schedule-page.homework-detail-page {
+    background: var(--app-page-bg);
+  }
+  .app-shell .homework-detail-page .word-practice-subhead {
+    background: var(--app-page-bg);
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+    grid-template-rows: 1fr;
+    align-items: center;
+    height: 64px;
+    aspect-ratio: auto;
+    margin: 0 0 12px;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > :is(.app-back-button, h1, .listening-practice-progress) {
+    position: static;
+    inset: auto;
+    margin: 0;
+    transform: none;
+    grid-row: 1;
+    align-self: center;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > .app-back-button {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > h1 {
+    grid-column: 2;
+    justify-self: center;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > .listening-practice-progress {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
