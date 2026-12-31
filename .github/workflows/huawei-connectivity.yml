@@ -1,0 +1,21 @@
+name: Huawei HTTPS connectivity
+on:
+  push:
+    branches: [ops/huawei-connectivity]
+    paths: ['.github/workflows/huawei-connectivity.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify HTTPS path to Huawei Cloud
+        shell: bash
+        run: |
+          curl --proto '=https' --fail --silent --show-error --connect-timeout 10 --max-time 25 --retry 1 --retry-delay 2 \
+            --output /tmp/shine-config.json \
+            --write-out 'HTTP status: %{http_code}\nTLS verify: %{ssl_verify_result}\nConnect seconds: %{time_connect}\nTotal seconds: %{time_total}\n' \
+            https://test.shine-plan.top/api/config
+          jq -e '(.pushAvailable | type == "boolean") and (.vapidPublicKey | type == "string")' /tmp/shine-config.json >/dev/null
+          echo 'Shine Plan HTTPS response is valid.'
