@@ -1089,3 +1089,12 @@ button.word-match-picture { touch-action:none; }
 .word-context-scene .word-scene-art { width:auto; height:100%; max-width:100%; }
 .word-context-scene[data-art-kind=person] .word-person-portrait { width:122px; height:122px; }
 .word-context-scene[data-art-kind=toy] .word-scene-art { height:130px; }
+
+/* Homework worksheets prioritize native vertical scrolling over quiz swipe. */
+.homework-detail-page .word-swipe-area {overflow:visible;touch-action:pan-y;}
+.homework-detail-page .word-swipe-track {isolation:auto;}
+.homework-detail-page .word-match-board,.homework-detail-page .word-match-board button,.homework-detail-page .word-match-board svg,.homework-detail-page .word-match-board svg path {touch-action:pan-y;}
+.homework-detail-page .word-match-card {padding:6px;}
+.homework-detail-page .word-match-footer {padding:4px;}
+.homework-detail-page .word-swipe-submit {grid-column:1/-1;}
+.homework-palette {position:sticky;top:0;z-index:5;background:#fffefa;padding:8px 2px;border-radius:16px;}

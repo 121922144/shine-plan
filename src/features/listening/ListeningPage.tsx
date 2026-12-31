@@ -1,16 +1,30 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ClipboardList, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Headphones, LoaderCircle, Pause, Play, RotateCcw, Star, Volume2, X } from 'lucide-react'
 import { exercises, type Exercise, type MicroChoice } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt } from './state'
 import { useSpeechPlayer } from './speech'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
-import { WORD_PRACTICES, wordQuestionCount, matchingCorrect } from './word-bank'
+import { WORD_PRACTICES, HOMEWORK_PRACTICES, wordQuestionCount, matchingCorrect, matchingComplete, matchingPairs } from './word-bank'
 import { WordMatchingBoard } from './WordMatchingBoard'
 import { WordScene, WordToy } from './WordScene'
 import { PersonPortrait, OwnerPicture, DialogueBubbles } from './WordOwnershipScene'
+
+function PossessiveIllustration({index}:{index:number}) {
+  return <div className="word-quiz-scene word-context-scene" style={{height:150,display:'flex',alignItems:'center',justifyContent:'center',gap:12}}>
+    {index===0 ? <div style={{width:116}}><OwnerPicture choice={{person:'Amy',object:'bag'}}/></div> : index===1 || index===2 ? <>
+      <div style={{width:90}}><PersonPortrait person={index===1?'Amy':'Andy'}/></div>
+      <div style={{width:100}}><WordToy object={index===1?'doll':'ball'}/></div>
+    </> : index===3 ? <svg viewBox="0 0 180 120" style={{height:130,maxWidth:'100%'}} role="img" aria-label="一本新书"><ellipse cx="90" cy="105" rx="58" ry="7" fill="#d9e7e9"/><rect x="44" y="18" width="92" height="84" rx="9" fill="#669fc9"/><rect x="50" y="23" width="80" height="72" rx="6" fill="#91c5e5"/><rect x="58" y="36" width="64" height="28" rx="5" fill="#fff2cd"/><path d="M55 94 H130" stroke="#fff5df" strokeWidth="5" strokeLinecap="round"/></svg> :
+    <svg viewBox="0 0 220 140" style={{height:138,maxWidth:'100%'}} role="img" aria-label={index===4?'长尾巴的小猫':'大耳朵的小狗'}>
+      <ellipse cx="110" cy="128" rx="75" ry="8" fill="#d9e7e9"/>
+      {index===4 ? <><path d="M128 107 Q192 115 184 62 Q180 45 166 53" fill="none" stroke="#d69a60" strokeWidth="13" strokeLinecap="round"/><ellipse cx="105" cy="100" rx="37" ry="26" fill="#e3ad76"/><path d="M64 53 L65 14 Q67 9 72 14 L91 37 M109 37 L132 14 Q137 10 137 17 L137 55" fill="#d69a60"/><path d="M71 37 L72 22 L84 38 M118 38 L131 22 L131 40" fill="#f2b9a5"/><ellipse cx="100" cy="61" rx="43" ry="34" fill="#e3ad76"/><path d="M65 67 L45 62 M65 75 L44 78 M135 67 L155 62 M135 75 L156 78" stroke="#aa7955" strokeWidth="2" strokeLinecap="round"/></> : <><ellipse cx="110" cy="101" rx="38" ry="27" fill="#d8a16b"/><ellipse cx="110" cy="62" rx="42" ry="37" fill="#e8bb87"/><ellipse cx="65" cy="63" rx="19" ry="40" transform="rotate(17 65 63)" fill="#a97650"/><ellipse cx="155" cy="63" rx="19" ry="40" transform="rotate(-17 155 63)" fill="#a97650"/></>}
+      <g transform={index===4?'translate(-10 0)':''}><ellipse cx="110" cy="77" rx="20" ry="13" fill="#f9dbb3"/><circle cx="96" cy="58" r="4" fill="#593e32"/><circle cx="124" cy="58" r="4" fill="#593e32"/><circle cx="95" cy="57" r="1.2" fill="white"/><circle cx="123" cy="57" r="1.2" fill="white"/><ellipse cx="110" cy="72" rx="5" ry="4" fill="#795044"/><path d="M110 76 Q104 84 100 78 M110 76 Q116 84 120 78" fill="none" stroke="#795044" strokeWidth="2" strokeLinecap="round"/></g>
+    </svg>}
+  </div>
+}
 
 const WORD_QUESTION_ICON = 'data:image/webp;base64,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'
 const WORD_POSITION_ICON = 'data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABwFQCdASpgAGAAPtFep06oJSMiKBHNCQAaCWYAwcTMynFN0LQobgDzAecvpqplcjYVlc3JvGfZguvBYRbGLPernDlkhwDa+FCHJ+ZhB5gy/6FxphhkfJsS88RTZQ4NwersRa/bcmY1SOQMmC8WFhTPWG9OInvZv0tJZxtUT3gG/+R83Q7HC6CnyqrCqCANZSHYl/4ZZjr3fl1jvjZTy0OLd8YdsvM73kvP6v/uGdQk4HaCZeAA/voTijtFc8Tjzx+M4Qaw4JuPic0HLbXWTctkjLqLIY0NTy/nsGWY75vmsmrcCBzuiqFLl20vxfG7prEMS2XYZUiARkpVmGiFOxtjTvViSS9xmljvRtngsUFWTvHHLyIeVev5f/zV+KxTPdYwbJxl/jmfgIPaJx83jOAclJNj3s8E6UkoH8+uFfzv/2vj6B0Muma2/Fc8QZgYj7cZl39PbCm9HRx6RMHb5QyoDP4L2T+f2WNXIYNImbfmR8gX20IjJNVRWoev1AnizogPRWrJvzqkwgYts4clBNjkyBWCc13T8NKnLtwfGbF6KmogH0slfhPKGWDL9Z6QAYESv6j7UAnlXZe/dHS/r8hA5ibvwVMpiBYeKqB2JPxm/u8aLnhpjf7tRWm5YmOyY/hJPBfM7DK1DBYSulQiUWyT5kvf30d0QM9N4NYu9Uy11RTxJ3T2nW/HF5UyJJLYXp8342aSXvMYkpFU5PD5Fq5/Gzi2vydqGNRGsXGGosEd5C6wapkVIzMbUBEuTQ009z8f2YHaZnvmfl3EK+a0vpHRCr8pfBmbh9Ky4BelEtaN+zgsV2bH/ixApHL/Zb5kjzryW6NUOGePNGDU/HpBzaNKXLNeSGmctNo9I9DBuctbwWu92YA2OogxuxSFfXmztrztqziAfr//BggE9U/jw+8ih1oqfwz+7iZCyLKtD3Dy6eSu7B5FKMM94NYRcfWwI6bz0QsMwPUY8XMRF9Z9XJPN3AikgHFNGOGiLekmSoJJHsV9KfQAAA=='
@@ -58,7 +72,7 @@ function ListeningChoice({choice}:{choice:MicroChoice}) {
   </span>
 }
 export default function ListeningPage({ accountId, day, onNotify, isVisible, onResultChange, onPracticeChange }: { accountId: string; day: string; onNotify: (s: string) => void; isVisible: boolean; onResultChange: (account: string | null) => void; onPracticeChange: (account: string | null) => void }) {
-  const [learningTab, setLearningTab] = useState<'listening' | 'words'>('listening')
+  const [learningTab, setLearningTab] = useState<'listening' | 'words' | 'homework'>('listening')
   const [wordPractice, setWordPractice] = useState<WordPracticeScreen>({ kind: 'list' })
   const wordSwipe = useRef<{x:number;y:number;axis?:'x'|'y'}|null>(null)
   const wordSwipeTrack = useRef<HTMLDivElement>(null)
@@ -228,15 +242,16 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>
     </section>
   }
-  const activeWord = wordPractice.kind === 'list' ? null : WORD_PRACTICES.find(item => item.id === wordPractice.id) || null
+  const visiblePractices = learningTab === 'homework' ? HOMEWORK_PRACTICES : WORD_PRACTICES
+  const activeWord = wordPractice.kind === 'list' ? null : visiblePractices.find(item => item.id === wordPractice.id) || null
   const wordTotal = activeWord ? wordQuestionCount(activeWord) : 0
   const wordMatching = activeWord?.matching
   const wordScore = wordPractice.kind === 'done' && activeWord ? wordPractice.answers.reduce((sum, answer, index) => sum + (answer === activeWord.questions[index]?.answer ? 1 : 0), 0) + (wordMatching && matchingCorrect(wordMatching, wordPractice.matches) ? 1 : 0) : 0
-  const wordDetailOpen = learningTab === 'words' && wordPractice.kind !== 'list' && Boolean(activeWord)
+  const wordDetailOpen = learningTab !== 'listening' && wordPractice.kind !== 'list' && Boolean(activeWord)
   const wordAnswered = (index: number) => {
     if (wordPractice.kind !== 'quiz' || !activeWord) return false
     if (index < activeWord.questions.length) return wordPractice.answers[index] !== undefined
-    return !!wordMatching && wordMatching.words.every((_, i) => !!wordMatching.scenes[wordPractice.matches?.[i] ?? -1])
+    return !!wordMatching && matchingComplete(wordMatching,wordPractice.matches)
   }
   const allWordAnswered = wordTotal > 0 && Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).every(Boolean)
   const goWord = (index: number, animated = true) => {
@@ -298,13 +313,13 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const wordQuestion = activeWord.questions[questionIndex]
     const isMatchingQuestion = Boolean(wordMatching) && questionIndex === activeWord.questions.length
     return isMatchingQuestion && wordMatching ? <>
-          <div className="word-practice-heading"><h2>位置词连线</h2><p>把单词和对应的图片连起来</p></div>
+          <div className="word-practice-heading"><h2>{wordMatching.colouring?'读单词涂颜色':wordMatching.worksheet?'教材原图连线':'位置词连线'}</h2><p>{wordMatching.colouring?'选择喜欢的颜色，按照 can → Here’s → my 找到爱心之路':wordMatching.worksheet?'读卡片上的句子，与对应的小动物连线':'把单词和对应的图片连起来'}</p></div>
           <article className="word-quiz-card word-match-card">
             <WordMatchingBoard question={wordMatching} matches={wordPractice.matches ?? []} onChange={matches=>setWordPractice(current=>current.kind==='quiz' && current.index===questionIndex ? {...current,matches} : current)}/>
           </article>
         </> : wordQuestion ? <>
           <div className="word-practice-heading"><h2>{wordQuestion.questionWord ? (wordQuestion.context ? '根据回答选择疑问词' : '听懂疑问词') : wordQuestion.listenOnly ? '听句子选图片' : wordQuestion.ownerChoices ? '物品找主人' : wordQuestion.dialogue ? '情景对话填空' : activeWord.group+'辨析'}</h2><p>{wordQuestion.questionWord ? (wordQuestion.context ? '读问句和回答，选择合适的单词' : '听一听，选出正确的意思') : wordQuestion.listenOnly ? '听英语，选择正确的图片' : wordQuestion.ownerChoices ? '读句子，点选正确的物品' : wordQuestion.dialogue ? '看看是谁在说话，选择合适的单词' : wordQuestion.imageChoices ? (wordQuestion.audioKey ? '读或听句子，选择正确的图片' : '读句子，选择正确的图片') : wordQuestion.scene ? '看图片，选择合适的单词' : '读句子，选择合适的单词'}</p></div>
-          {wordQuestion.contextArt ? <div className="word-quiz-scene word-context-scene" data-art-kind={wordQuestion.contextArt.kind}>
+          {activeWord.id==='ownership' && questionIndex<6 ? <PossessiveIllustration index={questionIndex}/> : wordQuestion.contextArt ? <div className="word-quiz-scene word-context-scene" data-art-kind={wordQuestion.contextArt.kind}>
             {wordQuestion.contextArt.kind==='scene' ? <WordScene scene={wordQuestion.contextArt.scene}/> : wordQuestion.contextArt.kind==='person' ? <PersonPortrait person={wordQuestion.contextArt.person}/> : <WordToy object={wordQuestion.contextArt.object}/>}
           </div> : wordQuestion.scene && <div className="word-quiz-scene"><WordScene scene={wordQuestion.scene}/></div>}
           <article className="word-quiz-card">
@@ -319,16 +334,17 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </article>
         </> : null
   }
-  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}`}>
+  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}${learningTab==='homework'&&wordDetailOpen?' homework-detail-page':''}`}>
     {!wordDetailOpen && <ListeningBanner />}
     <div className="listening-content">
       {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
         <button type="button" aria-pressed={learningTab === 'listening'} onClick={() => { player.stop(); setLearningTab('listening'); setWordPractice({ kind: 'list' }) }}><Headphones aria-hidden="true"/>听力</button>
-        <button type="button" aria-pressed={learningTab === 'words'} onClick={() => setLearningTab('words')}><BookOpen aria-hidden="true"/>单词</button>
+        <button type="button" aria-pressed={learningTab === 'words'} onClick={() => {player.stop();setWordPractice({kind:'list'});setLearningTab('words')}}><BookOpen aria-hidden="true"/>单词</button>
+        <button type="button" aria-pressed={learningTab === 'homework'} onClick={() => {player.stop();setWordPractice({kind:'list'});setLearningTab('homework')}}><ClipboardList aria-hidden="true"/>作业</button>
       </div>}
-      {learningTab === 'words' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
-        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label="返回单词列表"><ArrowLeft aria-hidden="true" /></button><h1>单词练习</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
-        {wordPractice.kind === 'quiz' && <div className="word-progress-panel">
+      {learningTab !== 'listening' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
+        <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label={learningTab==='homework'?'返回作业列表':'返回单词列表'}><ArrowLeft aria-hidden="true" /></button><h1>{learningTab==='homework'?'作业练习':'单词练习'}</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
+        {wordPractice.kind === 'quiz' && (learningTab!=='homework'||wordTotal>1) && <div className="word-progress-panel">
           <div className="word-progress-caption">
             <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
             <div className="word-progress-actions" role="group" aria-label="题目切换">
@@ -354,7 +370,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
           onTouchStart={event=>{
             wordSuppressClick.current=false
-            if(wordPractice.kind!=='quiz'||wordSwipeBusy.current||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
+            if(learningTab==='homework'||wordPractice.kind!=='quiz'||wordSwipeBusy.current||event.touches.length!==1||(event.target as Element).closest('.word-match-board')) {wordSwipe.current=null;return}
             wordSwipeAnimation.current?.cancel()
             const t=event.touches[0];wordSwipe.current={x:t.clientX,y:t.clientY}
           }}
@@ -385,7 +401,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           onClickCapture={event=>{if(wordSwipeBusy.current||wordSuppressClick.current){wordSuppressClick.current=false;event.preventDefault();event.stopPropagation()}}}>
           <div ref={wordSwipeTrack} className={wordPractice.kind==='quiz'?'word-swipe-track':undefined}>
         {wordPractice.kind === 'quiz' ? (
-          [wordPractice.index-1,wordPractice.index,wordPractice.index+1]
+          (learningTab==='homework'?[wordPractice.index]:[wordPractice.index-1,wordPractice.index,wordPractice.index+1])
             .filter(index=>index>=0 && index<wordTotal)
             .map(index=><div key={index} className="word-swipe-slide" data-slot={index===wordPractice.index?'current':index<wordPractice.index?'previous':'next'} inert={index!==wordPractice.index} aria-hidden={index!==wordPractice.index?true:undefined}>
               {renderWordQuestion(index)}
@@ -426,20 +442,20 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </article>
           })}
           {wordMatching && <article className="word-quiz-card word-review-card word-match-card">
-            <h3><span className={matchingCorrect(wordMatching,wordPractice.matches)?'word-review-correct':'word-review-wrong'}>{matchingCorrect(wordMatching,wordPractice.matches)?'✓':'✕'} {wordTotal}.</span> 位置词连线</h3>
+            <h3><span className={matchingCorrect(wordMatching,wordPractice.matches)?'word-review-correct':'word-review-wrong'}>{matchingCorrect(wordMatching,wordPractice.matches)?'✓':'✕'} {wordTotal}.</span> {wordMatching.colouring?'读单词涂颜色':wordMatching.worksheet?'教材原图连线':'位置词连线'}</h3>
             <WordMatchingBoard question={wordMatching} matches={wordPractice.matches ?? []} review/>
-            <p className="word-quiz-feedback">正确配对：{wordMatching.words.map(word=>word+' — '+wordMatching.scenes.find(scene=>scene.relation===word)?.label).join('；')}</p>
+            <p className="word-quiz-feedback">{wordMatching.colouring?(matchingCorrect(wordMatching,wordPractice.matches)?'成功找到爱心之路！':'从左上角 can 出发，按照 can → Here’s → my 循环选择相邻爱心，到达右下角。'):'正确配对：'+matchingPairs(wordMatching)}</p>
           </article>}
         </> : null}
           </div>
         </div>
         {wordPractice.kind==='quiz' && <div className="word-swipe-footer" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10,marginTop:12}}>
-          <button type="button" className="word-quiz-prev" style={{fontWeight:400}} disabled={wordPractice.index===0} onClick={()=>{goWord(wordPractice.index-1);scrollTop()}}>上一题</button>
-          <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button>
+          {(learningTab!=='homework'||wordTotal>1)&&<><button type="button" className="word-quiz-prev" style={{fontWeight:400}} disabled={wordPractice.index===0} onClick={()=>{goWord(wordPractice.index-1);scrollTop()}}>上一题</button>
+          <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button></>}
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
-      </section> : learningTab === 'words' ? <div className="word-practice-list">
-        {WORD_PRACTICES.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
+      </section> : learningTab !== 'listening' ? <div className="word-practice-list">
+        {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'animals-unit6' ? '/assets/listening/homework-match.webp' : item.id === 'day8-colour' ? '/assets/listening/homework-colour.webp' : item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">
         {visible.map((e,index)=>{
           const draft=state.drafts[e.id]||{}

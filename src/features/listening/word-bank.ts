@@ -6,11 +6,14 @@ export type OwnerChoice = { person: WordPerson; object: WordObject }
 export type DialogueTurn = { speaker: WordPerson; text: string }
 export type WordContextArt = { kind:'scene'; scene:WordSceneSpec } | { kind:'person'; person:WordPerson } | { kind:'toy'; object:WordSceneSpec['object'] }
 export type WordQuestion = { audioKey?: string; questionWord?: boolean; context?: boolean; contextArt?: WordContextArt; listenOnly?: boolean; ownerChoices?: OwnerChoice[]; speaker?: WordPerson; dialogue?: DialogueTurn[]; prompt: string; scene?: WordSceneSpec; imageChoices?: WordSceneSpec[]; choices: string[]; answer: number; explanation: string }
-export type WordMatching = { words: string[]; scenes: WordSceneSpec[] }
+export type WordMatching = { words: string[]; scenes: WordSceneSpec[]; worksheet?: {image:string; labels:string[]; answers:number[]}; colouring?: boolean }
+export function matchingComplete(q:WordMatching,m:number[]=[]){return q.colouring ? m.some(v=>v>0) : q.words.every((_,i)=>Number.isInteger(m[i])&&m[i]>=0&&m[i]<(q.worksheet?.labels.length??q.scenes.length)) && new Set(q.words.map((_,i)=>m[i])).size===q.words.length}
+export function matchingPairs(q:WordMatching){return q.words.map((w,i)=>w+' — '+(q.worksheet?q.worksheet.labels[q.worksheet.answers[i]]:q.scenes.find(s=>s.relation===w)?.label)).join('；')}
 export type WordPractice = { id: string; word: string; meaning: string; group: string; questions: WordQuestion[]; matching?: WordMatching }
 export function wordQuestionCount(practice: WordPractice) { return practice.questions.length + (practice.matching ? 1 : 0) }
 export function matchingCorrect(question: WordMatching, matches: number[] = []) {
-  return question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
+  if(question.colouring) return colourPathCorrect(matches)
+  return question.worksheet ? question.worksheet.answers.every((answer,i)=>matches[i]===answer) : question.words.every((word, i) => question.scenes[matches[i]]?.relation === word)
 }
 function position(prompt: string, scene: WordSceneSpec, choices: string[], explanation: string): WordQuestion {
   return { prompt, scene, choices, answer: choices.indexOf(scene.relation), explanation }
@@ -42,6 +45,26 @@ function findOwner(prompt: string, object: WordObject, people: WordPerson[], cor
 function dialogue(turns: DialogueTurn[], choices: string[], correct: string, explanation: string): WordQuestion {
   return { prompt: turns.map(t=>t.speaker+': '+t.text).join(' '), dialogue: turns, choices, answer: choices.indexOf(correct), explanation }
 }
+export const colourRows=[['can','an','can',"Here's",'like'],["Here's",'the','my','do','my',"I'm"],['my',"Here's",'have','can','and'],['one','can','little','you',"Here's",'my']]
+export const colourCells=colourRows.flatMap((row,r)=>row.map((word,c)=>({word,r,c,x:(r%2===0?318:264)+c*109,y:773+r*80+(r>=2?10:0)})))
+export function colourPathCorrect(m:number[]){
+ const painted=colourCells.map((_,i)=>i).filter(i=>m[i]>0)
+ const order=['can',"Here's",'my']
+ if(!painted.includes(0)||!painted.includes(21)||painted.length<3)return false
+ function walk(i:number,seen:Set<number>):boolean{
+  if(i===21)return seen.size===painted.length
+  const a=colourCells[i]
+  for(const j of painted){if(seen.has(j))continue;const z=colourCells[j];if(z.word!==order[seen.size%3])continue
+   if(!((a.r===z.r&&Math.abs(a.c-z.c)===1)||(Math.abs(a.r-z.r)===1&&Math.abs(a.x-z.x)<60)))continue
+   const next=new Set(seen);next.add(j);if(walk(j,next))return true
+  }return false
+ }
+ return painted.every(i=>order.includes(colourCells[i].word))&&walk(0,new Set([0]))
+}
+export const HOMEWORK_PRACTICES: WordPractice[] = [
+  {id:'day8-colour',word:'Day 8 · Read and colour',group:'教材涂色',meaning:'第90页 · 单词迷宫',questions:[],matching:{words:colourCells.map(c=>c.word),scenes:[],colouring:true}},
+  {id:'animals-unit6',word:'Animals · I can jump',group:'教材连线',meaning:'Unit 6 · 第85页',questions:[],matching:{words:['It is a lion. It can run.','It is a rabbit. It can run and jump.','It is a dog. It can run.','It is a kangaroo. It can jump.','It is an elephant. It can walk.'],scenes:[],worksheet:{image:'/assets/listening/worksheets/unit6-page85.jpeg',labels:['elephant','rabbit','dog','lion','kangaroo'],answers:[3,1,2,4,0]}}},
+ ]
 export const WORD_PRACTICES: WordPractice[] = [
   {
   "id": "question-words",
@@ -189,16 +212,19 @@ export const WORD_PRACTICES: WordPractice[] = [
     listenPicture('The doll is on the table.', 7, 'on 表示在物体上面，洋娃娃在桌子上面。', 6),
     listenPicture('The car is in the box.', 8, 'in 表示在物体里面，小汽车在箱子里。', 4),
   ]},
-  { id:'ownership', word:'my / your / her / his', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
+  { id:'ownership', word:'my / your / her / his / its', meaning:'看图找主人 · 情景对话', group:'物主词', questions:[
     ownership('I am Amy. I have a bag. This is ___ bag.', ['your','his','my','her'], 'my', 'I 是“我”，自己的书包用 my bag。'),
     ownership('Amy has a doll. It is ___ doll.', ['my','his','her','your'], 'her', 'Amy 是女孩，她的玩偶用 her doll。'),
     ownership('Ben has a ball. It is ___ ball.', ['her','his','your','my'], 'his', 'Ben 是男孩，他的球用 his ball。'),
     ownership('You have a new book. I like ___ book.', ['my','her','his','your'], 'your', 'You 是“你”，你的书用 your book。'),
+    ownership('Look at the cat. ___ tail is long.', ['his','its','her','my'], 'its', '这里说的是小猫的尾巴，不区分公母，用 its tail（它的尾巴）。'),
+    ownership('This is a dog. ___ ears are big.', ['its','your','his','her'], 'its', '这里说的是小狗的耳朵，不区分公母，用 its ears（它的耳朵）。'),
     findOwner('This is her bag.', 'bag', ['Andy','Amy'], 'Amy', 'her 是“她的”，Amy 是女孩，所以选 Amy 的书包。'),
     findOwner('This is his pencil.', 'pencil', ['Amy','Andy'], 'Andy', 'his 是“他的”，Andy 是男孩，所以选 Andy 的铅笔。'),
     findOwner('This is my toy car.', 'car', ['Andy','Amy'], 'Andy', 'Andy 正在说话，my 是“我的”，所以选 Andy 自己的玩具车。', 'Andy'),
     dialogue([{speaker:'Andy',text:'This is my pencil.'},{speaker:'Amy',text:'Yes, it is ___ pencil.'}], ['my','your','her','his'], 'your', 'Amy 正在对 Andy 说话，Andy 的铅笔对 Amy 来说是 your pencil。'),
     dialogue([{speaker:'Andy',text:'Is this your bag, Amy?'},{speaker:'Amy',text:'Yes, it is ___ bag.'}], ['his','her','my','your'], 'my', 'Amy 在说自己的书包，所以用 my bag。'),
+    dialogue([{speaker:'Andy',text:'Look at the rabbit!'},{speaker:'Amy',text:'___ nose is pink.'}], ['my','her','its','your'], 'its', '这里说的是兔子的鼻子，不区分公母，用 its nose（它的鼻子）。'),
     dialogue([{speaker:'Amy',text:'Ben has a blue ball.'},{speaker:'Andy',text:'I like ___ ball.'}], ['her','my','your','his'], 'his', 'Andy 在谈论男孩 Ben 的球，所以用 his ball。'),
   ]},
 ]
