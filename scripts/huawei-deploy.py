@@ -81,7 +81,13 @@ def apply_release():
     if os.geteuid() != 0:
         raise RuntimeError("Root helper required")
     os.umask(0o022)
-    with open("/run/lock/shine-plan-deploy.lock", "a") as lock:
+    for directory in (RELEASES.parent, RELEASES):
+        info = directory.stat()
+        if directory.is_symlink() or info.st_uid != 0 or info.st_mode & 0o022:
+            raise RuntimeError("Release parent must be root-owned and not writable by others")
+    lockdir = Path("/run/shine-plan-deploy")
+    lockdir.mkdir(mode=0o700, exist_ok=True)
+    with (lockdir / "apply.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         current = Path(command("systemctl", "show", SERVICE, "-p", "WorkingDirectory", "--value")).resolve()
         if (current.parent != RELEASES.resolve() or not current.is_dir()

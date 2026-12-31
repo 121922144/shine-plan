@@ -38,6 +38,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Test deployment helper and installer syntax
+        run: |
+          python3 scripts/test-huawei-deploy.py
+          bash -n scripts/install-huawei-deploy.sh
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build:huaweicloud

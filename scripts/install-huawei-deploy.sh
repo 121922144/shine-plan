@@ -8,6 +8,15 @@ grep -Eq '^[0-9a-f]{64}$' /etc/shine-plan-deploy.token
 test "$(systemctl show shine-plan.service -p User --value)" = shineapp
 systemctl is-active --quiet shine-plan.service
 test -f "$(systemctl show shine-plan.service -p WorkingDirectory --value)/schema.sql"
+# Only the version parent directories must be root-owned; do not change existing release files.
+for dir in /opt/shine-plan /opt/shine-plan/releases; do
+    test -d "$dir" && test ! -L "$dir"
+    test "$(stat -c %u "$dir")" = 0
+    if (( 8#$(stat -c %a "$dir") & 022 )); then
+        echo "Unsafe writable release parent: $dir" >&2
+        exit 1
+    fi
+done
 command -v sudo >/dev/null
 command -v python3 >/dev/null
 command -v visudo >/dev/null
