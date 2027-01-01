@@ -1,7 +1,7 @@
 'use client'
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CalendarDays, Camera, Check, Headphones, Home, Settings, Sparkles } from 'lucide-react'
+import { CalendarDays, Camera, Check, Headphones, Home, Settings } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
 import { ListeningBanner } from './features/listening/ListeningBanner'
@@ -179,13 +179,11 @@ function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport, onOpenStarJ
             </div>
           </div>}
         </div>
-        {slots.length === 0 ? (allSlots.length > 0 ? <div className="shine-no-course"><span className="shine-no-course-art"><img src="/course-icons/no-course.png" alt="" /></span><h3>{target.label}没有课程</h3><p>可以打开课表查看和调整安排</p></div> : (
+        {slots.length === 0 ? (allSlots.length > 0 ? <div className="shine-no-course"><span className="shine-no-course-art"><img src="/course-icons/no-course.png" alt="" /></span><h3>{target.label}没有课程</h3></div> : (
           <article className="shine-course-empty">
             <span className="shine-course-empty-icon" aria-hidden="true"><CalendarDays size={22} /></span>
             <h3>从一张课程表开始</h3>
-            <p>上传图片即可自动识别，也可以逐节校对修改</p>
             <button type="button" onClick={onImport}><Camera size={17} />上传课程表</button>
-            <span className="shine-course-empty-privacy"><Sparkles size={13} />图片只在你的设备上识别，不会上传保存</span>
           </article>
         )) : (
           <><ul className="shine-course-list schedule-course-list">{slots.map((slot) => <HomeCourseCard key={slot.id} slot={slot} iconSrc={resolveCourseIcon(slot.name)} status={courseStatusAt(slot, target.date, now)} />)}</ul><p className="shine-course-caption">按上课顺序 · 共 {slots.length} 节课</p></>
