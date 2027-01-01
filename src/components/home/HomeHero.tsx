@@ -4,7 +4,10 @@ export function HomeHero({ loading = false }: { loading?: boolean }) {
       <img className="shine-unified-banner" src="/assets/banners/home-unified-banner.webp" alt="" width="1200" height="900" fetchPriority="high" />
       <div className="shine-hero-content">
         <div className="shine-hero-topline">
-          <img className="shine-logo" src="/assets/logo/logo-shine-plan.png" alt="闪闪计划 SHINE PLAN" width="297" height="103" />
+          <div className="shine-home-wordmark">
+            <span className="shine-home-wordmark-cn">闪闪计划</span>
+            <span className="shine-home-wordmark-en" lang="en">SHINE PLAN</span>
+          </div>
         </div>
       </div>
     </header>

@@ -5672,11 +5672,13 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 }
 .shine-floating-hero::after { display: none; }
 .shine-floating-hero .shine-hero-content { position: relative; z-index: 3; align-self: start; padding: 12px 24px 0; pointer-events: none; }
-.shine-floating-hero .shine-logo { width: clamp(128px, 36vw, 176px); max-width: 51%; }
+.shine-home-wordmark { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #103b8d; }
+.shine-home-wordmark-cn { font-size: clamp(23px, 6.1vw, 30px); font-weight: 900; line-height: 1.12; letter-spacing: .045em; }
+.shine-home-wordmark-en { font-size: clamp(11px, 2.8vw, 14px); font-weight: 750; line-height: 1.15; letter-spacing: .17em; white-space: nowrap; }
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
-  background: linear-gradient(180deg, #b0cffc 0%, #cbdcfb 54%, #f9ebef 91%, var(--app-page-bg) 100%);
+  background: linear-gradient(180deg, #b0cffc 0%, #cbdcfb 55%, #eceafa 76%, #fbf5f3 91%, var(--app-page-bg) 100%);
 }
 .shine-unified-banner {
   grid-area: 1 / 1;
@@ -5689,18 +5691,18 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   aspect-ratio: 4 / 3;
   object-fit: contain;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent 100%);
 }
 .shine-floating-hero::after {
   display: block;
   inset: auto 0 0;
-  height: 13px;
+  height: clamp(32px, 10vw, 55px);
   aspect-ratio: auto;
-  background: linear-gradient(to bottom, transparent, var(--app-page-bg));
+  background: linear-gradient(to bottom, transparent 0%, rgba(255,253,248,.12) 28%, rgba(255,253,248,.54) 67%, var(--app-page-bg) 100%);
 }
 
-.shine-home-content { margin-top: 0; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
+.shine-home-content { margin-top: -12px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
 .shine-home .shine-goals { border-radius: 25px; background: linear-gradient(140deg, #fffefa 0%, #fff 100%); box-shadow: 0 7px 22px #776f6710; }
 .shine-home .shine-goals-summary { grid-template-columns: clamp(62px, 19vw, 90px) minmax(0, 1fr) 20px; gap: 12px; padding: 8px 18px; min-height: 82px; }
 .shine-home .shine-goal-star { border-right: 1px solid #eeedf1; padding-right: 9px; }
@@ -5724,7 +5726,7 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .shine-home .shine-no-course-art { width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
 .shine-home .shine-no-course-art img { width: 100%; height: auto; object-fit: contain; }
 .shine-home .shine-no-course h3 { margin: 4px 0 0; color: #123e8b; font-size: clamp(18px, 5vw, 23px); }
-.shine-home-skeleton .skeleton-task { margin: 0 clamp(14px, 4.5vw, 24px); height: 82px; }
+.shine-home-skeleton .skeleton-task { position: relative; z-index: 2; margin: -12px clamp(14px, 4.5vw, 24px) 0; height: 82px; }
 .shine-home-active .phone-frame > .bottom-nav { box-shadow: 0 5px 19px #7b7e9512; }
 @media (max-width: 360px) {
   .shine-floating-hero .shine-hero-content { padding-left: 18px; }
@@ -5737,9 +5739,9 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   .shine-floating-hero .shine-hero-content { padding: 24px 32px 0; }
   .shine-unified-banner {
     width: min(100%, 540px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 95%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 95%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
     mask-composite: intersect;
   }
   .shine-home-content { padding-inline: var(--tablet-gutter, 24px); }
