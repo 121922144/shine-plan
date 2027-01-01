@@ -5672,9 +5672,8 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 }
 .shine-floating-hero::after { display: none; }
 .shine-floating-hero .shine-hero-content { position: relative; z-index: 3; align-self: start; padding: 12px 24px 0; pointer-events: none; }
-.shine-home-wordmark { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #103b8d; }
-.shine-home-wordmark-cn { font-size: clamp(23px, 6.1vw, 30px); font-weight: 900; line-height: 1.12; letter-spacing: .045em; }
-.shine-home-wordmark-en { font-size: clamp(11px, 2.8vw, 14px); font-weight: 750; line-height: 1.15; letter-spacing: .17em; white-space: nowrap; }
+/* Text-only custom vector wordmark; no mascot icon or downloaded font. */
+.shine-home-wordmark { display: block; width: clamp(100px, 27vw, 128px); height: auto; flex: none; color: #103b8d; overflow: visible; }
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
