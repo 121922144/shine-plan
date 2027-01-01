@@ -5703,10 +5703,10 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 }
 
 .shine-home-content { margin-top: -12px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
-.shine-home .shine-goals { border-radius: 25px; background: linear-gradient(140deg, #fffefa 0%, #fff 100%); box-shadow: 0 7px 22px #776f6710; }
+.shine-home .shine-goals { border-radius: 25px; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(145deg, #fffefa 0%, #fff 100%); box-shadow: 0 11px 24px rgba(104,91,80,.12), 0 3px 9px rgba(104,91,80,.035), inset 0 1px 0 rgba(255,255,255,.9); }
 .shine-home .shine-goals-summary { grid-template-columns: clamp(62px, 19vw, 90px) minmax(0, 1fr) 20px; gap: 12px; padding: 8px 18px; min-height: 82px; }
-.shine-home .shine-goal-star { border-right: 1px solid #eeedf1; padding-right: 9px; }
-.shine-home .shine-goal-star img { width: 100%; height: auto; aspect-ratio: 1; }
+.shine-home .shine-goal-star { border: 0; padding: 0; }
+.shine-home .shine-goal-star img { width: 100%; height: auto; aspect-ratio: 157 / 146; object-fit: contain; filter: none; }
 .shine-home .shine-goals-overview { gap: 5px; }
 .shine-home .shine-goals-title { font-size: clamp(20px, 5.4vw, 25px); }
 .shine-home .shine-goals-count { color: #79839d; }
