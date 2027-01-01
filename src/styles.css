@@ -5659,10 +5659,10 @@ select:focus {
 .shared-page-banner .schedule-banner-copy { z-index:2; }
 
 /* Home only: illustrated floating island, soft sky and rest state. */
-:root { --shine-home-status-bar-bg: #b0cffc; }
+:root { --shine-home-status-bar-bg: #aacdf9; }
 html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--shine-home-status-bar-bg); }
 .shine-home-active { background: var(--shine-home-status-bar-bg); }
-.shine-home-active .page-content { background: linear-gradient(180deg, #b0cffc 0, var(--app-page-bg) 360px); }
+.shine-home-active .page-content { background: linear-gradient(180deg, #aacdf9 0, var(--app-page-bg) 360px); }
 .shine-home, .shine-home-skeleton { background: var(--app-page-bg); --ink: #123e8b; }
 .shine-floating-hero {
   height: clamp(252px, 74vw, 410px);
@@ -5678,33 +5678,30 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
-  background: linear-gradient(180deg, #b0cffc 0%, #cbdcfb 55%, #eceafa 76%, #fbf5f3 91%, var(--app-page-bg) 100%);
+  background: linear-gradient(180deg, #aacdf9 0%, #c3dcfc 48%, #dbe8fc 78%, #f5f6fb 94%, var(--app-page-bg) 100%);
 }
-/* Preserve the rock and waterfall cloud: blend only the outer sky pixels. */
+/* Full-width illustration with its own safe sky margins. Only fade the
+   empty top/bottom sky; preserve the island, clouds, rainbow and mascot. */
 .shine-unified-banner {
   grid-area: 1 / 1;
   align-self: end;
   justify-self: center;
   display: block;
-  width: 95%;
-  max-width: 532px;
+  width: 100%;
+  max-width: 540px;
   height: auto;
-  margin-bottom: 14px;
   aspect-ratio: 4 / 3;
   object-fit: contain;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 98.5%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 98.5%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%);
 }
-/* The island ends above this narrow strip, so the fade cannot wash out its silhouette. */
 .shine-floating-hero::after {
   display: block;
   inset: auto 0 0;
-  height: 14px;
+  height: 12px;
   aspect-ratio: auto;
-  background: radial-gradient(ellipse 30% 38% at 50% 22%, rgba(97,110,155,.10), transparent 100%), linear-gradient(to bottom, transparent 0%, var(--app-page-bg) 100%);
+  background: linear-gradient(to bottom, transparent, var(--app-page-bg));
 }
 
 .shine-home-content { margin-top: -12px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
@@ -5742,6 +5739,12 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 @media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
   .shine-floating-hero { height: 410px; }
   .shine-floating-hero .shine-hero-content { padding: 24px 32px 0; }
-  .shine-unified-banner { width: min(95%, 513px); }
+  .shine-unified-banner {
+    width: min(100%, 540px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-composite: intersect;
+  }
   .shine-home-content { padding-inline: var(--tablet-gutter, 24px); }
 }
