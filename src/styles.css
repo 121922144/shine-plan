@@ -5672,8 +5672,9 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 }
 .shine-floating-hero::after { display: none; }
 .shine-floating-hero .shine-hero-content { position: relative; z-index: 3; align-self: start; padding: 12px 24px 0; pointer-events: none; }
-/* Text-only custom vector wordmark; no mascot icon or downloaded font. */
-.shine-home-wordmark { display: block; width: clamp(100px, 27vw, 128px); height: auto; flex: none; color: #103b8d; overflow: visible; }
+/* Crop the original 297 × 103 brand artwork to its text-only region (120,23–297,93). */
+.shine-home-wordmark { position: relative; display: block; width: clamp(106px, 29vw, 140px); aspect-ratio: 177 / 70; flex: none; overflow: hidden; }
+.shine-home-wordmark img { position: absolute; display: block; width: calc(297 / 177 * 100%); max-width: none; height: auto; left: calc(-120 / 177 * 100%); top: calc(-23 / 70 * 100%); }
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
