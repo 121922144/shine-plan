@@ -177,7 +177,7 @@ function SmartHome({ allSlots, selectedDay, onSelectedDay, onImport, onOpenStarJ
             </div>
           </div>}
         </div>
-        {slots.length === 0 ? (allSlots.length > 0 ? <div className="shine-no-course"><span className="shine-no-course-art"><img src="/course-icons/no-course.png" alt="" /></span><h3>{target.label}没有课程</h3></div> : (
+        {slots.length === 0 ? (allSlots.length > 0 ? <div className="shine-no-course"><span className="shine-no-course-art"><img src="/assets/banners/squirrel-no-lesson.webp" alt="" width="540" height="430" decoding="async" /></span><h3>{target.label}没有课程</h3></div> : (
           <article className="shine-course-empty">
             <span className="shine-course-empty-icon" aria-hidden="true"><CalendarDays size={22} /></span>
             <h3>从一张课程表开始</h3>
@@ -351,16 +351,17 @@ export default function HomeApp() {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const previous = meta?.getAttribute('content')
     root.classList.toggle('star-chrome-active', starOpen)
+    root.classList.toggle('shine-home-chrome', tab === 'home' && !starOpen)
     root.classList.toggle('listening-result-chrome', listeningResultActive)
     root.classList.toggle('listening-practice-chrome', listeningPracticeActive)
-    const token = starOpen ? '--star-status-bar-bg' : listeningResultActive ? '--listening-result-status-bar-bg' : listeningPracticeActive ? '--listening-practice-status-bar-bg' : '--app-status-bar-bg'
+    const token = starOpen ? '--star-status-bar-bg' : listeningResultActive ? '--listening-result-status-bar-bg' : listeningPracticeActive ? '--listening-practice-status-bar-bg' : tab === 'home' ? '--shine-home-status-bar-bg' : '--app-status-bar-bg'
     const color = getComputedStyle(root).getPropertyValue(token).trim()
     if (meta && color) meta.setAttribute('content', color)
     return () => {
-      root.classList.remove('star-chrome-active', 'listening-result-chrome', 'listening-practice-chrome')
+      root.classList.remove('star-chrome-active', 'listening-result-chrome', 'listening-practice-chrome', 'shine-home-chrome')
       if (meta && previous != null) meta.setAttribute('content', previous)
     }
-  }, [starOpen, listeningResultActive, listeningPracticeActive])
+  }, [starOpen, listeningResultActive, listeningPracticeActive, tab])
 
   // The English subtree stays mounted while other tabs are visible. Restore
   // its shared scroll container after React has made that subtree visible.
