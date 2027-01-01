@@ -1,5 +1,5 @@
-const CACHE = 'bag-plan-v110-home-island'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-192x192.png', '/apple-touch-icon-180x180.png', '/backpack-mascot.png', '/home-hero-decorations.png?v=20260904-2', '/assets/banners/home-floating-island.webp', '/assets/banners/home-squirrel-reading.webp', '/assets/banners/squirrel-no-lesson.webp']
+const CACHE = 'bag-plan-v111-unified-home-banner'
+const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-192x192.png', '/apple-touch-icon-180x180.png', '/backpack-mascot.png', '/home-hero-decorations.png?v=20260904-2', '/assets/banners/home-unified-banner.webp', '/assets/banners/squirrel-no-lesson.webp']
 const IS_LOCAL_DEVELOPMENT = ['localhost', '127.0.0.1', '::1'].includes(self.location.hostname) && self.location.port === '5190'
 
 if (IS_LOCAL_DEVELOPMENT) {
