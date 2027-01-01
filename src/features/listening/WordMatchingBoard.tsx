@@ -6,7 +6,9 @@ import type { WordMatching } from './word-bank'
 import { playAnswerTap } from './answer-sound'
 
 const colors = ['#67a9d3', '#ae91d1', '#d5a35d']
-const y = (index: number) => 54 + index * 118
+const ROW_HEIGHT = 108
+const ROW_GAP = 10
+const y = (index: number) => ROW_HEIGHT / 2 + index * (ROW_HEIGHT + ROW_GAP)
 const line = (x1:number,y1:number,x2:number,y2:number) => {
   const mid=(x1+x2)/2
   return `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`
@@ -21,7 +23,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
   const drag=useRef<{from:Endpoint;x:number;y:number;id:number;moved:boolean}|null>(null)
   const skipClick=useRef(false)
   const connected=question.words.filter((_,i)=>question.scenes[matches[i]]).length
-  const height=question.words.length*108+(question.words.length-1)*10
+  const height=question.words.length*ROW_HEIGHT+Math.max(0,question.words.length-1)*ROW_GAP
   function connect(from:number,to:number) {
     if(review || !onChange) return
     const next=question.words.map((_,i)=>matches[i] ?? -1)
@@ -69,7 +71,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
       skipClick.current=true
       const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-match-side][data-match-index]')
       const side=target?.dataset.matchSide
-      if(target && (side==='left' || side==='right') && side!==d.from.side && svg.current?.parentElement?.contains(target)) {
+      if(target && (side==='left' || side==='right') && side!==d.from.side && svg.current?.closest('.position-match-board')?.contains(target)) {
         playAnswerTap()
         pair(d.from,{side,index:Number(target.dataset.matchIndex)})
       }
@@ -85,7 +87,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
   }
   const isSelected=(side:Endpoint['side'],index:number)=>selected?.side===side && selected.index===index
   return <>
-    <div className={`word-match-board${review?' word-match-review':''}`}>
+    <div className={`word-match-board position-match-board${review?' word-match-review':''}`} style={{'--match-row':`${ROW_HEIGHT}px`,'--match-gap':`${ROW_GAP}px`} as CSSProperties}>
       <div className="word-match-column">
         {question.words.map((word,i)=>{
           const linked=Boolean(question.scenes[matches[i]])
@@ -97,10 +99,12 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
           </button>
         })}
       </div>
+      <div className="word-match-line-track" style={{height}}>
       <svg ref={svg} className="word-match-lines" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
         {question.words.map((_,i)=>question.scenes[matches[i]] && <path key={i} d={line(0,y(i),100,y(matches[i]))} fill="none" stroke={color(i)} strokeWidth="3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>)}
         {preview && <path d={line(preview.from.side==='left'?0:100,y(preview.from.index),preview.x,preview.y)} fill="none" stroke={preview.from.side==='left'?color(preview.from.index):'#67a9d3'} strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>}
       </svg>
+      </div>
       <div className="word-match-column">
         {question.scenes.map((scene,i)=>{
           const from=question.words.findIndex((_,index)=>matches[index]===i)
