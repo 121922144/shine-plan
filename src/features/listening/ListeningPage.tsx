@@ -38,7 +38,7 @@ type WordPracticeScreen = { kind: 'list' } | { kind: 'quiz'; id: string; index: 
 function exerciseBadge(e: Exercise) { return `Level ${e.level}` }
 function scrollTop() {
   const container = document.querySelector('.phone-frame > .page-content')
-  container?.querySelector('.listening-tab-retained:not([hidden]) .homework-scroll-content')?.scrollTo({ top: 0 })
+  container?.querySelector('.listening-tab-retained:not([hidden]) :is(.homework-scroll-content,.word-question-scroll)')?.scrollTo({ top: 0 })
   container?.scrollTo({ top: 0 })
 }
 function scrollPracticeTo(target: HTMLElement | null) {
@@ -280,7 +280,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       animation.onfinish = () => {
         // The neighbouring slide is already rendered. Commit the new active
         // slide and recenter in the same browser frame, with no blank/fade frame.
-        if (track.isConnected) flushSync(changeQuestion)
+        if (track.isConnected) { flushSync(changeQuestion); scrollTop() }
         track.style.transform = ''
         wordSwipeAnimation.current = null
         animation.cancel()
@@ -296,7 +296,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     }
     if (track) track.style.transform = ''
     changeQuestion()
-    if (Math.abs(index-fromIndex)>1) scrollTop()
+    scrollTop()
   }
   const resetWordSwipe = () => {
     const track = wordSwipeTrack.current
@@ -340,7 +340,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           </article>
         </> : null
   }
-  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}${learningTab==='homework'&&wordDetailOpen?' homework-detail-page':''}`}>
+  return <section className={`schedule-page listening-page${wordDetailOpen ? ' word-detail-page' : ''}${learningTab==='homework'&&wordDetailOpen?' homework-detail-page':''}${learningTab==='words'&&wordPractice.kind==='quiz'&&wordDetailOpen?' word-quiz-detail-page':''}`}>
     {!wordDetailOpen && <ListeningBanner />}
     <div className="listening-content">
       {!wordDetailOpen && <div className="english-learning-switch" role="group" aria-label="英语学习内容">
@@ -374,6 +374,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             })}
           </div>
         </div>}
+        <div className={learningTab==='words'&&wordPractice.kind==='quiz'?'word-question-scroll':'word-question-body'}>
         <div className={wordPractice.kind==='quiz'?'word-swipe-area':undefined}
           onTouchStart={event=>{
             wordSuppressClick.current=false
@@ -461,6 +462,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button></>}
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
+        </div>
         </div>
       </section> : learningTab !== 'listening' ? <div className="word-practice-list">
         {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'animals-unit6' ? '/assets/listening/homework-match.webp' : item.id === 'day8-colour' ? '/assets/listening/homework-colour.webp' : item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}

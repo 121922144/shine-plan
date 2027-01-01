@@ -51,13 +51,17 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
     if(review || e.button!==0 || !e.isPrimary) return
     skipClick.current=false
     drag.current={from,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false}
-    e.currentTarget.setPointerCapture(e.pointerId)
   }
   function move(e:PointerEvent<HTMLButtonElement>) {
     const d=drag.current
     if(!d || d.id!==e.pointerId || !svg.current) return
-    if(!d.moved && Math.hypot(e.clientX-d.x,e.clientY-d.y)<8) return
-    d.moved=true
+    if(!d.moved) {
+      const dx=e.clientX-d.x,dy=e.clientY-d.y
+      if(Math.abs(dy)>9 && Math.abs(dy)>=Math.abs(dx)) { skipClick.current=true;drag.current=null;return }
+      if(Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.5) return
+      d.moved=true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
     setSelected(d.from)
     const r=svg.current.getBoundingClientRect()
     setPreview({from:d.from,x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(height,(e.clientY-r.top)/r.height*height))})
@@ -67,6 +71,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
     if(!d || d.id!==e.pointerId) return
     drag.current=null
     setPreview(null)
+    if(!d.moved && Math.hypot(e.clientX-d.x,e.clientY-d.y)>8) skipClick.current=true
     if(d.moved) {
       skipClick.current=true
       const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-match-side][data-match-index]')
@@ -77,7 +82,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
       }
     }
   }
-  function cancel(e:PointerEvent<HTMLButtonElement>) { if(drag.current?.id!==e.pointerId) return;drag.current=null;setPreview(null);skipClick.current=false;setSelected(null) }
+  function cancel(e:PointerEvent<HTMLButtonElement>) { if(drag.current?.id!==e.pointerId) return;drag.current=null;setPreview(null);skipClick.current=true;setSelected(null) }
   function color(i:number) {
     if(review) return question.scenes[matches[i]]?.relation===question.words[i] ? '#42966b' : '#d36c63'
     return colors[i%colors.length]

@@ -1234,3 +1234,41 @@ button.word-match-picture { touch-action:none; }
   max-width:none;
   max-height:none;
 }
+
+/* Word quizzes keep the heading and question picker fixed; only the question
+   and its navigation/submit actions scroll above the main bottom bar. */
+.word-question-body { display:contents; }
+.app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .word-quiz-detail-page) {
+  overflow:hidden;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom, 0px));
+}
+.app-shell .phone-frame:has(.listening-tab-retained:not([hidden]) .word-quiz-detail-page)::after { display:none; }
+.app-shell .word-quiz-detail-page {
+  --word-scroll-gutter:var(--tablet-gutter,14px);
+  height:100%; min-height:0; padding-bottom:0; overflow:hidden;
+}
+.app-shell .word-quiz-detail-page .listening-content,
+.app-shell .word-quiz-detail-page .word-practice-panel {
+  display:flex; flex-direction:column; height:100%; min-height:0; padding-bottom:0;
+}
+.app-shell .word-quiz-detail-page :is(.word-practice-subhead,.word-progress-panel) { flex:0 0 auto; }
+.word-quiz-detail-page .word-question-scroll {
+  flex:1 1 0; min-height:0; min-width:0;
+  margin-inline:calc(-1 * var(--word-scroll-gutter));
+  padding-inline:var(--word-scroll-gutter);
+  padding-bottom:16px; overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.word-question-scroll::-webkit-scrollbar { display:none; }
+@media (min-width:521px) {
+  .app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .word-quiz-detail-page) {
+    padding-bottom:calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Let the browser own vertical swipes even when they start on a match option.
+   Only an intentional horizontal drag becomes a connection. */
+.word-detail-page .word-swipe-area .position-match-board,
+.word-detail-page .position-match-board :is(.word-match-column,.word-match-node,.word-match-dot,.word-match-lines,.word-match-line-track) {
+  touch-action:pan-y;
+}
