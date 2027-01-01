@@ -5680,26 +5680,31 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   height: clamp(252px, 79vw, 410px);
   background: linear-gradient(180deg, #b0cffc 0%, #cbdcfb 55%, #eceafa 76%, #fbf5f3 91%, var(--app-page-bg) 100%);
 }
+/* Preserve the rock and waterfall cloud: blend only the outer sky pixels. */
 .shine-unified-banner {
   grid-area: 1 / 1;
   align-self: end;
   justify-self: center;
   display: block;
-  width: 100%;
-  max-width: 560px;
+  width: 95%;
+  max-width: 532px;
   height: auto;
+  margin-bottom: 14px;
   aspect-ratio: 4 / 3;
   object-fit: contain;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 98.5%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 98.5%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-composite: intersect;
 }
+/* The island ends above this narrow strip, so the fade cannot wash out its silhouette. */
 .shine-floating-hero::after {
   display: block;
   inset: auto 0 0;
-  height: clamp(32px, 10vw, 55px);
+  height: 14px;
   aspect-ratio: auto;
-  background: linear-gradient(to bottom, transparent 0%, rgba(255,253,248,.12) 28%, rgba(255,253,248,.54) 67%, var(--app-page-bg) 100%);
+  background: radial-gradient(ellipse 30% 38% at 50% 22%, rgba(97,110,155,.10), transparent 100%), linear-gradient(to bottom, transparent 0%, var(--app-page-bg) 100%);
 }
 
 .shine-home-content { margin-top: -12px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
@@ -5737,12 +5742,6 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 @media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
   .shine-floating-hero { height: 410px; }
   .shine-floating-hero .shine-hero-content { padding: 24px 32px 0; }
-  .shine-unified-banner {
-    width: min(100%, 540px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 84%, rgba(0,0,0,.88) 90%, rgba(0,0,0,.35) 97%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-    mask-composite: intersect;
-  }
+  .shine-unified-banner { width: min(95%, 513px); }
   .shine-home-content { padding-inline: var(--tablet-gutter, 24px); }
 }
