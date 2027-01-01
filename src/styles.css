@@ -5673,8 +5673,8 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .shine-floating-hero::after { display: none; }
 .shine-floating-hero .shine-hero-content { position: relative; z-index: 3; align-self: start; padding: 12px 24px 0; pointer-events: none; }
 /* Crop the original 297 × 103 brand artwork to its text-only region (120,23–297,93). */
-.shine-home-wordmark { position: relative; display: block; width: clamp(90px, 24.5vw, 119px); aspect-ratio: 177 / 70; flex: none; overflow: hidden; }
-.shine-home-wordmark img { position: absolute; display: block; width: calc(297 / 177 * 100%); max-width: none; height: auto; left: calc(-120 / 177 * 100%); top: calc(-23 / 70 * 100%); }
+.shine-home-wordmark { position: relative; display: block; width: clamp(72px, 20.5vw, 100px); aspect-ratio: 177 / 70; flex: none; overflow: hidden; }
+.shine-home-wordmark img { position: absolute; display: block; width: 167.79661%; max-width: none; height: auto; left: -67.79661%; top: -32.85714%; }
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
