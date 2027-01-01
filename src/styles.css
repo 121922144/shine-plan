@@ -5680,15 +5680,16 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   height: clamp(252px, 79vw, 410px);
   background: linear-gradient(180deg, #aacdf9 0%, #c3dcfc 48%, #dbe8fc 78%, #f5f6fb 94%, var(--app-page-bg) 100%);
 }
-/* Full-width illustration with its own safe sky margins. Only fade the
-   empty top/bottom sky; preserve the island, clouds, rainbow and mascot. */
+/* Enlarge the cloud-island composition within the fixed hero. Its safe sky
+   margins absorb the small outer crop; preserve the island silhouette. */
 .shine-unified-banner {
-  grid-area: 1 / 1;
-  align-self: end;
-  justify-self: center;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
   display: block;
-  width: 100%;
-  max-width: 540px;
+  width: 110%;
+  max-width: 594px;
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: contain;
@@ -5740,7 +5741,7 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   .shine-floating-hero { height: 410px; }
   .shine-floating-hero .shine-hero-content { padding: 24px 32px 0; }
   .shine-unified-banner {
-    width: min(100%, 540px);
+    width: min(100%, 560px);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
