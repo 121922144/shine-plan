@@ -3,6 +3,7 @@ import { WordScene } from './WordScene'
 import { ColourWorksheetBoard } from './ColourWorksheetBoard'
 import { WorksheetMatchingBoard } from './WorksheetMatchingBoard'
 import type { WordMatching } from './word-bank'
+import { playAnswerTap } from './answer-sound'
 
 const colors = ['#67a9d3', '#ae91d1', '#d5a35d']
 const y = (index: number) => 54 + index * 118
@@ -40,6 +41,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
     if(review) return
     if(skipClick.current && detail!==0) { skipClick.current=false; return }
     skipClick.current=false
+    playAnswerTap()
     if(selected && selected.side!==endpoint.side) { pair(selected,endpoint); return }
     setSelected(selected?.side===endpoint.side && selected.index===endpoint.index ? null : endpoint)
   }
@@ -68,6 +70,7 @@ function PositionMatchingBoard({question,matches,onChange,review=false}:Props) {
       const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-match-side][data-match-index]')
       const side=target?.dataset.matchSide
       if(target && (side==='left' || side==='right') && side!==d.from.side && svg.current?.parentElement?.contains(target)) {
+        playAnswerTap()
         pair(d.from,{side,index:Number(target.dataset.matchIndex)})
       }
     }

@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, ClipboardList, Check, ChevronDown, ChevronLeft, Ch
 import { exercises, type Exercise, type MicroChoice } from './bank'
 import { completed, score, storageKey, readListening, type ListeningState, type Attempt } from './state'
 import { useSpeechPlayer } from './speech'
+import { playAnswerTap } from './answer-sound'
 import './listening.css'
 import { ListeningBanner } from './ListeningBanner'
 import { WORD_PRACTICES, HOMEWORK_PRACTICES, wordQuestionCount, matchingCorrect, matchingComplete, matchingPairs } from './word-bank'
@@ -35,7 +36,11 @@ const activeExercises = exercises
 type Screen = { kind: 'list' } | { kind: 'practice'; exercise: Exercise } | { kind: 'result'; exercise: Exercise; attempt: Attempt }
 type WordPracticeScreen = { kind: 'list' } | { kind: 'quiz'; id: string; index: number; answers: number[]; matches?: number[] } | { kind: 'done'; id: string; answers: number[]; matches?: number[] }
 function exerciseBadge(e: Exercise) { return `Level ${e.level}` }
-function scrollTop() { document.querySelector('.phone-frame > .page-content')?.scrollTo({ top: 0 }) }
+function scrollTop() {
+  const container = document.querySelector('.phone-frame > .page-content')
+  container?.querySelector('.listening-tab-retained:not([hidden]) .homework-scroll-content')?.scrollTo({ top: 0 })
+  container?.scrollTo({ top: 0 })
+}
 function scrollPracticeTo(target: HTMLElement | null) {
   const container = document.querySelector<HTMLElement>('.phone-frame > .page-content')
   const sticky = container?.querySelector<HTMLElement>('.listening-practice .listening-sticky-player')
@@ -167,6 +172,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
     const choose = (id: string, value: number) => {
       const index = e.questions.findIndex(q => q.id === id)
       if (index < 0) return
+      playAnswerTap()
       const nextAnswers = { ...answers, [id]: value }
       save({ ...state, drafts: { ...state.drafts, [e.id]: nextAnswers } })
       if (index < e.questions.length - 1) {
@@ -329,7 +335,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
             </> : wordQuestion.dialogue ? <DialogueBubbles turns={wordQuestion.dialogue}/> : wordQuestion.speaker ? <div className="word-owner-speaker"><PersonPortrait person={wordQuestion.speaker}/><div><small>{wordQuestion.speaker} 正在说</small><h3 lang="en">{wordQuestion.prompt}</h3></div></div> : <h3 lang="en">{wordQuestion.prompt}</h3>}
             {wordQuestion.audioKey && <WordAudioControls player={player} id={wordQuestion.audioKey} content={wordQuestion.prompt}/>}
             <div className={`word-quiz-options${wordQuestion.ownerChoices ? ' word-owner-options' : wordQuestion.choices.length===4 ? ' word-quiz-options-four' : ''}`} style={wordQuestion.questionWord && !wordQuestion.context && wordQuestion.choices.some(choice=>choice.length>4) ? {gridTemplateColumns:'1fr'} : wordQuestion.listenOnly ? {display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8} : wordQuestion.imageChoices ? {display:'grid',gridTemplateColumns:'1fr',gap:8} : undefined}>
-              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
+              {wordQuestion.choices.map((choice,index)=><button key={choice} type="button" lang="en" aria-label={wordQuestion.ownerChoices ? choice+' 的物品' : wordQuestion.imageChoices ? `图片 ${choice}` : undefined} style={wordQuestion.listenOnly ? {display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px 2px",minWidth:0,minHeight:84} : wordQuestion.imageChoices ? {display:"flex",alignItems:"center",justifyContent:"flex-start",gap:8,padding:"4px 12px",minHeight:96} : undefined} aria-pressed={wordPractice.answers[questionIndex] === index} onClick={() => { playAnswerTap(); setWordPractice(current => { if (current.kind !== 'quiz' || current.index !== questionIndex) return current; const answers = [...current.answers]; answers[questionIndex] = index; return { ...current, answers } }) }}>{wordQuestion.ownerChoices ? <OwnerPicture choice={wordQuestion.ownerChoices[index]}/> : wordQuestion.imageChoices ? <>{!wordQuestion.listenOnly && <span>{choice}</span>}<span aria-hidden="true" style={wordQuestion.listenOnly ? {width:"100%",minWidth:0,display:"flex",justifyContent:"center",overflow:"hidden"} : {flex:1,minWidth:0,display:"flex",justifyContent:"center",height:96,overflow:"hidden"}}><WordScene scene={wordQuestion.imageChoices[index]} compact={wordQuestion.listenOnly}/></span>{wordQuestion.listenOnly && <span>{choice}</span>}</> : choice}</button>)}
             </div>
           </article>
         </> : null
@@ -344,6 +350,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
       </div>}
       {learningTab !== 'listening' && wordPractice.kind !== 'list' && activeWord ? <section className="word-practice-panel">
         <header className="listening-subhead word-practice-subhead"><button type="button" className="app-back-button" onClick={() => { wordSwipeAnimation.current?.cancel(); wordSwipeBusy.current=false; player.stop(); setWordPractice({ kind: 'list' }); scrollTop() }} aria-label={learningTab==='homework'?'返回作业列表':'返回单词列表'}><ArrowLeft aria-hidden="true" /></button><h1>{learningTab==='homework'?'作业练习':'单词练习'}</h1><span className="listening-practice-progress" style={wordPractice.kind==='quiz'?{visibility:'hidden'}:undefined}>{wordPractice.kind === 'done' ? wordScore + ' / ' + wordTotal : ''}</span></header>
+        <div className={learningTab==='homework'?'homework-scroll-content':'word-practice-body'}>
         {wordPractice.kind === 'quiz' && (learningTab!=='homework'||wordTotal>1) && <div className="word-progress-panel">
           <div className="word-progress-caption">
             <span>已完成 {Array.from({length:wordTotal}, (_, i) => wordAnswered(i)).filter(Boolean).length} / {wordTotal} 题</span>
@@ -454,6 +461,7 @@ export default function ListeningPage({ accountId, day, onNotify, isVisible, onR
           <button type="button" className="word-quiz-prev word-nav-next" style={{fontWeight:400}} disabled={wordPractice.index===wordTotal-1} onClick={()=>{goWord(wordPractice.index+1);scrollTop()}}>下一题</button></>}
           {(wordPractice.index===wordTotal-1||allWordAnswered) && <button type="button" className="listening-primary word-swipe-submit" disabled={!allWordAnswered} onClick={submitWords}>提交答案</button>}
         </div>}
+        </div>
       </section> : learningTab !== 'listening' ? <div className="word-practice-list">
         {visiblePractices.map(item => <button key={item.id} type="button" className="word-practice-list-item" onClick={() => {setWordPractice({ kind: 'quiz', id: item.id, index: 0, answers: [] });scrollTop()}}><span className="word-list-symbol" aria-hidden="true"><img src={item.id === 'animals-unit6' ? '/assets/listening/homework-match.webp' : item.id === 'day8-colour' ? '/assets/listening/homework-colour.webp' : item.id === 'question-words' ? WORD_QUESTION_ICON : item.group === '位置词' ? WORD_POSITION_ICON : WORD_PEOPLE_ICON} alt="" width={44} height={44} style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /></span><span className="word-list-copy"><strong lang="en">{item.word}</strong><small>{item.group} · {item.meaning}</small></span><span className="word-list-count">{wordQuestionCount(item)}题</span><span className="word-list-arrow" aria-hidden="true">›</span></button>)}
       </div> : <div className="listening-list">

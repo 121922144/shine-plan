@@ -1098,3 +1098,118 @@ button.word-match-picture { touch-action:none; }
 .homework-detail-page .word-match-footer {padding:4px;}
 .homework-detail-page .word-swipe-submit {grid-column:1/-1;}
 .homework-palette {position:sticky;top:0;z-index:5;background:#fffefa;padding:8px 2px;border-radius:16px;}
+
+/* Homework has one independent scroll region between the fixed title and
+   the floating main navigation. Keep other English exercises unchanged. */
+.word-practice-body { display: contents; }
+.app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .homework-detail-page) {
+  overflow: hidden;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+.app-shell .phone-frame:has(.listening-tab-retained:not([hidden]) .homework-detail-page)::after {
+  display: none;
+}
+.app-shell .homework-detail-page {
+  --homework-scroll-gutter: var(--tablet-gutter, 14px);
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.app-shell .homework-detail-page .listening-content,
+.app-shell .homework-detail-page .word-practice-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.app-shell .homework-detail-page .word-practice-subhead {
+  flex: 0 0 auto;
+}
+.homework-detail-page .homework-scroll-content {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--homework-scroll-gutter));
+  padding-inline: var(--homework-scroll-gutter);
+  padding-bottom: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.homework-scroll-content::-webkit-scrollbar { display: none; }
+@media (min-width: 521px) {
+  .app-shell .phone-frame > .page-content:has(.listening-tab-retained:not([hidden]) .homework-detail-page) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* On tablets the homework page has no illustrated banner. Use the page's
+   solid cream surface rather than the schedule's status-bar-to-banner fade.
+   Keep the fixed title and return button in the same grid row. */
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .app-shell:has(.listening-tab-retained:not([hidden]) .homework-detail-page),
+  .app-shell .schedule-page.homework-detail-page {
+    background: var(--app-page-bg);
+  }
+  .app-shell .homework-detail-page .word-practice-subhead {
+    background: var(--app-page-bg);
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+    grid-template-rows: 1fr;
+    align-items: center;
+    height: 64px;
+    aspect-ratio: auto;
+    margin: 0 0 12px;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > :is(.app-back-button, h1, .listening-practice-progress) {
+    position: static;
+    inset: auto;
+    margin: 0;
+    transform: none;
+    grid-row: 1;
+    align-self: center;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > .app-back-button {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > h1 {
+    grid-column: 2;
+    justify-self: center;
+  }
+  .app-shell .homework-detail-page .word-practice-subhead > .listening-practice-progress {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+
+/* Match the palette swatches, including the selected eraser. */
+.homework-palette .homework-eraser {
+  display: inline-grid; place-items: center; flex: 0 0 32px;
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  aspect-ratio: 1; box-sizing: border-box; padding: 0;
+  border: 2px solid white; border-radius: 50%;
+  color: #24799d; background: #eaf4fa;
+  box-shadow: 0 1px 4px #c8d7dd; cursor: pointer;
+}
+.homework-palette .homework-eraser[aria-pressed=true] {
+  background: #d8edfb; color: #087cb8; box-shadow: 0 0 0 2px #3499e3;
+}
+.homework-palette .homework-eraser svg { width: 19px; height: 19px; stroke-width: 2; }
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .homework-palette .homework-eraser svg { width: 24px; height: 24px; }
+}
+
+/* Zoom the worksheet and its interactive layer together. Horizontal scrolling
+   starts on blank image space; vertical scrolling remains on the homework page. */
+.worksheet-zoom-viewport { width:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border-radius:8px; touch-action:pan-x pan-y; }
+.worksheet-zoom-viewport::-webkit-scrollbar { display:none; }
+.worksheet-zoom-stage { max-width:none; touch-action:pan-x pan-y; }
+.homework-detail-page .worksheet-zoom-viewport .worksheet-zoom-board { touch-action:pan-x pan-y !important; }
+.worksheet-zoom-toolbar { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:0 2px 6px; font-size:12px; color:#7894aa; }
+.worksheet-zoom-toolbar button { padding:3px 8px; border:0; background:transparent; color:#247fae; font:inherit; cursor:pointer; }
+.worksheet-zoom-toolbar button:disabled { opacity:.5; cursor:default; }
