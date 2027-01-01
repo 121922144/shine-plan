@@ -5639,3 +5639,21 @@ select:focus {
   .app-shell .sheet-backdrop > .sheet { width: min(100%, 620px); }
   .app-shell .app-responsive-dialog { width: min(calc(100% - 40px), 620px); }
 }
+
+/* A single forest background and independent alpha mascot layer on all three
+   page banners. Keep the existing card ratio, border, shadow and title. */
+.schedule-banner.shared-page-banner { isolation:isolate; }
+.shared-page-banner .shared-banner-background {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center;
+  visibility:hidden;
+}
+.shared-page-banner .shared-banner-character {
+  position:absolute; z-index:1; right:3%; top:2%;
+  height:132%; width:auto; max-width:none;
+  object-fit:contain; object-position:top right;
+  pointer-events:none; visibility:hidden;
+}
+.shared-page-banner[data-art-ready=true] .shared-banner-background,
+.shared-page-banner[data-art-ready=true] .shared-banner-character { visibility:visible; }
+.shared-page-banner .schedule-banner-copy { z-index:2; }

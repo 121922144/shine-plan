@@ -1,3 +1,5 @@
+import { PageBanner } from '../common/PageBanner'
+
 type Control = 'toggle' | 'time' | 'test' | 'backup' | 'link' | 'sync'
 type SettingTone = 'blue' | 'yellow' | 'schedule-backup-icon'
 
@@ -24,10 +26,7 @@ export function SettingsSkeleton() {
   return (
     <section className="settings-page settings-skeleton" aria-label="正在打开设置" aria-busy="true">
       <div className="settings-content" aria-hidden="true">
-        <section className="schedule-banner">
-          <img className="schedule-banner-art" src="/assets/banners/config-banner.png" alt="" />
-          <div className="schedule-banner-copy"><h1>我的设置</h1></div>
-        </section>
+        <PageBanner variant="settings" />
 
         <article className="settings-card"><SettingSkeletonRow control="test" /></article>
         <div className="settings-actions">

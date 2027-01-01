@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PageBanner } from "../components/common/PageBanner";
 import {
   BellRing,
   ChevronLeft,
@@ -160,16 +161,7 @@ export function SchedulePage({
 
   return (
     <section className="schedule-page">
-      <section className="schedule-banner">
-        <img
-          className="schedule-banner-art"
-          src="/assets/banners/schedule-banner.png"
-          alt=""
-        />
-        <div className="schedule-banner-copy">
-          <h1>我的课表</h1>
-        </div>
-      </section>
+      <PageBanner variant="schedule" />
 
       <div className="schedule-content">
         <section className="schedule-date-card" aria-label="选择课表日期">
@@ -316,16 +308,7 @@ export function SettingsPage({
   return (
     <section className="settings-page">
       <div className="settings-content">
-        <section className="schedule-banner" aria-label="设置页横幅">
-          <img
-            className="schedule-banner-art"
-            src="/assets/banners/config-banner.png"
-            alt=""
-          />
-          <div className="schedule-banner-copy">
-            <h1>我的设置</h1>
-          </div>
-        </section>
+        <PageBanner variant="settings" />
 
         {accountCard}
         <div className="settings-actions">

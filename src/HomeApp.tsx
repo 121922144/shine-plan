@@ -3,6 +3,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarDays, Camera, Check, Headphones, Home, Settings } from 'lucide-react'
 import { HomeHero } from './components/home/HomeHero'
+import { PageBanner } from './components/common/PageBanner'
 import { SettingsSkeleton } from './components/settings/SettingsSkeleton'
 import { ListeningBanner } from './features/listening/ListeningBanner'
 import { AccountCard } from './components/settings/AccountCard'
@@ -119,10 +120,7 @@ function PanelSkeleton() {
 
 function ScheduleSkeleton() {
   return <section className="schedule-page schedule-skeleton" aria-label="正在打开课表" aria-busy="true">
-    <section className="schedule-banner">
-      <img className="schedule-banner-art" src="/assets/banners/schedule-banner.png" alt="" />
-      <div className="schedule-banner-copy"><h1>我的课表</h1></div>
-    </section>
+    <PageBanner variant="schedule" />
     <div className="schedule-content" aria-hidden="true">
       <div className="schedule-date-card schedule-skeleton-calendar">
         <div className="schedule-skeleton-month"><span /><i /><span /></div>
