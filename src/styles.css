@@ -5741,11 +5741,11 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
     radial-gradient(ellipse 66% 77% at 50% 48%, #d2e4fa 0%, #dce9fc 36%, #e8f1fc 63%, rgba(241,248,253,.64) 84%, rgba(247,252,255,0) 100%),
     linear-gradient(150deg, #f4fafd 0%, #edf4fd 52%, #f6fbfe 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.68),
-    inset 0 3px 9px rgba(255,255,255,.70),
-    inset 0 -3px 8px rgba(255,255,255,.55),
-    0 11px 25px -5px rgba(113,159,216,.26),
-    0 3px 8px rgba(121,159,205,.09);
+    inset 0 0 0 1px rgba(255,255,255,.64),
+    inset 0 2px 5px rgba(255,255,255,.70),
+    inset 0 -2px 5px rgba(255,255,255,.55),
+    0 11px 25px -5px rgba(113,159,216,.208),
+    0 3px 8px rgba(121,159,205,.072);
 }
 .shine-home .shine-no-course-art { position: relative; isolation: isolate; width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
 /* Soft, cool contact shadow beneath the cloud, independent of the artwork. */
@@ -5759,7 +5759,7 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   bottom: -2%;
   height: 19%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(91,142,207,.42) 0%, rgba(125,168,225,.24) 42%, rgba(159,193,241,0) 76%);
+  background: radial-gradient(ellipse at center, rgba(91,142,207,.51) 0%, rgba(125,168,225,.29) 42%, rgba(159,193,241,0) 76%);
   filter: blur(5px);
 }
 .shine-home .shine-no-course-art img { position: relative; z-index: 1; width: 100%; height: auto; object-fit: contain; filter: brightness(1.07) saturate(1.09); }
