@@ -5747,7 +5747,8 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
     0 11px 25px -5px rgba(113,159,216,.208),
     0 3px 8px rgba(121,159,205,.072);
 }
-.shine-home .shine-no-course-art { position: relative; isolation: isolate; width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
+/* Scale the illustration and its cloud shadow together without changing the card's layout height. */
+.shine-home .shine-no-course-art { position: relative; isolation: isolate; width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; transform: translateY(-4px) scale(.92); transform-origin: center bottom; }
 /* Soft, cool contact shadow beneath the cloud, independent of the artwork. */
 .shine-home .shine-no-course-art::before {
   content: "";
