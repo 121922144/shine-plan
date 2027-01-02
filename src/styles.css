@@ -5860,17 +5860,16 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .star-new-chest { top: 38%; width: 27%; min-height: 19%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
 .star-new-chest svg { width: clamp(13px, 4cqw, 18px); height: clamp(13px, 4cqw, 18px); flex-shrink: 0; }
 .star-history { top: 86%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
-/* The floor sprite is the final 30 source pixels of the 928px-wide scene.
-   Overlap that exact strip, so the fade reveals the real floor rather than
-   the solid treehouse background. Preserve the existing scroll height. */
+/* The extension begins with the exact bottom 30px of the scene and
+   continues its light and grain at native aspect ratio, without stretching. */
 .star-floor-extension {
   --floor-overlap: 3.23275862cqw;
   flex: 1 0 var(--floor-overlap);
   margin-top: calc(-1 * var(--floor-overlap));
   min-height: calc(var(--floor-overlap) + 10px + env(safe-area-inset-bottom, 0px));
-  background: url("/assets/star-jars/treehouse-plush-floor.webp") center top / 100% 100% no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--floor-overlap));
-  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--floor-overlap));
+  background: #eeb884 url("/assets/star-jars/treehouse-floor-continuous.webp") center top / 100% auto no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
   pointer-events: none;
 }
 .star-treehouse-skeleton { background: linear-gradient(180deg,#d2955b,#ecc096 38%,#e9b67e); }
