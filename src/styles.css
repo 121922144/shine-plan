@@ -5095,14 +5095,6 @@ select:focus {
 .star-treehouse-footer { display: flex; flex-direction: column; flex: 1 0 auto; }
 .star-new-chest { position: absolute; left: 50%; top: 40.8%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 5px; width: 36%; min-height: 16%; padding: 3px; border: 0; background: transparent; color: #78390e; font-weight: 850; font-size: clamp(12px, 4.1cqw, 19px); white-space: nowrap; }
 .star-history { position: absolute; top: 78%; left: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; color: #854918; border: 1px solid #f9d68f; background: #fff5d8e8; font-size: clamp(10px, 3cqw, 14px); font-weight: 750; padding: 5px 12px; white-space: nowrap; min-height: 28px; box-shadow: 0 2px 4px #703b132b; }
-/* Reserve the original floor and extend its wood grain without repeating
-   it. The faded upper edge overlaps the original continuous artwork. */
-.star-floor-extension {
-  position: relative;
-  flex: 1 0 44.73cqw;
-  background: url("/assets/star-jars/treehouse-stage-floor.webp") center top / 100% 100% no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, black 5cqw);
-}
 .star-status { position: relative; display: grid; place-items: center; padding: 25px 18px; color: #fff1d3; text-shadow: 0 1px 3px #4f270a; font-weight: 700; text-align: center; }
 /* Keep dialogs independent from the illustrated backing and use real form controls. */
 .star-dialog { width: min(calc(100% - 28px), 440px); max-height: min(84dvh, 760px); overflow-y: auto; margin: auto; padding: 0; border: 1px solid #e4bd7c; border-radius: 25px; background: #fffbef; color: #703b16; box-shadow: 0 16px 64px #42240b80; }
@@ -5860,7 +5852,8 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .star-new-chest { top: 38%; width: 27%; min-height: 19%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
 .star-new-chest svg { width: clamp(13px, 4cqw, 18px); height: clamp(13px, 4cqw, 18px); flex-shrink: 0; }
 .star-history { top: 78%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
-.star-floor-extension { flex: 1 0 0; min-height: calc(10px + env(safe-area-inset-bottom, 0px)); background: url("/assets/star-jars/treehouse-plush-floor.webp") center top / 100% 100% no-repeat; mask-image: linear-gradient(to bottom, transparent, black 8px); }
+.star-treehouse-footer { flex: 0 0 auto; }
+.star-footer-scene { flex-shrink: 0; }
 .star-treehouse-skeleton { background: linear-gradient(180deg,#d2955b,#ecc096 38%,#e9b67e); }
 .star-skeleton-plaque-face { inset: 8% 7%; border-radius: 4.5cqw; background: transparent; }
 .star-skeleton-plaque-lines { inset: 15% 9%; }

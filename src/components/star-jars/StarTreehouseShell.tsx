@@ -71,7 +71,6 @@ export function StarJarSkeleton({ onBack }: { onBack: () => void }) {
         <span className="star-new-chest"><span className="star-skeleton-fill star-skeleton-chest" /></span>
         <span className="star-history star-skeleton-history"><span className="star-skeleton-fill" /></span>
       </div>
-      <div className="star-floor-extension" />
     </footer>
     <span role="status" className="visually-hidden">正在加载星星罐…</span>
   </section>

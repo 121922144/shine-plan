@@ -388,7 +388,6 @@ export default function StarJarPage({ store, day, onBack, onNotify }: {
       <button type="button" className="star-new-chest" disabled={!ready} onClick={() => setPanel({ type: 'new' })}><Plus size={20} /> 新建星星罐</button>
       <button type="button" className="star-history" disabled={!ready} onClick={() => setPanel({ type: 'history' })}><History size={14} /> 已集满 {completedCount} 罐 · 记录</button>
       </div>
-      <div className="star-floor-extension" aria-hidden="true" />
     </footer>
     {panel?.type === 'new' && <Modal title="新建星星罐" onClose={() => setPanel(null)}><JarForm onCancel={() => setPanel(null)} onSave={jar => {
       const result = act({ type: 'create', id: id(), jar })
