@@ -5737,12 +5737,26 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   padding: 12px 16px 15px; border-radius: 24px;
   border-color: rgba(177, 195, 226, .38);
   background:
-    radial-gradient(ellipse 48% 66% at 50% 43%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.70) 32%, rgba(255,255,255,0) 100%),
-    linear-gradient(150deg, #eaf0fc 0%, #f2f6fe 55%, #f8f6fb 100%);
+    radial-gradient(ellipse 48% 60% at 50% 46%, rgba(222,237,255,.72) 0%, rgba(231,242,255,.42) 48%, rgba(240,247,255,0) 100%),
+    linear-gradient(155deg, #f7f9ff 0%, #f1f6ff 52%, #faf9fd 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.90), 0 5px 16px rgba(105,124,155,.035);
 }
-.shine-home .shine-no-course-art { width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
-.shine-home .shine-no-course-art img { width: 100%; height: auto; object-fit: contain; }
+.shine-home .shine-no-course-art { position: relative; isolation: isolate; width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
+/* Soft, cool contact shadow beneath the cloud, independent of the artwork. */
+.shine-home .shine-no-course-art::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: 10%;
+  right: 10%;
+  bottom: 1%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(113,166,233,.32) 0%, rgba(138,181,239,.20) 42%, rgba(159,193,241,0) 74%);
+  filter: blur(5px);
+}
+.shine-home .shine-no-course-art img { position: relative; z-index: 1; width: 100%; height: auto; object-fit: contain; filter: brightness(1.07) saturate(1.09); }
 .shine-home .shine-no-course h3 { margin: 4px 0 0; color: #123e8b; font-size: clamp(18px, 5vw, 23px); }
 .shine-home-skeleton .skeleton-task { position: relative; z-index: 2; margin: -40px clamp(14px, 4.5vw, 24px) 0; height: 82px; }
 .shine-home-active .phone-frame > .bottom-nav { box-shadow: 0 5px 19px #7b7e9512; }
