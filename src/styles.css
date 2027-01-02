@@ -5857,20 +5857,20 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .star-shelf-row .star-redeem, .star-shelf-row:has(+ .star-shelf-row) .star-redeem { bottom: 3.0cqw; height: clamp(25px, 6.6cqw, 32px); }
 .star-empty-row > div, .star-status { color: #864710; text-shadow: 0 1px 1px #fff5db; }
 .star-treehouse-footer {
-  /* All scenery is painted by StarTreehouseScene; buttons remain live. */
-  background: transparent;
+  /* One continuous background behind all live footer controls. */
+  background: #f4bd8e url("/assets/star-jars/treehouse-footer-seamless.webp") center top / 100% auto no-repeat;
 }
-.star-footer-scene { aspect-ratio: 928 / 454; flex-shrink: 0; z-index: 1; }
-.star-new-chest { top: 26.4%; width: 25%; min-height: 17%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
+.star-footer-scene { aspect-ratio: 928 / 406; flex-shrink: 0; z-index: 1; }
+.star-new-chest { top: 38%; width: 27%; min-height: 19%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
 .star-new-chest svg { width: clamp(13px, 4cqw, 18px); height: clamp(13px, 4cqw, 18px); flex-shrink: 0; }
-.star-history { top: 80.5%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
-/* Only fill surplus viewport space for short lists. The new artwork already
-   contains the natural floor below the record button, without an added strip. */
+.star-history { top: 78%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
+/* Layout spacer only. The parent paints both the rug and the floor.
+   Never overlap or paint over the history button. */
 .star-floor-extension {
   flex: 1 0 0;
   margin-top: 0;
-  min-height: 0;
-  background: linear-gradient(90deg, #e6a571, #ecab77 18%, #f2b480 42%, #f1b37e 58%, #eaab76 85%, #eaa771);
+  min-height: max(17.24137931cqw, calc(10px + env(safe-area-inset-bottom, 0px)));
+  background: none;
   -webkit-mask-image: none;
   mask-image: none;
   pointer-events: none;
