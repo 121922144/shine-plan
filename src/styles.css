@@ -1,7 +1,7 @@
 :root {
   --app-page-bg: #fffdf8;
   --app-status-bar-bg: #f6f3ec;
-  --star-status-bar-bg: #d2955b;
+  --star-status-bar-bg: #dfa06c;
   --listening-result-status-bar-bg: #863c19;
   --listening-practice-status-bar-bg: #faefdf;
   /* Shared ordinary form-control sizing. Decorative circular/pill controls retain their shapes. */
@@ -5857,8 +5857,20 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .star-treehouse-skeleton { background: linear-gradient(180deg,#d2955b,#ecc096 38%,#e9b67e); }
 .star-skeleton-plaque-face { inset: 8% 7%; border-radius: 4.5cqw; background: transparent; }
 .star-skeleton-plaque-lines { inset: 15% 9%; }
+/* Paint the original 48 source pixels removed from the scene in the
+   mobile top inset. The lower edge aligns with the unmodified SVG scene.
+   Keep safe-area padding and native theme handling unchanged for other tabs. */
 @media (max-width: 520px) {
-  .star-treehouse-header::before { height: 2.8cqw; background: linear-gradient(to bottom, var(--star-status-bar-bg), transparent); }
+  html.star-chrome-active,
+  html.star-chrome-active body,
+  .app-shell.star-treehouse-active {
+    background-color: var(--star-status-bar-bg);
+    background-image: url("/assets/star-jars/treehouse-status-strip.webp");
+    background-position: center top;
+    background-size: 100% env(safe-area-inset-top, 0px);
+    background-repeat: no-repeat;
+  }
+  .star-treehouse-header::before { display: none; }
 }
 @media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
   .app-shell.star-treehouse-active { background: #e9b67e; }
