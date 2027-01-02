@@ -5659,16 +5659,16 @@ select:focus {
 .shared-page-banner .schedule-banner-copy { z-index:2; }
 
 /* Home only: illustrated floating island, soft sky and rest state. */
-:root { --shine-home-status-bar-bg: #aacdf9; }
+:root { --shine-home-status-bar-bg: #b3d5fc; }
 html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--shine-home-status-bar-bg); }
 .shine-home-active { background: var(--shine-home-status-bar-bg); }
-.shine-home-active .page-content { background: linear-gradient(180deg, #aacdf9 0, var(--app-page-bg) 360px); }
+.shine-home-active .page-content { background: linear-gradient(180deg, var(--shine-home-status-bar-bg) 0, var(--app-page-bg) 360px); }
 .shine-home, .shine-home-skeleton { background: var(--app-page-bg); --ink: #123e8b; }
 .shine-floating-hero {
   height: clamp(252px, 74vw, 410px);
   min-height: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #c6e2fc 0%, #d1e6fc 45%, #e7effc 72%, var(--app-page-bg) 100%);
+  background: linear-gradient(180deg, var(--shine-home-status-bar-bg) 0%, #cce1fd 52%, #dce6fc 90%, var(--app-page-bg) 100%);
 }
 .shine-floating-hero::after { display: none; }
 .shine-floating-hero .shine-hero-content { position: relative; z-index: 3; align-self: start; padding: 12px 24px 0; pointer-events: none; }
@@ -5678,13 +5678,13 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 /* The sky, island and new mascot are already composited in the illustration. */
 .shine-floating-hero {
   height: clamp(252px, 79vw, 410px);
-  background: linear-gradient(180deg, #aacdf9 0%, #c3dcfc 48%, #dbe8fc 78%, #f5f6fb 94%, var(--app-page-bg) 100%);
+  background: linear-gradient(180deg, var(--shine-home-status-bar-bg) 0%, #b5d6fc 9%, #cbe0fd 52%, #dce6fc 88%, #e4eafc 94%, var(--app-page-bg) 100%);
 }
 /* Full-width illustration: preserve its original proportions without additional zoom. */
 .shine-unified-banner {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: 7px;
   transform: translateX(-50%);
   display: block;
   width: 100%;
@@ -5693,15 +5693,15 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   aspect-ratio: 4 / 3;
   object-fit: contain;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 2.5%, #000 94%, rgba(0,0,0,.90) 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 2.5%, #000 94%, rgba(0,0,0,.90) 97%, transparent 100%);
 }
 .shine-floating-hero::after {
   display: block;
   inset: auto 0 0;
-  height: 12px;
+  height: 22px;
   aspect-ratio: auto;
-  background: linear-gradient(to bottom, transparent, var(--app-page-bg));
+  background: linear-gradient(to bottom, transparent 0%, rgba(255,253,248,.08) 30%, rgba(255,253,248,.36) 65%, var(--app-page-bg) 100%);
 }
 
 .shine-home-content { margin-top: -12px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
@@ -5741,9 +5741,9 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   .shine-floating-hero .shine-hero-content { padding: 24px 32px 0; }
   .shine-unified-banner {
     width: min(100%, 540px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 2.5%, #000 94%, rgba(0,0,0,.90) 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 3%, #000 94%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 2.5%, #000 94%, rgba(0,0,0,.90) 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     mask-composite: intersect;
   }
   .shine-home-content { padding-inline: var(--tablet-gutter, 24px); }
