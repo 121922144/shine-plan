@@ -5856,18 +5856,21 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .star-shelf-full .star-plaque-copy { top: 10%; bottom: 10%; }
 .star-shelf-row .star-redeem, .star-shelf-row:has(+ .star-shelf-row) .star-redeem { bottom: 3.0cqw; height: clamp(25px, 6.6cqw, 32px); }
 .star-empty-row > div, .star-status { color: #864710; text-shadow: 0 1px 1px #fff5db; }
-.star-footer-scene { aspect-ratio: 928 / 406; }
+.star-treehouse-footer {
+  /* One continuous background behind all live footer controls. */
+  background: #f4bd8e url("/assets/star-jars/treehouse-footer-seamless.webp") center top / 100% auto no-repeat;
+}
+.star-footer-scene { aspect-ratio: 928 / 406; flex-shrink: 0; z-index: 1; }
 .star-new-chest { top: 38%; width: 27%; min-height: 19%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
 .star-new-chest svg { width: clamp(13px, 4cqw, 18px); height: clamp(13px, 4cqw, 18px); flex-shrink: 0; }
 .star-history { top: 86%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
-/* The extension begins with the exact bottom 30px of the scene and
-   continues its light and grain at native aspect ratio, without stretching. */
+/* Layout spacer only. The parent paints both the rug and the floor.
+   Never overlap or paint over the history button. */
 .star-floor-extension {
-  --floor-overlap: 3.23275862cqw;
-  flex: 1 0 var(--floor-overlap);
-  margin-top: calc(-1 * var(--floor-overlap));
-  min-height: calc(var(--floor-overlap) + 10px + env(safe-area-inset-bottom, 0px));
-  background: #eeb884 url("/assets/star-jars/treehouse-floor-continuous.webp") center top / 100% auto no-repeat;
+  flex: 1 0 0;
+  margin-top: 0;
+  min-height: max(17.24137931cqw, calc(10px + env(safe-area-inset-bottom, 0px)));
+  background: none;
   -webkit-mask-image: none;
   mask-image: none;
   pointer-events: none;

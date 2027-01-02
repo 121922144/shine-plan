@@ -12,8 +12,8 @@ export function StarTreehouseScene({ shelves }: { shelves: number }) {
   const rows = Math.max(1, shelves)
   const header = 510
   const stride = 342
-  const footer = 406
-  const height = header + rows * stride + footer
+  // The footer paints its own continuous background behind its controls.
+  const height = header + rows * stride
   const clip = (name: string) => `url(#${uid}-${name})`
   const art = '#' + uid + '-art'
   return <svg className="star-stage-art" viewBox={`0 0 928 ${height}`} width="928" height={height} aria-hidden="true" focusable="false">
@@ -22,16 +22,12 @@ export function StarTreehouseScene({ shelves }: { shelves: number }) {
       <clipPath id={uid + '-header'}><rect width="928" height={header} /></clipPath>
       <clipPath id={uid + '-first'}><rect y={header} width="928" height={stride} /></clipPath>
       <clipPath id={uid + '-repeat'}><rect y={header + stride} width="928" height={stride} /></clipPath>
-      <clipPath id={uid + '-footer'}><rect y={header + stride * 2} width="928" height={footer} /></clipPath>
     </defs>
     <use href={art} clipPath={clip('header')} />
     <use href={art} clipPath={clip('first')} />
     {Array.from({ length: rows - 1 }, (_, i) => <g key={i} transform={`translate(0 ${i * stride})`}>
       <use href={art} clipPath={clip('repeat')} />
     </g>)}
-    <g transform={`translate(0 ${(rows - 2) * stride})`}>
-      <use href={art} clipPath={clip('footer')} />
-    </g>
     {shelves > 0 && Array.from({ length: rows }, (_, i) => <image key={'books-' + i}
       href={ASSETS + 'treehouse-book-art.webp'} x="32" y={header + i * stride + 109}
       width="120" height="179" preserveAspectRatio="xMidYMax meet" />)}
