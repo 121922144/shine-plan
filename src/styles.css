@@ -1,7 +1,7 @@
 :root {
   --app-page-bg: #fffdf8;
   --app-status-bar-bg: #f6f3ec;
-  --star-status-bar-bg: #9b4a15;
+  --star-status-bar-bg: #d2955b;
   --listening-result-status-bar-bg: #863c19;
   --listening-practice-status-bar-bg: #faefdf;
   /* Shared ordinary form-control sizing. Decorative circular/pill controls retain their shapes. */
@@ -5793,4 +5793,80 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
     mask-composite: intersect;
   }
   .shine-home-content { padding-inline: var(--tablet-gutter, 24px); }
+}
+
+
+/* Approved plush treehouse design. The actual labels, buttons, counts and
+   progress bars remain accessible live controls over the illustration. */
+.star-treehouse-active .phone-frame,
+.star-treehouse-active .phone-frame > .page-content,
+.star-treehouse { background: #e9b67e; }
+.star-treehouse-active .phone-frame { border-color: #e3b584; box-shadow: 0 18px 60px #8c603128; }
+.star-treehouse { --wood-ink: #864710; }
+.star-treehouse-header { aspect-ratio: 928 / 510; }
+.star-shelf-row, .star-empty-row, .star-status { aspect-ratio: 928 / 342; }
+.star-shelf-row + .star-shelf-row { margin-top: 0; }
+.star-treehouse-header h1 { top: 9.5%; font-size: clamp(18px, 5.2cqw, 26px); color: #864710; text-shadow: 0 1px #fff2dd; }
+.star-treehouse .star-back,
+.star-treehouse .star-new-top { top: 7%; border-color: #fff5df; box-shadow: 0 3px 7px #a45f2529, inset 0 1px 2px #fff9; }
+.star-treehouse button.star-back { background: linear-gradient(#fff7e7, #ffe5bf); color: #874710; border-color: #fff5df; box-shadow: 0 3px 7px #a45f2529, inset 0 1px 2px #fff9; }
+.star-treehouse .star-new-top { background: linear-gradient(180deg,#fff3d7,#ffdda3); color: #985416; }
+.star-today { left: 21.5%; top: 62.4%; width: 26%; gap: .55cqw; color: #864710; }
+.star-today > span { font-size: 4.05cqw; }
+.star-today-number { font-size: 10.1cqw; }
+.star-today small { font-size: 4.6cqw; }
+.star-today-icon { width: 4.4cqw; height: 4.4cqw; transform: none; }
+.star-today-sparkle { width: 3.4cqw; height: 3.4cqw; }
+.star-today > strong[data-digits="2"] .star-today-number { font-size: 8.1cqw; }
+.star-today > strong[data-digits="3"] .star-today-number { font-size: 6cqw; }
+.star-today > strong[data-digits="4"] .star-today-number { font-size: 4.8cqw; }
+.star-today > strong:is([data-digits="5"],[data-digits="6"]) .star-today-number { font-size: 3.8cqw; }
+.star-today > strong:is([data-digits="7"],[data-digits="8"]) .star-today-number { font-size: 2.8cqw; }
+.star-jar-art { left: 11.7%; bottom: 1.2cqw; width: 34%; }
+.star-plaque {
+  left: 47%; width: 44%; bottom: 5.4cqw;
+  aspect-ratio: 408 / 240;
+  border-radius: 6.5cqw;
+  border: 1px solid rgba(255,249,234,.95);
+  background:
+    radial-gradient(ellipse 100% 90% at 25% 5%, #fff8eb 0%, #ffefd5 55%, rgba(255,223,172,0) 100%),
+    linear-gradient(155deg, #fff2db 0%, #ffe7c3 72%, #ffdfab 100%);
+  box-shadow: inset 0 1px 3px #fffdf0d9, inset 0 -2px 5px #f9d6a285, 0 3px 7px #87532129;
+}
+.star-plaque::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: -4.2cqw;
+  right: 1.0cqw;
+  width: 10.7cqw;
+  aspect-ratio: 103 / 78;
+  background: url("/assets/star-jars/treehouse-plush-leaf.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #8b6d2c30);
+}
+.star-plaque-copy { top: 12%; left: 12%; right: 12%; bottom: 11%; gap: clamp(4px, 1.2cqw, 7px); }
+.star-plaque-copy h2 { color: #864710; font-weight: 800; font-size: clamp(16px, 5cqw, 24px); }
+.star-plaque-copy p { color: #a58b73; }
+.star-plaque-copy p strong { color: #864710; }
+.star-plaque-copy progress { height: clamp(8px, 3.35cqw, 15px); border: 1px solid #fffaf2; background: #e1d3c5; box-shadow: inset 0 1px 3px #9d745a20; }
+.star-plaque-copy progress::-webkit-progress-bar { background: #e1d3c5; box-shadow: inset 0 1px 3px #9d745a20; }
+.star-plaque-copy progress::-webkit-progress-value { background: linear-gradient(180deg, #fff3a0, #ffd52b 55%, #ffc00b); }
+.star-plaque-copy progress::-moz-progress-bar { background: linear-gradient(180deg, #fff3a0, #ffd52b 55%, #ffc00b); }
+.star-shelf-full .star-plaque { bottom: 10.6cqw; aspect-ratio: 408 / 207; }
+.star-shelf-full .star-plaque-copy { top: 10%; bottom: 10%; }
+.star-shelf-row .star-redeem, .star-shelf-row:has(+ .star-shelf-row) .star-redeem { bottom: 3.0cqw; height: clamp(25px, 6.6cqw, 32px); }
+.star-empty-row > div, .star-status { color: #864710; text-shadow: 0 1px 1px #fff5db; }
+.star-footer-scene { aspect-ratio: 928 / 406; }
+.star-new-chest { top: 38%; width: 27%; min-height: 19%; gap: 3px; color: #864710; font-size: clamp(10px, 3.15cqw, 16px); }
+.star-new-chest svg { width: clamp(13px, 4cqw, 18px); height: clamp(13px, 4cqw, 18px); flex-shrink: 0; }
+.star-history { top: 86%; border-color: #fff7e1; background: linear-gradient(#fff5de,#ffe6b6); color: #864710; box-shadow: 0 3px 8px #a569302b, inset 0 1px 2px #fff9; }
+.star-floor-extension { flex: 1 0 0; min-height: calc(10px + env(safe-area-inset-bottom, 0px)); background: url("/assets/star-jars/treehouse-plush-floor.webp") center top / 100% 100% no-repeat; mask-image: linear-gradient(to bottom, transparent, black 8px); }
+.star-treehouse-skeleton { background: linear-gradient(180deg,#d2955b,#ecc096 38%,#e9b67e); }
+.star-skeleton-plaque-face { inset: 8% 7%; border-radius: 4.5cqw; background: transparent; }
+.star-skeleton-plaque-lines { inset: 15% 9%; }
+@media (max-width: 520px) {
+  .star-treehouse-header::before { height: 2.8cqw; background: linear-gradient(to bottom, var(--star-status-bar-bg), transparent); }
+}
+@media (min-width: 600px) and (max-width: 1366px), (min-width: 521px) and (any-pointer: coarse) {
+  .app-shell.star-treehouse-active { background: #e9b67e; }
 }
