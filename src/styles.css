@@ -5704,7 +5704,7 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
   background: linear-gradient(to bottom, transparent 0%, transparent 23%, rgba(255,253,248,.10) 42%, rgba(255,253,248,.36) 63%, rgba(255,253,248,.80) 82%, var(--app-page-bg) 100%);
 }
 
-.shine-home-content { margin-top: -36px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
+.shine-home-content { margin-top: -40px; padding: 0 clamp(14px, 4.5vw, 24px) 20px; }
 /* Preserve the island silhouette; the frosted upper edge gently blends into the sky. */
 .shine-home .shine-goals {
   border-radius: 25px;
@@ -5742,7 +5742,7 @@ html.shine-home-chrome, html.shine-home-chrome body { background-color: var(--sh
 .shine-home .shine-no-course-art { width: clamp(128px, 37vw, 208px); height: auto; aspect-ratio: 623 / 496; background: none; border-radius: 0; box-shadow: none; }
 .shine-home .shine-no-course-art img { width: 100%; height: auto; object-fit: contain; }
 .shine-home .shine-no-course h3 { margin: 4px 0 0; color: #123e8b; font-size: clamp(18px, 5vw, 23px); }
-.shine-home-skeleton .skeleton-task { position: relative; z-index: 2; margin: -36px clamp(14px, 4.5vw, 24px) 0; height: 82px; }
+.shine-home-skeleton .skeleton-task { position: relative; z-index: 2; margin: -40px clamp(14px, 4.5vw, 24px) 0; height: 82px; }
 .shine-home-active .phone-frame > .bottom-nav { box-shadow: 0 5px 19px #7b7e9512; }
 @media (max-width: 360px) {
   .shine-floating-hero .shine-hero-content { padding-left: 18px; }
